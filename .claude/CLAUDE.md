@@ -81,7 +81,8 @@ free-intelligence/
 │   ├── packages/
 │   │   ├── fi-glass/    # the chat framework (aurity is its SSOT)
 │   │   ├── fi-runner/   # the agent runtime + the stream contract (SSOT)
-│   │   └── free-intelligence-core/
+│   │   ├── free-intelligence-core/
+│   │   └── fi-php/      # PHP building blocks (form schema, CSV); Composer, consumed by client WordPress sites
 │   ├── aurity/          # LEGACY (see below) — Next.js frontend
 │   ├── fi-monitor/      # Windows monitor app
 │   ├── server-bot/      # LIVE (absorbed 2026-10-08): Discord personas + persona-runner on Azure Container Apps
