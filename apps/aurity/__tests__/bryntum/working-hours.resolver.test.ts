@@ -123,7 +123,8 @@ describe('working-hours resolver', () => {
     const result = resolveWorkingDay(doctor, springForward, process.env.CLINIC_TZ);
 
     expect(result.windows).toHaveLength(1);
-    const durationHours = (result.windows[0].end.epochMilliseconds - result.windows[0].start.epochMilliseconds) / (1000 * 60 * 60);
-    expect(durationHours).toBeCloseTo(3, 1);
+    const elapsedHours = (result.windows[0].end.epochMilliseconds - result.windows[0].start.epochMilliseconds) / (1000 * 60 * 60);
+    expect(elapsedHours).toBeCloseTo(2, 1);
+    expect(result.totalMinutes).toBe(120);
   });
 });
