@@ -6,8 +6,8 @@ override = []
 [core]
 id = "agent-constitution"
 repo = "https://github.com/BernardUriza/agent-constitution.git"
-rev = "8392caecb8d08a418dd0d817592961748b84790f"
-tree = "sha256:db8680c9f2cc68900da13da8836b4a0bbe68a8f5b65e50d525129d7e833e7f84"
+rev = "0eaeee764f5527c58009cb7b7254efcebd0eb5c7"
+tree = "sha256:34d27828dc312840b1bf976719f6034cfb7b4d399a118e4d5c87fc96d3202752"
 
 [repo]
 id = "free-intelligence"
@@ -43,7 +43,7 @@ tree = "sha256:1bc0d620d515e54a69459f457194d29f273afcf083b2c2d9ee2375c3cccbfbac"
 rules = true
 
 [lock]
-canonical_sha256 = "1fa8095be0ded534dec4e25d2d1058f9ac1e360c24e5670de248e86c50fddf6f"
+canonical_sha256 = "f013a522ed7957e1353f39a4be0cbdf5787187b821071aecaeff4d0cf4ce6733"
 
 [[overlay]]
 id = "bernard"
