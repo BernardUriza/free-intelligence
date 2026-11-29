@@ -58,6 +58,11 @@ declare function isEndAfterStart(start: TimeOfDay, end: TimeOfDay): boolean;
 declare function isValidDate(date: string): boolean;
 /** Local calendar date; `toISOString` would roll to tomorrow in the evening west of Greenwich. */
 declare function toCalendarDate(date: Date): CalendarDate;
+declare function addDays(date: CalendarDate, days: number): CalendarDate;
+/** Whole days from `from` to `to`; negative when `to` is earlier. */
+declare function daysBetween(from: CalendarDate, to: CalendarDate): number;
+/** As JavaScript counts it: 0 is Sunday. */
+declare function dayOfWeek(date: CalendarDate): number;
 
 declare function slotsOverlap(a: WeeklySlot, b: WeeklySlot): boolean;
 declare function validateAvailability(availability: DoctorAvailability): AvailabilityError[];
@@ -76,4 +81,97 @@ declare function suggestNextSlot(day: number, existing: WeeklySlot[]): WeeklySlo
 declare function weeklyHours(availability: DoctorAvailability): number;
 declare function workingDays(availability: DoctorAvailability): number[];
 
-export { AVAILABILITY_TEMPLATES, AVAILABILITY_VERSION, AvailabilityError, AvailabilityTemplate, COMMON_EXCEPTION_REASONS, CalendarDate, DAYS_OF_WEEK, DEFAULT_BREAK_END, DEFAULT_BREAK_START, DEFAULT_RULES, DEFAULT_WORK_END, DEFAULT_WORK_START, DateOverride, DoctorAvailability, MINUTES_PER_DAY, SLOT_DURATION_CHOICES, type ScheduleGap, SchedulingRules, TimeOfDay, WEEKDAYS, WEEKEND, WeekSchedule, WeeklySlot, availabilityFromWeek, emptyAvailability, findGaps, groupByDay, hasBlockingErrors, isEndAfterStart, isValidDate, isValidTime, minutesToTime, slotsOverlap, suggestNextSlot, timeToMinutes, toCalendarDate, validateAvailability, weeklyHours, workingDays };
+/** Half-open `[start, end)` on any numeric axis: minutes of a day, minutes since an epoch, seconds. */
+interface Interval {
+    start: number;
+    end: number;
+}
+declare function intervalsOverlap(a: Interval, b: Interval): boolean;
+/** Sorted by start; intervals that overlap or touch become one and keep the earlier one's other fields. */
+declare function mergeIntervals<T extends Interval>(intervals: readonly T[]): T[];
+declare function subtractInterval<T extends Interval>(intervals: readonly T[], cut: Interval): T[];
+/** What `bounds` has left once the intervals are taken out. */
+declare function complementIntervals(intervals: readonly Interval[], bounds: Interval): Interval[];
+/** The first existing interval the candidate overlaps, or `null` when it is free. */
+declare function findConflict<T extends Interval>(existing: readonly T[], candidate: Interval): T | null;
+
+type Schedule = Pick<DoctorAvailability, 'weeklySchedule' | 'overrides'>;
+/** `end` may be `24:00`; an `end` at or before `start` runs past midnight into the next day. */
+interface DayHours {
+    start: TimeOfDay;
+    end: TimeOfDay;
+}
+type DayWindowSource = 'override' | 'weekly' | 'spillover';
+/** Minutes from that day's midnight. */
+interface DayWindow extends Interval {
+    source: DayWindowSource;
+}
+/** The hours that govern one date, before any merging: an override replaces the weekly pattern. */
+interface DateHours {
+    date: CalendarDate;
+    source: 'override' | 'weekly';
+    /** An override closed the day or left its hours blank, or the weekday has no slots. */
+    closed: boolean;
+    hours: DayHours[];
+    overrides: DateOverride[];
+    slots: WeeklySlot[];
+}
+interface DayWindows {
+    /** Merged, sorted and clipped to the day. */
+    windows: DayWindow[];
+    nonWorking: Interval[];
+    /** What runs past midnight, in minutes of the next day. */
+    spilloverNext: Interval[];
+    mergesApplied: boolean;
+    totalMinutes: number;
+}
+interface DayResolution extends DayWindows {
+    date: CalendarDate;
+    fullDayOff: boolean;
+}
+declare function hoursForDate({ weeklySchedule, overrides }: Schedule, date: CalendarDate): DateHours;
+/** Turns a day's hours, plus what the previous day spilled over midnight, into canonical windows. */
+declare function resolveDayWindows(hours: readonly DayHours[], source?: Exclude<DayWindowSource, 'spillover'>, spilloverFromPrev?: readonly Interval[]): DayWindows;
+/** A closing override wins over a shift that spilled in from the night before; a weekday without slots does not. */
+declare function resolveDay(schedule: Schedule, date: CalendarDate, spilloverFromPrev?: readonly Interval[]): DayResolution;
+/** Takes the daily break out of the windows; a break without both valid ends changes nothing. */
+declare function applyBreak<T extends Interval>(windows: readonly T[], { breakStart, breakEnd }: SchedulingRules): T[];
+/** Whether anything can be booked from `today` on: some weekly hours, or a dated opening still ahead. */
+declare function isSchedulable({ weeklySchedule, overrides }: Schedule, today: CalendarDate): boolean;
+
+/**
+ * Appointments, busy time and `notBefore` are local minutes: wall-clock minutes since 1970-01-01 00:00
+ * in the schedule's own time zone. The caller owns the conversion from and to instants.
+ */
+interface SlotQuery {
+    /** Both ends inclusive. */
+    from: CalendarDate;
+    to: CalendarDate;
+    appointments?: readonly Interval[];
+    /** Time taken outside this schedule, such as an external calendar. The buffer does not apply to it. */
+    busy?: readonly Interval[];
+    notBefore?: number;
+}
+/** `start` and `end` are minutes from that date's midnight. */
+interface BookableSlot {
+    date: CalendarDate;
+    start: number;
+    end: number;
+}
+declare function toLocalMinutes(date: CalendarDate, minuteOfDay?: number): number;
+declare function fromLocalMinutes(localMinutes: number): {
+    date: CalendarDate;
+    minute: number;
+};
+declare function slotDuration(rules: SchedulingRules): number;
+declare function slotBuffer(rules: SchedulingRules): number;
+/** `null` when the rules set no hourly limit. */
+declare function hourlyCapacity(rules: SchedulingRules): number | null;
+/**
+ * Every slot the schedule offers in the range: one per duration plus buffer inside each working window,
+ * minus what starts before `notBefore`, what comes within the buffer of an appointment, what overlaps
+ * busy time, and what starts in an hour that already holds its limit of appointments.
+ */
+declare function generateSlots(availability: DoctorAvailability, query: SlotQuery): BookableSlot[];
+
+export { AVAILABILITY_TEMPLATES, AVAILABILITY_VERSION, AvailabilityError, AvailabilityTemplate, type BookableSlot, COMMON_EXCEPTION_REASONS, CalendarDate, DAYS_OF_WEEK, DEFAULT_BREAK_END, DEFAULT_BREAK_START, DEFAULT_RULES, DEFAULT_WORK_END, DEFAULT_WORK_START, type DateHours, DateOverride, type DayHours, type DayResolution, type DayWindow, type DayWindowSource, type DayWindows, DoctorAvailability, type Interval, MINUTES_PER_DAY, SLOT_DURATION_CHOICES, type ScheduleGap, SchedulingRules, type SlotQuery, TimeOfDay, WEEKDAYS, WEEKEND, WeekSchedule, WeeklySlot, addDays, applyBreak, availabilityFromWeek, complementIntervals, dayOfWeek, daysBetween, emptyAvailability, findConflict, findGaps, fromLocalMinutes, generateSlots, groupByDay, hasBlockingErrors, hourlyCapacity, hoursForDate, intervalsOverlap, isEndAfterStart, isSchedulable, isValidDate, isValidTime, mergeIntervals, minutesToTime, resolveDay, resolveDayWindows, slotBuffer, slotDuration, slotsOverlap, subtractInterval, suggestNextSlot, timeToMinutes, toCalendarDate, toLocalMinutes, validateAvailability, weeklyHours, workingDays };

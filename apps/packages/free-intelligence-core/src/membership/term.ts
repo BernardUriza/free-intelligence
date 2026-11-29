@@ -1,18 +1,14 @@
-import { isValidDate } from '../availability/time';
+import { addDays, daysBetween, isValidDate } from '../availability/time';
 import type { CalendarDate } from '../availability/types';
 import type { MembershipRecord, MembershipStatus, MembershipTerm } from './types';
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-function toUtc(date: CalendarDate): number {
+const toUtc = (date: CalendarDate): number => {
   if (!isValidDate(date)) throw new RangeError(`Invalid calendar date: ${date}`);
   const [year, month, day] = date.split('-').map(Number);
   return Date.UTC(year, month - 1, day);
-}
+};
 
 const fromUtc = (time: number): CalendarDate => new Date(time).toISOString().slice(0, 10);
-
-const addDays = (date: CalendarDate, days: number): CalendarDate => fromUtc(toUtc(date) + days * MS_PER_DAY);
 
 /** Same day of the month, clamped to the last day when the target month is shorter. */
 export function addMonths(date: CalendarDate, months: number): CalendarDate {
@@ -32,7 +28,7 @@ export function membershipTerm(months: number, today: CalendarDate, currentEnd?:
 
 /** Negative once `end` has passed. */
 export function daysRemaining(end: CalendarDate, today: CalendarDate): number {
-  return Math.round((toUtc(end) - toUtc(today)) / MS_PER_DAY);
+  return daysBetween(today, end);
 }
 
 export function membershipStatus(membership: MembershipRecord, today: CalendarDate): MembershipStatus {

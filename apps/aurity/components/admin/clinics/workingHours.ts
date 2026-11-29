@@ -6,26 +6,6 @@ import {
   type DoctorAvailability,
 } from '@free-intelligence/core/availability';
 
-/** The flat shape `working-hours.resolver.ts` feeds to Bryntum. */
-export interface WorkingHour {
-  day?: number;
-  start: string;
-  end: string;
-  date?: string;
-  fullDayClosed?: boolean;
-  reason?: string;
-  legacyDerived?: boolean;
-}
-
-export function toWorkingHours({ weeklySchedule, overrides }: DoctorAvailability): WorkingHour[] {
-  const weekly = weeklySchedule.map(({ day, start, end }) => ({ day, start, end }));
-  const dated = overrides.flatMap(({ date, start, end, fullDayClosed, reason }): WorkingHour[] => {
-    if (fullDayClosed) return [{ date, start: '00:00', end: '00:00', fullDayClosed: true, reason }];
-    return start && end ? [{ date, start, end, reason }] : [];
-  });
-  return [...weekly, ...dated];
-}
-
 export function availabilityFromWorkTimes(
   workStart: string | null | undefined,
   workEnd: string | null | undefined,

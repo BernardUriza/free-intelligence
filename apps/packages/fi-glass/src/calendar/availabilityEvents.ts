@@ -1,5 +1,5 @@
 import type { EventInput } from '@fullcalendar/core';
-import { toCalendarDate, type DateOverride, type DoctorAvailability, type WeeklySlot } from '@free-intelligence/core/availability';
+import { hoursForDate, toCalendarDate, type DateOverride, type DoctorAvailability, type WeeklySlot } from '@free-intelligence/core/availability';
 
 export type AvailabilityEventKind = 'available' | 'override' | 'closed' | 'day-off';
 
@@ -44,21 +44,17 @@ export function availabilityEvents(
   { weeklySchedule, overrides }: Pick<DoctorAvailability, 'weeklySchedule' | 'overrides'>,
   { from, days, availableLabel = 'Disponible', overrideLabel = 'Horario especial' }: AvailabilityEventsOptions,
 ): EventInput[] {
-  const overrideByDate = new Map(overrides.map((override) => [override.date, override]));
-
   return Array.from({ length: days }, (_, offset) => {
-    const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset);
-    const date = toCalendarDate(day);
-    const override = overrideByDate.get(date);
+    const date = toCalendarDate(new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset));
+    const day = hoursForDate({ weeklySchedule, overrides }, date);
 
-    if (override?.fullDayClosed) return [closedDayEvent(override)];
-    if (override) {
-      const { start, end, reason } = override;
-      return start && end ? [block('override', date, 0, { start, end }, reason || overrideLabel)] : [];
+    if (day.source === 'override') {
+      const closing = day.overrides.find((override) => override.fullDayClosed);
+      if (closing) return [closedDayEvent(closing)];
+      return day.hours.map((hours, index) => block('override', date, index, hours, day.overrides[index].reason || overrideLabel));
     }
-    const slots = weeklySchedule.filter((slot) => slot.day === day.getDay());
-    if (slots.length === 0) return [wholeDay('day-off', date)];
-    return slots.map((slot, index) => block('available', date, index, slot, slot.label || availableLabel));
+    if (day.closed) return [wholeDay('day-off', date)];
+    return day.slots.map((slot, index) => block('available', date, index, slot, slot.label || availableLabel));
   }).flat();
 }
 

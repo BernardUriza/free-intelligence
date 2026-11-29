@@ -105,6 +105,21 @@ function isValidDate(date) {
 function toCalendarDate(date) {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
+var MS_PER_DAY = 24 * 60 * 60 * 1e3;
+function toUtc(date) {
+  if (!isValidDate(date)) throw new RangeError(`Invalid calendar date: ${date}`);
+  const [year, month, day] = date.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+}
+function addDays(date, days) {
+  return new Date(toUtc(date) + days * MS_PER_DAY).toISOString().slice(0, 10);
+}
+function daysBetween(from, to) {
+  return Math.round((toUtc(to) - toUtc(from)) / MS_PER_DAY);
+}
+function dayOfWeek(date) {
+  return new Date(toUtc(date)).getUTCDay();
+}
 
 // src/availability/validation.ts
 var MIN_SLOT_DURATION = 5;
@@ -244,6 +259,164 @@ function weeklyHours(availability) {
 function workingDays(availability) {
   return [...new Set(availability.weeklySchedule.map((slot) => slot.day))].sort();
 }
+
+// src/availability/intervals.ts
+function intervalsOverlap(a, b) {
+  return a.start < b.end && b.start < a.end;
+}
+function mergeIntervals(intervals) {
+  const merged = [];
+  for (const interval of [...intervals].sort((a, b) => a.start - b.start)) {
+    const last = merged[merged.length - 1];
+    if (last && interval.start <= last.end) merged[merged.length - 1] = { ...last, end: Math.max(last.end, interval.end) };
+    else merged.push(interval);
+  }
+  return merged;
+}
+function subtractInterval(intervals, cut) {
+  return intervals.flatMap((interval) => {
+    if (!intervalsOverlap(interval, cut)) return [interval];
+    const before = cut.start > interval.start ? [{ ...interval, end: cut.start }] : [];
+    const after = cut.end < interval.end ? [{ ...interval, start: cut.end }] : [];
+    return [...before, ...after];
+  });
+}
+function complementIntervals(intervals, bounds) {
+  const gaps = [];
+  let cursor = bounds.start;
+  for (const { start, end } of mergeIntervals(intervals)) {
+    if (start > cursor) gaps.push({ start: cursor, end: Math.min(start, bounds.end) });
+    cursor = Math.max(cursor, end);
+  }
+  if (cursor < bounds.end) gaps.push({ start: cursor, end: bounds.end });
+  return gaps.filter((gap) => gap.end > gap.start);
+}
+function findConflict(existing, candidate) {
+  if (!(candidate.end > candidate.start)) throw new RangeError("An interval must end after it starts");
+  return existing.find((interval) => intervalsOverlap(interval, candidate)) ?? null;
+}
+
+// src/availability/day.ts
+var CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/;
+var END_OF_DAY_PATTERN = /^24:00(?::00)?$/;
+var WHOLE_DAY = { start: 0, end: MINUTES_PER_DAY };
+function clockToMinutes(time, role) {
+  if (role === "end" && END_OF_DAY_PATTERN.test(time)) return MINUTES_PER_DAY;
+  const match = CLOCK_PATTERN.exec(time);
+  if (!match) throw new RangeError(`Invalid ${role} time: "${time}" (expected HH:mm)`);
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+function hoursForDate({ weeklySchedule, overrides }, date) {
+  const dated = overrides.filter((override) => override.date === date);
+  if (dated.length > 0) {
+    const closed = dated.some((override) => override.fullDayClosed || !override.start || !override.end);
+    const hours2 = closed ? [] : dated.map(({ start, end }) => ({ start, end }));
+    return { date, source: "override", closed, hours: hours2, overrides: dated, slots: [] };
+  }
+  const weekday = dayOfWeek(date);
+  const slots = weeklySchedule.filter((slot) => slot.day === weekday);
+  const hours = slots.map(({ start, end }) => ({ start, end }));
+  return { date, source: "weekly", closed: slots.length === 0, hours, overrides: [], slots };
+}
+function resolveDayWindows(hours, source = "weekly", spilloverFromPrev = []) {
+  const windows = [];
+  const spilloverNext = [];
+  for (const entry of hours) {
+    const start = clockToMinutes(entry.start, "start");
+    const clockEnd = clockToMinutes(entry.end, "end");
+    const end = clockEnd > start ? clockEnd : clockEnd + MINUTES_PER_DAY;
+    windows.push({ start, end: Math.min(end, MINUTES_PER_DAY), source });
+    if (end > MINUTES_PER_DAY) spilloverNext.push({ start: 0, end: end - MINUTES_PER_DAY });
+  }
+  for (const { start, end } of spilloverFromPrev) {
+    const clipped = { start: Math.max(start, 0), end: Math.min(end, MINUTES_PER_DAY) };
+    if (clipped.end > clipped.start) windows.push({ ...clipped, source: "spillover" });
+  }
+  const merged = mergeIntervals(windows);
+  return {
+    windows: merged,
+    nonWorking: complementIntervals(merged, WHOLE_DAY),
+    spilloverNext,
+    mergesApplied: merged.length !== windows.length,
+    totalMinutes: merged.reduce((total, window) => total + window.end - window.start, 0)
+  };
+}
+function resolveDay(schedule, date, spilloverFromPrev = []) {
+  const { source, closed, hours } = hoursForDate(schedule, date);
+  if (source === "override" && closed) {
+    return {
+      date,
+      windows: [],
+      nonWorking: [WHOLE_DAY],
+      spilloverNext: [],
+      mergesApplied: false,
+      totalMinutes: 0,
+      fullDayOff: true
+    };
+  }
+  const resolved = resolveDayWindows(hours, source, spilloverFromPrev);
+  return { date, ...resolved, fullDayOff: resolved.windows.length === 0 };
+}
+function applyBreak(windows, { breakStart, breakEnd }) {
+  if (!breakStart || !breakEnd || !isValidTime(breakStart) || !isValidTime(breakEnd)) return [...windows];
+  if (!isEndAfterStart(breakStart, breakEnd)) return [...windows];
+  return subtractInterval(windows, { start: timeToMinutes(breakStart), end: timeToMinutes(breakEnd) });
+}
+function isSchedulable({ weeklySchedule, overrides }, today) {
+  if (weeklySchedule.some((slot) => timeToMinutes(slot.end) > timeToMinutes(slot.start))) return true;
+  return overrides.some((o) => o.date >= today && !o.fullDayClosed && Boolean(o.start) && Boolean(o.end));
+}
+
+// src/availability/slots.ts
+var EPOCH = "1970-01-01";
+var MINUTES_PER_DAY2 = 24 * 60;
+var SHORTEST_SLOT = 5;
+function toLocalMinutes(date, minuteOfDay = 0) {
+  return daysBetween(EPOCH, date) * MINUTES_PER_DAY2 + minuteOfDay;
+}
+function fromLocalMinutes(localMinutes) {
+  const days = Math.floor(localMinutes / MINUTES_PER_DAY2);
+  return { date: addDays(EPOCH, days), minute: localMinutes - days * MINUTES_PER_DAY2 };
+}
+function slotDuration(rules) {
+  return Math.max(SHORTEST_SLOT, Math.trunc(rules.minSlotDuration ?? DEFAULT_RULES.minSlotDuration));
+}
+function slotBuffer(rules) {
+  return Math.max(0, Math.trunc(rules.bufferBetweenAppointments ?? 0));
+}
+function hourlyCapacity(rules) {
+  const { maxPatientsPerHour } = rules;
+  return maxPatientsPerHour === void 0 || maxPatientsPerHour === null ? null : Math.max(1, Math.trunc(maxPatientsPerHour));
+}
+var hourOf = (localMinutes) => Math.floor(localMinutes / 60);
+function generateSlots(availability, query) {
+  const { rules } = availability;
+  const { from, to, appointments = [], busy = [], notBefore = -Infinity } = query;
+  const duration = slotDuration(rules);
+  const buffer = slotBuffer(rules);
+  const capacity = hourlyCapacity(rules);
+  const bookedPerHour = /* @__PURE__ */ new Map();
+  for (const { start } of appointments) bookedPerHour.set(hourOf(start), (bookedPerHour.get(hourOf(start)) ?? 0) + 1);
+  const guarded = appointments.map(({ start, end }) => ({ start: start - buffer, end: end + buffer }));
+  const slots = [];
+  let spillover = resolveDay(availability, addDays(from, -1)).spilloverNext;
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const day = resolveDay(availability, date, spillover);
+    const midnight = toLocalMinutes(date);
+    for (const window of applyBreak(day.windows, rules)) {
+      for (let start = window.start; start + duration <= window.end; start += duration + buffer) {
+        const local = { start: midnight + start, end: midnight + start + duration };
+        if (local.start < notBefore) continue;
+        if (guarded.some((taken) => intervalsOverlap(local, taken))) continue;
+        if (busy.some((taken) => intervalsOverlap(local, taken))) continue;
+        if (capacity !== null && (bookedPerHour.get(hourOf(local.start)) ?? 0) >= capacity) continue;
+        slots.push({ date, start, end: start + duration });
+      }
+    }
+    spillover = day.spilloverNext;
+  }
+  return slots;
+}
 export {
   AVAILABILITY_TEMPLATES,
   AVAILABILITY_VERSION,
@@ -258,19 +431,38 @@ export {
   SLOT_DURATION_CHOICES,
   WEEKDAYS,
   WEEKEND,
+  addDays,
+  applyBreak,
   availabilityFromWeek,
+  complementIntervals,
+  dayOfWeek,
+  daysBetween,
   emptyAvailability,
+  findConflict,
   findGaps,
+  fromLocalMinutes,
+  generateSlots,
   groupByDay,
   hasBlockingErrors,
+  hourlyCapacity,
+  hoursForDate,
+  intervalsOverlap,
   isEndAfterStart,
+  isSchedulable,
   isValidDate,
   isValidTime,
+  mergeIntervals,
   minutesToTime,
+  resolveDay,
+  resolveDayWindows,
+  slotBuffer,
+  slotDuration,
   slotsOverlap,
+  subtractInterval,
   suggestNextSlot,
   timeToMinutes,
   toCalendarDate,
+  toLocalMinutes,
   validateAvailability,
   weeklyHours,
   workingDays

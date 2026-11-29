@@ -18,7 +18,7 @@ is the glassmorphism skin built on top of it.
 | `AgentHook` | The transport interface a consumer implements: `{ turn, isStreaming, send, reset, abort }`. |
 | `ChatMessage`, `ConversationSummary` | Plain message / conversation shapes shared across the surface. |
 | conversation helpers | Pure helpers for building and merging conversation transcripts. |
-| `@free-intelligence/core/availability` | Weekly hours, date exceptions and booking rules: types, validation and week math. |
+| `@free-intelligence/core/availability` | Weekly hours, date exceptions and booking rules: types, validation and week math. Day resolution (`hoursForDate`, `resolveDay`: an override replaces the weekly pattern, windows merge, night shifts spill into the next day), interval algebra, `isSchedulable` and `generateSlots` (duration, buffer, appointments, busy time, hourly limit). Time-zone free: dates and minutes in, the caller converts to instants. |
 | `@free-intelligence/core/membership` | A paid membership's term, renewal chaining, status (`active`, `upcoming`, `cancelled`, `expired`, `refunded`) and renewal notice window. |
 
 ## Install

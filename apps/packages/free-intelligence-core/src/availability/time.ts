@@ -36,3 +36,25 @@ export function isValidDate(date: string): boolean {
 export function toCalendarDate(date: Date): CalendarDate {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function toUtc(date: CalendarDate): number {
+  if (!isValidDate(date)) throw new RangeError(`Invalid calendar date: ${date}`);
+  const [year, month, day] = date.split('-').map(Number);
+  return Date.UTC(year, month - 1, day);
+}
+
+export function addDays(date: CalendarDate, days: number): CalendarDate {
+  return new Date(toUtc(date) + days * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+/** Whole days from `from` to `to`; negative when `to` is earlier. */
+export function daysBetween(from: CalendarDate, to: CalendarDate): number {
+  return Math.round((toUtc(to) - toUtc(from)) / MS_PER_DAY);
+}
+
+/** As JavaScript counts it: 0 is Sunday. */
+export function dayOfWeek(date: CalendarDate): number {
+  return new Date(toUtc(date)).getUTCDay();
+}
