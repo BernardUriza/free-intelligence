@@ -19,6 +19,7 @@ is the glassmorphism skin built on top of it.
 | `ChatMessage`, `ConversationSummary` | Plain message / conversation shapes shared across the surface. |
 | conversation helpers | Pure helpers for building and merging conversation transcripts. |
 | `@free-intelligence/core/availability` | Weekly hours, date exceptions and booking rules: types, validation and week math. |
+| `@free-intelligence/core/membership` | A paid membership's term, renewal chaining, status (`active`, `upcoming`, `cancelled`, `expired`, `refunded`) and renewal notice window. |
 
 ## Install
 

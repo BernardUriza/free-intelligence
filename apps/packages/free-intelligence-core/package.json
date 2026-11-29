@@ -1,6 +1,6 @@
 {
   "name": "@free-intelligence/core",
-  "version": "1.12.1",
+  "version": "1.13.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/BernardUriza/free-intelligence",
@@ -20,6 +20,10 @@
     "./availability": {
       "types": "./dist/availability/index.d.ts",
       "import": "./dist/availability/index.js"
+    },
+    "./membership": {
+      "types": "./dist/membership/index.d.ts",
+      "import": "./dist/membership/index.js"
     }
   },
   "files": [
