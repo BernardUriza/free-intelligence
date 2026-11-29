@@ -1,58 +1,5 @@
-/** `HH:mm`, 24 h. */
-type TimeOfDay = string;
-/** `YYYY-MM-DD`. */
-type CalendarDate = string;
-interface WeeklySlot {
-    /** As JavaScript counts it: 0 is Sunday. */
-    day: number;
-    start: TimeOfDay;
-    end: TimeOfDay;
-    label?: string;
-}
-/** Replaces the weekly pattern on one date. Without `fullDayClosed` it carries its own hours. */
-interface DateOverride {
-    date: CalendarDate;
-    start?: TimeOfDay;
-    end?: TimeOfDay;
-    fullDayClosed: boolean;
-    reason?: string;
-}
-/** Durations are minutes. */
-interface SchedulingRules {
-    breakStart?: TimeOfDay;
-    breakEnd?: TimeOfDay;
-    minSlotDuration?: number;
-    maxPatientsPerHour?: number;
-    bufferBetweenAppointments?: number;
-}
-interface DoctorAvailability {
-    version: number;
-    weeklySchedule: WeeklySlot[];
-    overrides: DateOverride[];
-    rules: SchedulingRules;
-}
-type AvailabilityErrorType = 'overlap' | 'invalid_time' | 'end_before_start' | 'duplicate_date';
-interface AvailabilityError {
-    type: AvailabilityErrorType;
-    day?: number;
-    date?: CalendarDate;
-    /** Position in that day's list, when the error belongs to one slot. */
-    slotIndex?: number;
-    message: string;
-    severity: 'error' | 'warning';
-}
-/** Editing keeps the slots of a day that was switched off, so switching it back restores them. */
-interface DaySchedule {
-    isWorking: boolean;
-    slots: WeeklySlot[];
-}
-type WeekSchedule = Record<number, DaySchedule>;
-interface AvailabilityTemplate {
-    id: string;
-    name: string;
-    description: string;
-    weeklySchedule: WeeklySlot[];
-}
+import { S as SchedulingRules, D as DoctorAvailability, A as AvailabilityTemplate, T as TimeOfDay, C as CalendarDate, W as WeeklySlot, a as AvailabilityError, b as WeekSchedule, c as DateOverride } from '../types-BThgyft4.js';
+export { d as AvailabilityErrorType, e as DaySchedule } from '../types-BThgyft4.js';
 
 declare const AVAILABILITY_VERSION = 1;
 declare const DAYS_OF_WEEK: readonly [{
@@ -129,4 +76,4 @@ declare function suggestNextSlot(day: number, existing: WeeklySlot[]): WeeklySlo
 declare function weeklyHours(availability: DoctorAvailability): number;
 declare function workingDays(availability: DoctorAvailability): number[];
 
-export { AVAILABILITY_TEMPLATES, AVAILABILITY_VERSION, type AvailabilityError, type AvailabilityErrorType, type AvailabilityTemplate, COMMON_EXCEPTION_REASONS, type CalendarDate, DAYS_OF_WEEK, DEFAULT_BREAK_END, DEFAULT_BREAK_START, DEFAULT_RULES, DEFAULT_WORK_END, DEFAULT_WORK_START, type DateOverride, type DaySchedule, type DoctorAvailability, MINUTES_PER_DAY, SLOT_DURATION_CHOICES, type ScheduleGap, type SchedulingRules, type TimeOfDay, WEEKDAYS, WEEKEND, type WeekSchedule, type WeeklySlot, availabilityFromWeek, emptyAvailability, findGaps, groupByDay, hasBlockingErrors, isEndAfterStart, isValidDate, isValidTime, minutesToTime, slotsOverlap, suggestNextSlot, timeToMinutes, toCalendarDate, validateAvailability, weeklyHours, workingDays };
+export { AVAILABILITY_TEMPLATES, AVAILABILITY_VERSION, AvailabilityError, AvailabilityTemplate, COMMON_EXCEPTION_REASONS, CalendarDate, DAYS_OF_WEEK, DEFAULT_BREAK_END, DEFAULT_BREAK_START, DEFAULT_RULES, DEFAULT_WORK_END, DEFAULT_WORK_START, DateOverride, DoctorAvailability, MINUTES_PER_DAY, SLOT_DURATION_CHOICES, type ScheduleGap, SchedulingRules, TimeOfDay, WEEKDAYS, WEEKEND, WeekSchedule, WeeklySlot, availabilityFromWeek, emptyAvailability, findGaps, groupByDay, hasBlockingErrors, isEndAfterStart, isValidDate, isValidTime, minutesToTime, slotsOverlap, suggestNextSlot, timeToMinutes, toCalendarDate, validateAvailability, weeklyHours, workingDays };
