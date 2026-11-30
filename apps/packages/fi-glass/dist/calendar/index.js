@@ -1,7 +1,7 @@
 'use client';
 
 // src/calendar/FiCalendar.tsx
-import { forwardRef } from "react";
+import { forwardRef, useMemo } from "react";
 import esLocale from "@fullcalendar/core/locales/es";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -80,6 +80,11 @@ var PLUGINS = [timeGridPlugin, dayGridPlugin, interactionPlugin];
 var LOCALES = [esLocale];
 var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "dark", zone, className, ...options }, ref) {
   const isClickable = Boolean(options.dateClick || options.selectable);
+  const { events } = options;
+  const zoned = useMemo(
+    () => zone ? { timeZone: "UTC", now: () => wallClock(/* @__PURE__ */ new Date(), zone), events: eventsInZone(events, zone) } : null,
+    [zone, events]
+  );
   return /* @__PURE__ */ jsx(
     "div",
     {
@@ -95,7 +100,7 @@ var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "
           ...CALENDAR_DEFAULTS,
           ...CALENDAR_HOURS[hours],
           ...options,
-          ...zone ? { timeZone: "UTC", now: () => wallClock(/* @__PURE__ */ new Date(), zone), events: eventsInZone(options.events, zone) } : {}
+          ...zoned
         }
       )
     }
@@ -103,10 +108,10 @@ var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "
 });
 
 // src/calendar/useCalendarNavigation.ts
-import { useMemo, useRef } from "react";
+import { useMemo as useMemo2, useRef } from "react";
 function useCalendarNavigation() {
   const calendarRef = useRef(null);
-  const navigation = useMemo(() => {
+  const navigation = useMemo2(() => {
     const api = () => calendarRef.current?.getApi();
     return {
       goToNext: () => api()?.next(),
@@ -325,7 +330,7 @@ function ExceptionsTab({ form, disabled }) {
 }
 
 // src/calendar/availability/PreviewTab.tsx
-import { useMemo as useMemo2, useState as useState2 } from "react";
+import { useMemo as useMemo3, useState as useState2 } from "react";
 import { weeklyHours, workingDays } from "@free-intelligence/core/availability";
 import { Fragment as Fragment2, jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 var DAYS_SHOWN = 7;
@@ -342,7 +347,7 @@ function PreviewTab({ form }) {
   const { calendarRef, navigation } = useCalendarNavigation();
   const [from, setFrom] = useState2(() => /* @__PURE__ */ new Date());
   const dayCount = workingDays(availability).length;
-  const events = useMemo2(() => availabilityEvents(availability, { from, days: DAYS_SHOWN }), [availability, from]);
+  const events = useMemo3(() => availabilityEvents(availability, { from, days: DAYS_SHOWN }), [availability, from]);
   const showWeek = ({ start }) => setFrom(start);
   return /* @__PURE__ */ jsxs3(Fragment2, { children: [
     /* @__PURE__ */ jsx4(TabHeading, { title: "Vista previa", children: `${weeklyHours(availability)} h por semana en ${dayCount} ${dayCount === 1 ? "d\xEDa" : "d\xEDas"}.` }),
@@ -621,7 +626,7 @@ function AvailabilityEditor({ form, disabled, tabs = ALL_TABS, theme = "dark" })
 }
 
 // src/calendar/availability/useAvailabilityForm.ts
-import { useMemo as useMemo3, useState as useState5 } from "react";
+import { useMemo as useMemo4, useState as useState5 } from "react";
 import {
   DEFAULT_RULES,
   availabilityFromWeek,
@@ -640,8 +645,8 @@ var byDate = (a, b) => a.date.localeCompare(b.date);
 function useAvailabilityForm(initial) {
   const [draft, setDraft] = useState5(() => draftOf(initial ?? emptyAvailability()));
   const [isDirty, setIsDirty] = useState5(false);
-  const availability = useMemo3(() => availabilityFromWeek(draft.week, draft.overrides, draft.rules), [draft]);
-  const errors = useMemo3(() => validateAvailability(availability), [availability]);
+  const availability = useMemo4(() => availabilityFromWeek(draft.week, draft.overrides, draft.rules), [draft]);
+  const errors = useMemo4(() => validateAvailability(availability), [availability]);
   const edit = (change) => {
     setDraft((current) => ({ ...current, ...change(current) }));
     setIsDirty(true);

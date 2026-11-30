@@ -43,4 +43,4 @@ o si basta con dejarlo documentado mientras el personal esté en México.
   traen desfase, vengan en lista o en función. `wallClock(instant, zone)` se exporta desde
   `fi-glass/calendar`. Sin luxon: `Intl.DateTimeFormat`. La decisión del peso del bundle
   quedó sin objeto. Prueba: la misma cita sale 10:00 en `America/Mexico_City` y 11:00 en
-  `America/Bogota`. Publicado como `fi-glass@1.15.0` y consumido por la recepción de FERCEA.
+  `America/Bogota`. La 1.15.0 pedía las citas en bucle (función de eventos nueva en cada render); corregido en `fi-glass@1.15.1`, que es la que consume la recepción de FERCEA.
