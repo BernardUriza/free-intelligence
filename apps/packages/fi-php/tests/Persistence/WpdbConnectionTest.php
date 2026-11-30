@@ -100,17 +100,52 @@ final class WpdbConnectionTest extends TestCase {
 		$this->connection->rows( 'SELECT nope FROM t' );
 	}
 
-	public function test_a_false_without_error_text_still_throws(): void {
+	public function test_a_false_without_error_text_still_throws_and_says_what_failed(): void {
 		$this->wpdb->result = false;
-		$this->expectExceptionMessage( 'Update of wp_t failed.' );
-		$this->connection->update( 'wp_t', array( 'a' => 1 ), array( 'id' => 1 ) );
+		try {
+			$this->connection->execute( 'UPDATE t SET a = %d', array( 1 ) );
+			$this->fail( 'A statement wpdb answered false to must throw.' );
+		} catch ( QueryFailed $failure ) {
+			$this->assertSame( 'Statement failed.', $failure->getMessage() );
+		}
+		$this->expectExceptionMessage( 'Insert into wp_t failed.' );
+		$this->connection->insert( 'wp_t', array( 'a' => 1 ) );
 	}
 
-	public function test_update_and_delete_pass_their_where(): void {
-		$this->wpdb->result = 2;
-		$this->assertSame( 2, $this->connection->update( 'wp_t', array( 'status' => 'pending' ), array( 'reference' => 'R1' ) ) );
-		$this->assertSame( 2, $this->connection->delete( 'wp_t', array( 'lock_key' => 'k', 'owner' => 'o' ) ) );
-		$this->assertSame( array( 'delete', array( 'wp_t', array( 'lock_key' => 'k', 'owner' => 'o' ) ) ), $this->wpdb->calls[1] );
+	public function test_whatever_the_driver_hands_over_comes_back_as_strings_and_nulls(): void {
+		$this->wpdb->result = array( array( 'id' => 7, 'amount' => 89.5, 'active' => true, 'reminder' => null, 'name' => 'Ana' ) );
+		$this->assertSame( array( array( 'id' => '7', 'amount' => '89.5', 'active' => '1', 'reminder' => null, 'name' => 'Ana' ) ), $this->connection->rows( 'SELECT * FROM t' ) );
+		$this->wpdb->result = array( 'id' => 7, 'cancelled' => false );
+		$this->assertSame( array( 'id' => '7', 'cancelled' => '0' ), $this->connection->row( 'SELECT * FROM t' ) );
+		$this->wpdb->result = array( 3, '4', null );
+		$this->assertSame( array( '3', '4', null ), $this->connection->column( 'SELECT id FROM t' ) );
+		$this->wpdb->result = 12;
+		$this->assertSame( '12', $this->connection->value( 'SELECT COUNT(*) FROM t' ) );
+	}
+
+	public function test_an_answer_that_is_not_what_was_asked_for_is_a_failure_and_not_a_guess(): void {
+		foreach ( array(
+			'rows that are not an array'    => fn() => $this->connection->rows( 'SELECT * FROM t' ),
+			'a column that is not an array' => fn() => $this->connection->column( 'SELECT id FROM t' ),
+		) as $reason => $read ) {
+			$this->wpdb->result = 'nonsense';
+			try {
+				$read();
+				$this->fail( "Expected a failure saying: {$reason}" );
+			} catch ( QueryFailed $failure ) {
+				$this->assertStringContainsString( $reason, $failure->getMessage() );
+			}
+		}
+		$this->wpdb->result = array( 'not a row' );
+		try {
+			$this->connection->rows( 'SELECT * FROM t' );
+			$this->fail( 'A row that is not an array must fail.' );
+		} catch ( QueryFailed $failure ) {
+			$this->assertStringContainsString( 'a row that is not an array', $failure->getMessage() );
+		}
+		$this->wpdb->result = new \stdClass();
+		$this->expectExceptionMessage( 'not a scalar: stdClass' );
+		$this->connection->value( 'SELECT 1' );
 	}
 
 	public function test_errors_are_suppressed_during_a_call_and_restored_after(): void {
@@ -121,13 +156,24 @@ final class WpdbConnectionTest extends TestCase {
 		} catch ( QueryFailed ) {
 			$this->assertFalse( $this->wpdb->suppressing() );
 		}
-		$this->assertSame( 'boom', $this->connection->lastError() );
+		$this->wpdb->suppress_errors( true );
+		try {
+			$this->connection->execute( 'DELETE FROM t' );
+		} catch ( QueryFailed $failure ) {
+			$this->assertSame( 'boom', $failure->getMessage() );
+			$this->assertTrue( $this->wpdb->suppressing(), 'The setting the caller had comes back.' );
+		}
 	}
 
 	public function test_a_prepare_that_refuses_throws(): void {
 		$this->wpdb->prepared = null;
-		$this->expectException( QueryFailed::class );
-		$this->connection->row( 'SELECT * FROM t WHERE id = %d', array( 1 ) );
+		try {
+			$this->connection->row( 'SELECT * FROM t WHERE id = %d', array( 1 ) );
+			$this->fail( 'A statement wpdb could not prepare must not run.' );
+		} catch ( QueryFailed $failure ) {
+			$this->assertSame( 'Could not prepare: SELECT * FROM t WHERE id = %d', $failure->getMessage() );
+			$this->assertSame( array( 'prepare' ), array_column( $this->wpdb->calls, 0 ), 'Nothing reached the database.' );
+		}
 	}
 
 	public function test_like_escaping_and_charset_come_from_wpdb(): void {

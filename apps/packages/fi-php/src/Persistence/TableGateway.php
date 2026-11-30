@@ -3,23 +3,33 @@ declare(strict_types=1);
 
 namespace FreeIntelligence\Persistence;
 
+use FreeIntelligence\Persistence\Sql\CriteriaSql;
+use FreeIntelligence\Persistence\Sql\SelectSql;
+use FreeIntelligence\Persistence\Sql\WriteSql;
+
 /**
- * One table, its plain lookups and writes. A repository holds one and writes its special SQL by hand,
- * with {table} standing for the prefixed name. Criteria are equality: null is IS NULL, a list is IN.
+ * One table. A repository says what it wants (criteria, columns, order, changes); Sql\SelectSql and
+ * Sql\WriteSql write the statement and this sends it. A criterion keyed by column is equality: null is
+ * IS NULL, a list is IN. One without a key is a Condition. Every value read is a string or null.
  */
 final class TableGateway {
 
-	private const IDENTIFIER = '/^[A-Za-z_][A-Za-z0-9_]*$/';
-
 	private readonly string $name;
+
+	private readonly SelectSql $select;
+
+	private readonly WriteSql $write;
 
 	public function __construct(
 		private readonly Connection $connection,
 		string $table,
 		private readonly string $primaryKey = 'id',
 	) {
-		self::identifier( $primaryKey );
-		$this->name = $connection->table( self::identifier( $table ) );
+		CriteriaSql::identifier( $primaryKey );
+		$this->name   = CriteriaSql::identifier( $connection->table( CriteriaSql::identifier( $table ) ) );
+		$criteria     = new CriteriaSql( static fn( string $text ): string => $connection->escapeLike( $text ) );
+		$this->select = new SelectSql( $this->name, $criteria );
+		$this->write  = new WriteSql( $this->name, $criteria );
 	}
 
 	/** The full table name, prefix included. */
@@ -27,8 +37,9 @@ final class TableGateway {
 		return $this->name;
 	}
 
-	public function connection(): Connection {
-		return $this->connection;
+	/** Start here to describe the table; statement() gives the CREATE TABLE for SchemaMigrator. */
+	public function definition(): TableDefinition {
+		return new TableDefinition( $this->name, $this->connection->charsetCollate() );
 	}
 
 	/** @return array<string, string|null>|null */
@@ -37,171 +48,124 @@ final class TableGateway {
 	}
 
 	/**
-	 * @param array<string, scalar|null|list<scalar>> $criteria
-	 * @param array<string, 'ASC'|'DESC'>             $orderBy
+	 * @param array<int|string, mixed>    $criteria
+	 * @param array<string, 'ASC'|'DESC'> $orderBy
 	 * @return list<array<string, string|null>>
 	 */
 	public function findBy( array $criteria = array(), array $orderBy = array(), ?int $limit = null ): array {
-		[ $where, $params ] = self::where( $criteria );
-		$sql                = "SELECT * FROM `{$this->name}`" . $where . self::orderBy( $orderBy );
-		if ( null !== $limit ) {
-			$sql     .= ' LIMIT %d';
-			$params[] = max( 0, $limit );
-		}
-		return $this->connection->rows( $sql, $params );
+		return $this->connection->rows( ...$this->select->rows( null, false, $criteria, $orderBy, $limit ) );
 	}
 
 	/**
-	 * @param array<string, scalar|null|list<scalar>> $criteria
-	 * @param array<string, 'ASC'|'DESC'>             $orderBy
+	 * @param array<int|string, mixed>    $criteria
+	 * @param array<string, 'ASC'|'DESC'> $orderBy
 	 * @return array<string, string|null>|null
 	 */
 	public function findOneBy( array $criteria, array $orderBy = array() ): ?array {
 		return $this->findBy( $criteria, $orderBy, 1 )[0] ?? null;
 	}
 
-	/** @param array<string, scalar|null> $row */
-	public function insert( array $row ): int {
-		return $this->connection->insert( $this->name, self::columns( $row ) );
-	}
-
 	/**
-	 * @param array<string, scalar|null> $changes
-	 * @param array<string, scalar|null> $criteria Equality only; write the SQL by hand for anything else.
-	 */
-	public function update( array $changes, array $criteria ): int {
-		return $this->connection->update( $this->name, self::columns( $changes ), self::criteria( $criteria ) );
-	}
-
-	/** @param array<string, scalar|null> $criteria Equality only, and never empty. */
-	public function delete( array $criteria ): int {
-		return $this->connection->delete( $this->name, self::criteria( $criteria ) );
-	}
-
-	/**
-	 * @param list<scalar> $params
-	 * @return array<string, string|null>|null
-	 */
-	public function row( string $sql, array $params = array() ): ?array {
-		return $this->connection->row( $this->expand( $sql ), $params );
-	}
-
-	/**
-	 * @param list<scalar> $params
+	 * Only these columns of each row.
+	 *
+	 * @param list<string>                $columns
+	 * @param array<int|string, mixed>    $criteria
+	 * @param array<string, 'ASC'|'DESC'> $orderBy
 	 * @return list<array<string, string|null>>
 	 */
-	public function rows( string $sql, array $params = array() ): array {
-		return $this->connection->rows( $this->expand( $sql ), $params );
+	public function select( array $columns, array $criteria = array(), array $orderBy = array(), ?int $limit = null ): array {
+		return $this->connection->rows( ...$this->select->rows( $columns, false, $criteria, $orderBy, $limit ) );
 	}
 
 	/**
-	 * @param list<scalar> $params
+	 * One column, as a list of its values.
+	 *
+	 * @param array<int|string, mixed>    $criteria
+	 * @param array<string, 'ASC'|'DESC'> $orderBy
 	 * @return list<string|null>
 	 */
-	public function column( string $sql, array $params = array() ): array {
-		return $this->connection->column( $this->expand( $sql ), $params );
-	}
-
-	/** @param list<scalar> $params */
-	public function value( string $sql, array $params = array() ): ?string {
-		return $this->connection->value( $this->expand( $sql ), $params );
-	}
-
-	/** @param list<scalar> $params */
-	public function execute( string $sql, array $params = array() ): int {
-		return $this->connection->execute( $this->expand( $sql ), $params );
-	}
-
-	/** @param list<scalar> $values Not empty; one placeholder per value, by type, for an IN (...) list in hand-written SQL. */
-	public static function placeholders( array $values ): string {
-		if ( array() === $values ) {
-			throw new \InvalidArgumentException( 'An IN list needs at least one value.' );
-		}
-		return implode( ', ', array_map( array( self::class, 'placeholder' ), $values ) );
-	}
-
-	private function expand( string $sql ): string {
-		return str_replace( '{table}', "`{$this->name}`", $sql );
+	public function pluck( string $column, array $criteria = array(), array $orderBy = array(), ?int $limit = null ): array {
+		return $this->connection->column( ...$this->select->rows( array( $column ), false, $criteria, $orderBy, $limit ) );
 	}
 
 	/**
-	 * @param array<string, scalar|null|list<scalar>> $criteria
-	 * @return array{0: string, 1: list<scalar>}
+	 * The different values one column holds.
+	 *
+	 * @param array<int|string, mixed>    $criteria
+	 * @param array<string, 'ASC'|'DESC'> $orderBy
+	 * @return list<string|null>
 	 */
-	private static function where( array $criteria ): array {
-		$clauses = array();
-		$params  = array();
-		foreach ( $criteria as $column => $value ) {
-			$quoted = '`' . self::identifier( (string) $column ) . '`';
-			if ( null === $value ) {
-				$clauses[] = "{$quoted} IS NULL";
-			} elseif ( is_array( $value ) ) {
-				$values    = array_values( array_map( array( self::class, 'param' ), $value ) );
-				$clauses[] = array() === $values ? '1 = 0' : "{$quoted} IN (" . self::placeholders( $values ) . ')';
-				$params    = array_merge( $params, $values );
-			} else {
-				$clauses[] = "{$quoted} = " . self::placeholder( $value );
-				$params[]  = self::param( $value );
-			}
-		}
-		return array( array() === $clauses ? '' : ' WHERE ' . implode( ' AND ', $clauses ), $params );
+	public function distinct( string $column, array $criteria = array(), array $orderBy = array() ): array {
+		return $this->connection->column( ...$this->select->rows( array( $column ), true, $criteria, $orderBy, null ) );
 	}
 
-	/** @param array<string, string> $orderBy */
-	private static function orderBy( array $orderBy ): string {
-		$terms = array();
-		foreach ( $orderBy as $column => $direction ) {
-			$direction = strtoupper( $direction );
-			if ( 'ASC' !== $direction && 'DESC' !== $direction ) {
-				throw new \InvalidArgumentException( "Order direction must be ASC or DESC, got {$direction}." );
-			}
-			$terms[] = '`' . self::identifier( (string) $column ) . "` {$direction}";
-		}
-		return array() === $terms ? '' : ' ORDER BY ' . implode( ', ', $terms );
+	/** @param array<int|string, mixed> $criteria Plain criteria and conditions; not notExists(). */
+	public function exists( array $criteria ): bool {
+		return null !== $this->connection->value( ...$this->select->exists( $criteria ) );
 	}
 
 	/**
-	 * @param array<string, scalar|null> $values
-	 * @return array<string, scalar|null>
+	 * The largest value of the column among the rows that match; null when none does.
+	 *
+	 * @param array<int|string, mixed> $criteria Plain criteria and conditions; not notExists().
 	 */
-	private static function columns( array $values ): array {
-		$checked = array();
-		foreach ( $values as $column => $value ) {
-			$checked[ self::identifier( (string) $column ) ] = is_bool( $value ) ? (int) $value : $value;
-		}
-		return $checked;
+	public function max( string $column, array $criteria = array() ): ?string {
+		return $this->connection->value( ...$this->select->max( $column, $criteria ) );
+	}
+
+	/** @param array<string, scalar|null> $row */
+	public function insert( array $row ): int {
+		return $this->connection->insert( $this->name, WriteSql::row( $row ) );
 	}
 
 	/**
-	 * @param array<string, scalar|null> $criteria
-	 * @return array<string, scalar|null>
+	 * Inserts the row; if its primary or unique key is already there, only $updateColumns of that row
+	 * change and every other column, the id included, keeps what it had.
+	 *
+	 * @param array<string, scalar|null> $row
+	 * @param list<string>               $updateColumns Columns of $row to overwrite; at least one column stays out, as the key.
 	 */
-	private static function criteria( array $criteria ): array {
-		if ( array() === $criteria ) {
-			throw new \InvalidArgumentException( 'Refusing to write every row of the table: pass at least one criterion.' );
-		}
-		return self::columns( $criteria );
+	public function upsert( array $row, array $updateColumns ): int {
+		return $this->connection->execute( ...$this->write->upsert( $row, $updateColumns ) );
 	}
 
-	private static function placeholder( mixed $value ): string {
-		return match ( true ) {
-			is_int( $value ), is_bool( $value ) => '%d',
-			is_float( $value ) => '%f',
-			default => '%s',
-		};
+	/**
+	 * Deletes the row that holds this primary key and inserts this one: a column left out goes back to its
+	 * default. The row must name its primary key; for a table with an auto-increment id prefer upsert().
+	 *
+	 * @param array<string, scalar|null> $row
+	 */
+	public function replace( array $row ): int {
+		return $this->connection->execute( ...$this->write->replace( $row, $this->primaryKey ) );
 	}
 
-	private static function param( mixed $value ): int|float|string {
-		if ( ! is_scalar( $value ) ) {
-			throw new \InvalidArgumentException( 'A criterion value must be a scalar, null or a list of scalars.' );
-		}
-		return is_bool( $value ) ? (int) $value : $value;
+	/**
+	 * One UPDATE statement: the criteria are checked and the changes written together, so a guard in the
+	 * criteria holds under concurrency.
+	 *
+	 * @param array<string, scalar|Increment|null> $changes
+	 * @param array<int|string, mixed>             $criteria Never empty.
+	 * @return int Rows changed.
+	 */
+	public function update( array $changes, array $criteria ): int {
+		return $this->connection->execute( ...$this->write->update( $changes, $criteria ) );
 	}
 
-	private static function identifier( string $name ): string {
-		if ( 1 !== preg_match( self::IDENTIFIER, $name ) ) {
-			throw new \InvalidArgumentException( "Not a valid column or table name: {$name}." );
-		}
-		return $name;
+	/**
+	 * @param array<int|string, mixed> $criteria Never empty.
+	 * @return int Rows deleted.
+	 */
+	public function delete( array $criteria ): int {
+		return $this->connection->execute( ...$this->write->delete( $criteria ) );
+	}
+
+	/**
+	 * No row of THIS gateway's table matches; it goes in the criteria of a read of any table. Inside,
+	 * Condition::outer() ties a row to the one being selected. It cannot hold another notExists().
+	 *
+	 * @param array<int|string, mixed> $criteria
+	 */
+	public function notExists( array $criteria ): Condition {
+		return Condition::notExists( $this->name, $criteria );
 	}
 }

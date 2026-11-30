@@ -51,7 +51,7 @@ final class Html {
 		$inner = self::element( 'meta', array( 'charset' => 'utf-8' ) )
 			. self::element( 'meta', array( 'name' => 'viewport', 'content' => 'width=device-width, initial-scale=1' ) )
 			. self::element( 'title', array(), self::escape( $title ) )
-			. ( $head?->html ?? '' );
+			. ( null === $head ? '' : $head->html );
 		return '<!doctype html>' . self::element( 'html', array( 'lang' => $lang ), self::element( 'head', array(), $inner ) . self::element( 'body', $bodyAttributes, $body->html ) );
 	}
 

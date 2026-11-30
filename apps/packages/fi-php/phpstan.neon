@@ -1,0 +1,7 @@
+# The whole package at the strictest level. wpdb is described by a stub: the library loads without WordPress.
+parameters:
+	level: max
+	paths:
+		- src
+	scanFiles:
+		- tests/stubs/wpdb.php

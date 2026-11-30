@@ -16,7 +16,7 @@ final class Csv {
 
 	// A spreadsheet runs a cell starting with = + - @ as a formula; the apostrophe keeps it text.
 	public static function cell( mixed $value ): string {
-		$text = (string) $value;
+		$text = is_scalar( $value ) || $value instanceof \Stringable ? (string) $value : '';
 		if ( '' !== $text && in_array( $text[0], self::FORMULA_TRIGGERS, true ) ) {
 			$text = "'" . $text;
 		}

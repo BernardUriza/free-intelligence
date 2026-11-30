@@ -14,7 +14,7 @@ final class SchemaMigrator {
 		private readonly VersionStore $versions,
 	) {}
 
-	/** @param list<string> $statements CREATE TABLE statements, in the shape dbDelta() expects. */
+	/** @param array<int|string, mixed> $statements CREATE TABLE statements, in the shape dbDelta() expects. */
 	public function register( string $module, string $version, array $statements ): self {
 		if ( '' === $module || '' === $version ) {
 			throw new \InvalidArgumentException( 'A module needs a name and a version.' );
@@ -22,10 +22,12 @@ final class SchemaMigrator {
 		if ( isset( $this->modules[ $module ] ) ) {
 			throw new \InvalidArgumentException( "Module already registered: {$module}." );
 		}
-		$this->modules[ $module ] = array(
-			'version'    => $version,
-			'statements' => array_values( $statements ),
-		);
+		foreach ( $statements as $statement ) {
+			if ( ! is_string( $statement ) || '' === trim( $statement ) ) {
+				throw new \InvalidArgumentException( "Module {$module} registered a statement that is not SQL text." );
+			}
+		}
+		$this->modules[ $module ] = array( 'version' => $version, 'statements' => array_values( $statements ) );
 		return $this;
 	}
 

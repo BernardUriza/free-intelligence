@@ -137,26 +137,58 @@ A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so Excel
 
 ## Persistence
 
-Code that reaches for `global $wpdb` everywhere can't be tested without MySQL and can't tell "the slot is taken" from "the database is down". Here `$wpdb` lives in exactly one class, `WpdbConnection`, and everything else talks to the `Connection` interface. There's no ORM: no lazy loading, no change tracking, no relations, no query builder. Your SQL stays yours, written out in the repository that needs it.
+Code that reaches for `global $wpdb` everywhere can't be tested without MySQL and can't tell "the slot is taken" from "the database is down". Here `$wpdb` lives in exactly one class, `WpdbConnection`, and everything else talks to the `Connection` interface. There's no ORM: no lazy loading, no change tracking, no relations. A repository says what it wants and `TableGateway` writes the SQL, so no SQL text lives in your code.
 
 ```php
-use FreeIntelligence\Persistence\{DuplicateKey, TableGateway, WpdbConnection};
+use FreeIntelligence\Persistence\{Condition, DuplicateKey, Increment, TableGateway, WpdbConnection};
 
 $db           = new WpdbConnection($GLOBALS['wpdb']);
 $appointments = new TableGateway($db, 'shop_appointments');   // wp_shop_appointments
 
 $appointments->find(42);                                       // a row as an array, or null
 $appointments->findBy(['email' => $email, 'cancelled' => null], ['start' => 'DESC'], 50);
-$appointments->update(['status' => 'done'], ['id' => 42]);
 ```
 
-Criteria are plain equality. `null` becomes `IS NULL`, a list becomes `IN (...)`, and an update or delete with no criteria is refused. Anything else is SQL you write, with `{table}` for the prefixed name and wpdb's `%s`, `%d`, `%f` placeholders:
+A criterion keyed by column is equality: `null` becomes `IS NULL` and a list becomes `IN (...)`. Anything else is a `Condition`, added without a key:
 
 ```php
-$claimed = 1 === $payments->execute(
-    'UPDATE {table} SET status = %s WHERE reference = %s AND status <> %s',
-    ['approved', $reference, 'approved']
-);
+$appointments->findBy([
+    'status' => 'confirmed',
+    Condition::gt('start', $from),                             // also gte, lt, lte, ne
+    Condition::lte('start', $to),
+    Condition::notNull('reminder'),
+    Condition::columns('used', '<', 'included'),               // one column against another
+    Condition::contains(['name', 'email'], $search),           // LIKE in any of them, wildcards escaped
+], ['start' => 'ASC'], 100);
+```
+
+Reads come in the shapes you actually need:
+
+```php
+$appointments->select(['start', 'end'], $criteria);            // only these columns
+$appointments->pluck('id', $criteria, ['end' => 'ASC']);       // one column, as a list
+$appointments->distinct('plan', [Condition::ne('plan', '')]);
+$appointments->exists($criteria);                              // true or false
+$appointments->max('end', $criteria);
+```
+
+Every write is one statement, so a guard in the criteria holds when two requests arrive at once. `update()` and `delete()` answer how many rows they touched and refuse to run without criteria:
+
+```php
+$claimed  = 1 === $payments->update(['status' => 'approved'], ['reference' => $ref, Condition::ne('status', 'approved')]);
+$deducted = 1 === $memberships->update(['used' => new Increment()], ['id' => $id, Condition::columns('used', '<', 'included')]);
+$states->upsert(['doctor_id' => 4, 'attempt' => $now, 'error' => $error], ['attempt', 'error']);
+$states->replace($wholeRow);                                   // must name its primary key
+$accesses->delete([Condition::lt('expires', $cutoff)]);
+```
+
+`upsert()` changes only the columns you name and keeps the rest of the row, its id included. `replace()` deletes the row and writes yours, so a column you leave out goes back to its default. Whatever the driver hands over, a row reaches you as strings and nulls.
+
+"No later row for the same email" is a `NOT EXISTS` that ties the inner row to the one being selected:
+
+```php
+$renewed = $memberships->notExists([Condition::outer('email', '=', 'email'), Condition::outer('start', '>', 'end')]);
+$memberships->findBy(['cancelled' => null, Condition::lte('end', $limit), $renewed]);
 ```
 
 Every failure throws a `QueryFailed`. A write that hits a unique index throws `DuplicateKey`, so a unique key can do the booking check for you:
@@ -194,6 +226,21 @@ The work runs inside the transaction: if it throws, everything it wrote is rolle
 
 ### Schema
 
+Describe a table and it writes the `CREATE TABLE` that `dbDelta()` reads, always on InnoDB. Defaults are always quoted, numbers too, because `dbDelta()` only compares a default it finds in quotes; a nullable column says `DEFAULT NULL` unless you give it a default:
+
+```php
+$sql = $appointments->definition()
+    ->id()
+    ->bigint('doctor_id')
+    ->datetime('start')
+    ->boolean('active', true, nullable: true)
+    ->string('status', 20, 'confirmed')
+    ->datetime('reminder', nullable: true)
+    ->unique('doctor_active_start', ['doctor_id', 'start', 'active'])
+    ->index('start', ['start'])
+    ->statement();
+```
+
 Each module registers its tables under a version. `migrate()` runs `dbDelta()` only for the modules whose version changed, then records the new version:
 
 ```php
@@ -204,12 +251,14 @@ $migrator = new SchemaMigrator(
     new OptionVersionStore(['agenda' => 'shop_schema_version'])   // keep the option a site already has
 );
 $migrator
-    ->register('agenda', '3', [$appointmentsTable, $mutex->createStatement()])
+    ->register('agenda', '3', [$sql, $mutex->createStatement()])
     ->register('forms', '1', [$formsTable])
     ->migrate();
 ```
 
 A module without a named option is stored as `<module>_schema_version`.
+
+`dbDelta()` doesn't tell you when a `CREATE TABLE` failed. Pass the connection as the second argument, `new DbDeltaSchemaApplier(null, $db)`, and a table that isn't there afterwards throws `QueryFailed`, so the version stays unrecorded and the next run tries again.
 
 ### Testing without a database
 
@@ -224,7 +273,9 @@ $db->statements();   // the SQL it sent
 $db->calls();        // with params, tables and data
 ```
 
-`FixedClock`, `MemoryVersionStore` and `Testing\MemoryMutex` are its companions for time, schema versions and locks.
+A queued answer is typed the way a real driver's is: every value of a row comes back as a string or `null`, whatever you queued.
+
+`FixedClock`, `MemoryVersionStore` and `Testing\MemoryMutex` are its companions for time, schema versions and locks. `SystemClock` and `FixedClock::at()` read in UTC unless you hand them a zone.
 
 ## Install
 
@@ -233,7 +284,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.4.0" }
+    "require": { "free-intelligence/fi-php": "0.5.0" }
 }
 ```
 

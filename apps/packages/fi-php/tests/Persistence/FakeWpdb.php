@@ -79,19 +79,6 @@ final class FakeWpdb {
 		return $this->call( 'insert', array( $table, $data ) );
 	}
 
-	/**
-	 * @param array<string, mixed> $data
-	 * @param array<string, mixed> $where
-	 */
-	public function update( string $table, array $data, array $where ): mixed {
-		return $this->call( 'update', array( $table, $data, $where ) );
-	}
-
-	/** @param array<string, mixed> $where */
-	public function delete( string $table, array $where ): mixed {
-		return $this->call( 'delete', array( $table, $where ) );
-	}
-
 	public function esc_like( string $text ): string {
 		return addcslashes( $text, '_%\\' );
 	}
