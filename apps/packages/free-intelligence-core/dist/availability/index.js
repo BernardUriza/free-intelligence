@@ -105,6 +105,12 @@ function isValidDate(date) {
 function toCalendarDate(date) {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
+function calendarDateIn(zone, instant = /* @__PURE__ */ new Date()) {
+  const part = {};
+  const format = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
+  for (const { type, value } of format.formatToParts(instant)) part[type] = value;
+  return `${part.year}-${part.month}-${part.day}`;
+}
 var MS_PER_DAY = 24 * 60 * 60 * 1e3;
 function toUtc(date) {
   if (!isValidDate(date)) throw new RangeError(`Invalid calendar date: ${date}`);
@@ -434,6 +440,7 @@ export {
   addDays,
   applyBreak,
   availabilityFromWeek,
+  calendarDateIn,
   complementIntervals,
   dayOfWeek,
   daysBetween,
