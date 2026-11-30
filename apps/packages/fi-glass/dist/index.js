@@ -1,4 +1,7 @@
 import {
+  ChatFilePreview
+} from "./chunk-JK3NSWFZ.js";
+import {
   PersonaSelector
 } from "./chunk-XA44CHD2.js";
 import {
@@ -59,9 +62,6 @@ import {
   filterByQuery,
   useResourceStyle
 } from "./chunk-ERH7OSR3.js";
-import {
-  ChatFilePreview
-} from "./chunk-JK3NSWFZ.js";
 import {
   AgentConversationSurface,
   AgentPanel,

@@ -1,6 +1,6 @@
 # B3-FIGLASS-CALENDAR-ZONE-1 — el calendario de fi-glass en la zona de la clínica
 
-Status: **Proposed** — el encabezado de mes ya se entregó (fi-glass 1.14.1, PR #733, 2026-11-30); queda la zona horaria
+Status: **Done** — encabezado de mes en fi-glass 1.14.1 (PR #733); zona de la clínica en fi-glass 1.15.0 (prop `zone`, 2026-11-30)
 Proposed: 2026-11-30 by Claude (hallazgo al verificar la recepción de FERCEA)
 
 ## What it is
@@ -38,8 +38,9 @@ o si basta con dejarlo documentado mientras el personal esté en México.
 - **Encabezado de mes: Done.** `views.dayGridMonth.dayHeaderFormat = { weekday: 'short' }`
   en `CALENDAR_DEFAULTS`, con prueba que falla sin el arreglo. Publicado como
   `fi-glass@1.14.1` (etiqueta `fi-ts-v1.14.1`) y consumido por FERCEA.
-- **Zona horaria: abierta.** Recomendación de Claude: no meter luxon. La salida sin
-  dependencia es el reloj de pared: `timeZone: 'UTC'`, mandar las horas de la clínica
-  sin desfase y fijar `now` con la hora de la clínica para que la línea de «ahora»
-  no se corra. Cabe en un prop de `FiCalendar`. Mientras el personal esté en México
-  no cambia nada de lo que ven; por eso no se hizo el mismo día.
+- **Zona horaria: Done.** `FiCalendar` acepta `zone` (una zona IANA): corre en reloj de pared
+  (`timeZone: 'UTC'`), fija `now` con la hora de la zona y mueve a esa hora los eventos que
+  traen desfase, vengan en lista o en función. `wallClock(instant, zone)` se exporta desde
+  `fi-glass/calendar`. Sin luxon: `Intl.DateTimeFormat`. La decisión del peso del bundle
+  quedó sin objeto. Prueba: la misma cita sale 10:00 en `America/Mexico_City` y 11:00 en
+  `America/Bogota`. Publicado como `fi-glass@1.15.0` y consumido por la recepción de FERCEA.

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { emptyAvailability, type DoctorAvailability } from '@free-intelligence/core/availability';
 import '../test-utils/fullCalendarInJsdom';
-import { AvailabilityEditor, FiCalendar, useAvailabilityForm, type AvailabilityForm } from './index';
+import { AvailabilityEditor, FiCalendar, useAvailabilityForm, wallClock, type AvailabilityForm } from './index';
 
 let form: AvailabilityForm;
 
@@ -130,5 +130,30 @@ describe('FiCalendar', () => {
     expect(month).toHaveLength(7);
     expect(month.filter((text) => /\d/.test(text))).toEqual([]);
     expect(month[0]).toMatch(/^lun/i);
+  });
+
+  it('places an event by the clock of its zone, whatever the browser\'s', async () => {
+    const shownAt = async (zone: string | undefined, events: unknown) => {
+      const { container, unmount } = render(
+        <FiCalendar initialDate="2026-11-25" initialView="timeGridDay" hours="extended" zone={zone} events={events as never} />,
+      );
+      const time = (await screen.findByText('Ana')).closest('.fc-event')?.querySelector('.fc-event-time')?.textContent;
+      const day = container.querySelector('.fc-col-header-cell')?.getAttribute('data-date');
+      unmount();
+      return `${day} ${time}`;
+    };
+    const instant = [{ id: 'a', title: 'Ana', start: '2026-11-25T16:00:00Z', end: '2026-11-25T17:00:00Z' }];
+    expect(await shownAt('America/Mexico_City', instant)).toBe('2026-11-25 10:00');
+    expect(await shownAt('America/Bogota', instant)).toBe('2026-11-25 11:00');
+    const loaded = (_info: unknown, ok: (events: unknown[]) => void) => ok([{ id: 'a', title: 'Ana', start: '2026-11-25T10:00:00-06:00' }]);
+    expect(await shownAt('America/Bogota', loaded)).toBe('2026-11-25 11:00');
+    const onTheWall = [{ id: 'a', title: 'Ana', start: '2026-11-25T09:30:00' }];
+    expect(await shownAt('America/Bogota', onTheWall)).toBe('2026-11-25 09:30');
+  });
+
+  it('reads the wall clock of a zone at an instant', () => {
+    expect(wallClock('2026-12-01T05:30:00Z', 'America/Mexico_City')).toBe('2026-11-30T23:30:00');
+    expect(wallClock(new Date('2026-07-01T12:00:00Z'), 'Europe/Madrid')).toBe('2026-07-01T14:00:00');
+    expect(() => wallClock('not a time', 'UTC')).toThrow(RangeError);
   });
 });

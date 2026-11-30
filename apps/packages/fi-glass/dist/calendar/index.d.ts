@@ -69,11 +69,15 @@ type FiCalendarHandle = FullCalendar;
 /** Every FullCalendar option passes through and wins over the house default. */
 interface FiCalendarProps extends CalendarOptions {
     hours?: CalendarHours;
+    zone?: string;
     /** `inherit` takes the tokens of the surface around it. */
     theme?: 'dark' | 'light' | 'inherit';
     className?: string;
 }
 declare const FiCalendar: react.ForwardRefExoticComponent<FiCalendarProps & react.RefAttributes<FullCalendar>>;
+
+/** What a clock on the wall shows in a zone at this instant: `2026-12-01T10:30:00`, with no offset. */
+declare function wallClock(instant: string | number | Date, zone: string): string;
 
 interface CalendarNavigation {
     goToNext: () => void;
@@ -138,4 +142,4 @@ interface AvailabilityEditorProps extends AvailabilityTabProps {
 }
 declare function AvailabilityEditor({ form, disabled, tabs, theme }: AvailabilityEditorProps): react.JSX.Element;
 
-export { AvailabilityEditor, type AvailabilityEditorProps, type AvailabilityEventKind, type AvailabilityEventsOptions, type AvailabilityForm, type AvailabilityTab, type BusinessHours, CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours, type CalendarNavigation, FiCalendar, type FiCalendarHandle, type FiCalendarProps, type UseCalendarNavigationResult, availabilityEvents, businessHours, closedDayEvent, useAvailabilityForm, useCalendarNavigation };
+export { AvailabilityEditor, type AvailabilityEditorProps, type AvailabilityEventKind, type AvailabilityEventsOptions, type AvailabilityForm, type AvailabilityTab, type BusinessHours, CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours, type CalendarNavigation, FiCalendar, type FiCalendarHandle, type FiCalendarProps, type UseCalendarNavigationResult, availabilityEvents, businessHours, closedDayEvent, useAvailabilityForm, useCalendarNavigation, wallClock };

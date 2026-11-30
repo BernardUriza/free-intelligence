@@ -31,11 +31,54 @@ var CALENDAR_DEFAULTS = {
   views: { dayGridMonth: { dayHeaderFormat: { weekday: "short" } } }
 };
 
+// src/calendar/wallClock.ts
+var HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/;
+var formatters = /* @__PURE__ */ new Map();
+function formatter(zone) {
+  let found = formatters.get(zone);
+  if (!found) {
+    found = new Intl.DateTimeFormat("en-CA", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    formatters.set(zone, found);
+  }
+  return found;
+}
+function wallClock(instant, zone) {
+  const date = instant instanceof Date ? instant : new Date(instant);
+  if (Number.isNaN(date.getTime())) throw new RangeError(`Not an instant: ${String(instant)}`);
+  const part = {};
+  for (const { type, value } of formatter(zone).formatToParts(date)) part[type] = value;
+  return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}:${part.second}`;
+}
+function onTheWall(time, zone) {
+  if (time instanceof Date || typeof time === "number") return wallClock(time, zone);
+  if (typeof time === "string" && HAS_OFFSET.test(time)) return wallClock(time, zone);
+  return time;
+}
+var eventsOnTheWall = (events, zone) => events.map((event) => ({ ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) }));
+function eventsInZone(events, zone) {
+  if (Array.isArray(events)) return eventsOnTheWall(events, zone);
+  if (typeof events !== "function") return events;
+  const load = events;
+  return (info, ok, bad) => {
+    const answer = load(info, (loaded) => ok(eventsOnTheWall(loaded, zone)), bad);
+    return answer ? answer.then((loaded) => eventsOnTheWall(loaded, zone)) : answer;
+  };
+}
+
 // src/calendar/FiCalendar.tsx
 import { jsx } from "react/jsx-runtime";
 var PLUGINS = [timeGridPlugin, dayGridPlugin, interactionPlugin];
 var LOCALES = [esLocale];
-var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "dark", className, ...options }, ref) {
+var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "dark", zone, className, ...options }, ref) {
   const isClickable = Boolean(options.dateClick || options.selectable);
   return /* @__PURE__ */ jsx(
     "div",
@@ -51,7 +94,8 @@ var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "
           locales: LOCALES,
           ...CALENDAR_DEFAULTS,
           ...CALENDAR_HOURS[hours],
-          ...options
+          ...options,
+          ...zone ? { timeZone: "UTC", now: () => wallClock(/* @__PURE__ */ new Date(), zone), events: eventsInZone(options.events, zone) } : {}
         }
       )
     }
@@ -647,6 +691,7 @@ export {
   businessHours,
   closedDayEvent,
   useAvailabilityForm,
-  useCalendarNavigation
+  useCalendarNavigation,
+  wallClock
 };
 //# sourceMappingURL=index.js.map

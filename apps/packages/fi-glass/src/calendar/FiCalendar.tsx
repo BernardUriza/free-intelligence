@@ -8,6 +8,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours } from './presets';
+import { eventsInZone, wallClock } from './wallClock';
 
 const PLUGINS = [timeGridPlugin, dayGridPlugin, interactionPlugin];
 const LOCALES = [esLocale];
@@ -17,13 +18,16 @@ export type FiCalendarHandle = FullCalendar;
 /** Every FullCalendar option passes through and wins over the house default. */
 export interface FiCalendarProps extends CalendarOptions {
   hours?: CalendarHours;
+  // An IANA zone: events and the now line follow its clock, whatever the browser's.
+  // Dates handed back (dateClick, the range of an event function) are then that wall clock read as UTC.
+  zone?: string;
   /** `inherit` takes the tokens of the surface around it. */
   theme?: 'dark' | 'light' | 'inherit';
   className?: string;
 }
 
 export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function FiCalendar(
-  { hours = 'business', theme = 'dark', className, ...options },
+  { hours = 'business', theme = 'dark', zone, className, ...options },
   ref,
 ) {
   const isClickable = Boolean(options.dateClick || options.selectable);
@@ -40,6 +44,7 @@ export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function
         {...CALENDAR_DEFAULTS}
         {...CALENDAR_HOURS[hours]}
         {...options}
+        {...(zone ? { timeZone: 'UTC', now: () => wallClock(new Date(), zone), events: eventsInZone(options.events, zone) } : {})}
       />
     </div>
   );
