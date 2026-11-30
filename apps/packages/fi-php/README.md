@@ -96,14 +96,16 @@ A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so Excel
 
 ## Install
 
-The package lives in the Free Intelligence monorepo, so point Composer at the folder:
+Releases are published to a read-only mirror, so point Composer at it and pin a version:
 
 ```json
 {
-    "repositories": [{ "type": "path", "url": "../free-intelligence/apps/packages/fi-php", "options": { "symlink": false } }],
-    "require": { "free-intelligence/fi-php": "*" }
+    "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
+    "require": { "free-intelligence/fi-php": "0.1.0" }
 }
 ```
+
+The source lives in the [Free Intelligence monorepo](https://github.com/BernardUriza/free-intelligence/tree/main/apps/packages/fi-php); open issues and pull requests there.
 
 ## Tests
 
