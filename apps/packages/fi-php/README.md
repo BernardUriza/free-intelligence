@@ -12,7 +12,7 @@ It's the PHP corner of Free Intelligence: the things a server-rendered site keep
 | `FreeIntelligence\Html` | Escaping and attribute rendering |
 | `FreeIntelligence\Csv` | CSV rows that a spreadsheet won't run as formulas |
 | `FreeIntelligence\Mail` | A `Reply-To` mailbox from a name a stranger typed, safe against header forging |
-| `FreeIntelligence\Persistence` | One database seam, table gateways, a lock table and a schema migrator, with explicit SQL |
+| `FreeIntelligence\Persistence` | One database seam, table gateways, a transactional mutex and a schema migrator, with explicit SQL |
 
 ## Why one schema
 
@@ -173,20 +173,24 @@ Want entities instead of arrays? Implement `Hydrator` (`hydrate(array $row): obj
 
 ### Locks
 
-`TableLockStore` keeps locks as rows. The table's primary key decides who gets in, and an expired lock gets taken over:
+`RowMutex` runs your work while holding a named lock. It locks one row per key with `SELECT … FOR UPDATE` inside a transaction, so the database lets go on commit, on rollback and when the connection dies. There's no expiry for a slow holder to outlive:
 
 ```php
-use FreeIntelligence\Persistence\{SystemClock, TableLockStore};
+use FreeIntelligence\Persistence\{MutexBusy, RowMutex};
 
-$locks = new TableLockStore($db, new SystemClock(), 'shop_locks');
-$owner = bin2hex(random_bytes(10));
+$mutex = new RowMutex($db, 'shop_mutexes');   // waits up to 5 seconds by default
 
-if ($locks->acquire('doctor-3', $owner, 30)) {
-    try { /* database work only */ } finally { $locks->release('doctor-3', $owner); }
+try {
+    $id = $mutex->hold('doctor-3', function () use ($appointments, $row) {
+        // check the overlap, then insert: nobody else is in here for doctor-3
+        return $appointments->insert($row);
+    });
+} catch (MutexBusy) {
+    // someone else held it for the whole wait; nothing was written
 }
 ```
 
-`acquire()` makes one attempt and doesn't wait. If you want to retry, loop around it. `release()` only frees a lock you still own, and `pruneExpired()` sweeps out the dead ones. `createStatement()` gives you the table's `CREATE TABLE`.
+The work runs inside the transaction: if it throws, everything it wrote is rolled back and the exception reaches you. Keep it to database work, and don't nest one `hold()` inside another. `createStatement()` gives you the table's `CREATE TABLE`, on InnoDB, because row locks need it.
 
 ### Schema
 
@@ -200,7 +204,7 @@ $migrator = new SchemaMigrator(
     new OptionVersionStore(['agenda' => 'shop_schema_version'])   // keep the option a site already has
 );
 $migrator
-    ->register('agenda', '3', [$appointmentsTable, $locks->createStatement()])
+    ->register('agenda', '3', [$appointmentsTable, $mutex->createStatement()])
     ->register('forms', '1', [$formsTable])
     ->migrate();
 ```
@@ -220,7 +224,7 @@ $db->statements();   // the SQL it sent
 $db->calls();        // with params, tables and data
 ```
 
-`FixedClock` and `MemoryVersionStore` are its companions for time and schema versions.
+`FixedClock`, `MemoryVersionStore` and `Testing\MemoryMutex` are its companions for time, schema versions and locks.
 
 ## Install
 
@@ -229,7 +233,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.3.1" }
+    "require": { "free-intelligence/fi-php": "0.4.0" }
 }
 ```
 
