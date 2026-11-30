@@ -38,9 +38,20 @@ final class SchemaTest extends TestCase {
 		$this->assertSame( array( 'name', 'email', 'phone', 'plan', 'message', 'newsletter' ), array_keys( $read->values ) );
 	}
 
-	public function test_markup_and_line_breaks_are_stripped_from_single_line_fields(): void {
-		$read = $this->contact()->read( array( 'name' => "  <b>Ana</b>\n  Ruiz " ) + self::VALID );
+	public function test_a_single_line_field_collapses_whitespace_and_line_breaks(): void {
+		$read = $this->contact()->read( array( 'name' => "  Ana\n\t  Ruiz " ) + self::VALID );
 		$this->assertSame( 'Ana Ruiz', $read->text( 'name' ) );
+	}
+
+	public function test_text_after_a_less_than_sign_is_kept(): void {
+		$read = $this->contact()->read( self::VALID + array( 'message' => "My pressure is <90/60 and I feel dizzy.\nThanks <3" ) );
+		$this->assertSame( "My pressure is <90/60 and I feel dizzy.\nThanks <3", $read->text( 'message' ) );
+		$this->assertSame( 'Ana <b>R</b>', $this->contact()->read( array( 'name' => 'Ana <b>R</b>' ) + self::VALID )->text( 'name' ) );
+	}
+
+	public function test_control_characters_and_invalid_utf8_do_not_get_through(): void {
+		$this->assertSame( 'Ana Ruiz', $this->contact()->read( array( 'name' => "Ana\x00\x07Ruiz" ) + self::VALID )->text( 'name' ) );
+		$this->assertSame( ErrorCode::Missing, $this->contact()->read( array( 'name' => "Ana\xC3\x28" ) + self::VALID )->firstError()?->code );
 	}
 
 	public function test_a_filled_honeypot_rejects_everything(): void {

@@ -73,6 +73,12 @@ final class RendererTest extends TestCase {
 		);
 	}
 
+	public function test_a_password_field_never_renders_the_value_it_is_given(): void {
+		$control = ( new Renderer() )->control( new Field( 'secret', 'Secret', FieldType::Password ), 'APP_USR-stored-secret' );
+		$this->assertStringNotContainsString( 'APP_USR', $control );
+		$this->assertStringContainsString( 'type="password" value=""', $control );
+	}
+
 	public function test_no_honeypot_markup_without_a_honeypot(): void {
 		$this->assertSame( '', ( new Renderer() )->honeypot( new Schema( array() ), 'Website' ) );
 	}
