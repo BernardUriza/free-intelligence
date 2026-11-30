@@ -1,6 +1,16 @@
 'use client';
 
 import {
+  CopyButton,
+  MessageAuthorHeader,
+  MessageBubble,
+  MessageContent,
+  MessageImages,
+  MessageReactions,
+  defaultMessageBadge,
+  defaultMessageHeader
+} from "./chunk-6Z6QRICA.js";
+import {
   useEdgeSwipe,
   useMediaQuery
 } from "./chunk-TZYRBKX6.js";
@@ -8,7 +18,7 @@ import {
   AudioVisualizer,
   ComposerMicSlot,
   useDictation
-} from "./chunk-NKH57TOL.js";
+} from "./chunk-KWXUPBO7.js";
 import {
   Composer,
   ComposerActions,
@@ -24,16 +34,6 @@ import {
 import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
-import {
-  CopyButton,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader
-} from "./chunk-6Z6QRICA.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   useTouchTargetStyle,
@@ -2236,4 +2236,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-5S3D5UZQ.js.map
+//# sourceMappingURL=chunk-IVEAL7IC.js.map

@@ -37,6 +37,14 @@ export function toCalendarDate(date: Date): CalendarDate {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
 
+/** The calendar date it is in a zone at an instant: what a schedule in that zone calls today. */
+export function calendarDateIn(zone: string, instant: Date = new Date()): CalendarDate {
+  const part: Record<string, string> = {};
+  const format = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  for (const { type, value } of format.formatToParts(instant)) part[type] = value;
+  return `${part.year}-${part.month}-${part.day}`;
+}
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 function toUtc(date: CalendarDate): number {

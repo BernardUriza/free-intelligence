@@ -8,6 +8,7 @@ import {
   hasBlockingErrors,
   isValidDate,
   suggestNextSlot,
+  calendarDateIn,
   toCalendarDate,
   validateAvailability,
   weeklyHours,
@@ -126,5 +127,13 @@ describe('dates', () => {
 
   it('reads the local day even late in the evening', () => {
     expect(toCalendarDate(new Date(2026, 10, 25, 23, 30))).toBe('2026-11-25');
+  });
+
+  it('reads the calendar date of a zone, not of the machine', () => {
+    const instant = new Date('2026-12-01T03:30:00Z');
+    expect(calendarDateIn('America/Mexico_City', instant)).toBe('2026-11-30');
+    expect(calendarDateIn('Asia/Tokyo', instant)).toBe('2026-12-01');
+    expect(calendarDateIn('UTC')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(() => calendarDateIn('Not/AZone', instant)).toThrow(RangeError);
   });
 });

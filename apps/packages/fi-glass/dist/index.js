@@ -102,7 +102,28 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-5S3D5UZQ.js";
+} from "./chunk-IVEAL7IC.js";
+import {
+  CollapsibleText,
+  CopyButton,
+  FI_MSG_ACTIONS_CLASS,
+  FI_MSG_BADGE_CLASS,
+  FI_MSG_FOOTER_CLASS,
+  MessageAuthorHeader,
+  MessageBubble,
+  MessageContent,
+  MessageImages,
+  MessageList,
+  MessageModelBadge,
+  MessageReactions,
+  defaultMessageBadge,
+  defaultMessageHeader,
+  ensureMessageActionsStyle,
+  markdownStyles,
+  messageStyles,
+  normalizeStreamedMarkdown,
+  useMessageActionsStyle
+} from "./chunk-6Z6QRICA.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
@@ -162,7 +183,9 @@ import {
   useRecorder,
   useResonanceCallLoop,
   useVoice
-} from "./chunk-NKH57TOL.js";
+} from "./chunk-KWXUPBO7.js";
+import "./chunk-Q3QMY3NK.js";
+import "./chunk-SYOBLV7C.js";
 import {
   ActionMenu,
   AutoResizeTextarea,
@@ -188,29 +211,6 @@ import {
   withComposerAction
 } from "./chunk-VR5XNHGN.js";
 import "./chunk-LO4SF24V.js";
-import "./chunk-SYOBLV7C.js";
-import {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-} from "./chunk-6Z6QRICA.js";
-import "./chunk-Q3QMY3NK.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureTouchTargetStyle,
