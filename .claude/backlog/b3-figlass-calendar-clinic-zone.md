@@ -1,6 +1,6 @@
-# B3-FIGLASS-CALENDAR-ZONE-1 — el calendario de fi-glass en la zona de la clínica y con encabezado de mes limpio
+# B3-FIGLASS-CALENDAR-ZONE-1 — el calendario de fi-glass en la zona de la clínica
 
-Status: **Proposed**
+Status: **Proposed** — el encabezado de mes ya se entregó (fi-glass 1.14.1, PR #733, 2026-11-30); queda la zona horaria
 Proposed: 2026-11-30 by Claude (hallazgo al verificar la recepción de FERCEA)
 
 ## What it is
@@ -35,5 +35,11 @@ o si basta con dejarlo documentado mientras el personal esté en México.
 
 ## Status / next step
 
-El encabezado es un arreglo de una línea en fi-glass más subir la versión en
-FERCEA. La zona espera la decisión de arriba.
+- **Encabezado de mes: Done.** `views.dayGridMonth.dayHeaderFormat = { weekday: 'short' }`
+  en `CALENDAR_DEFAULTS`, con prueba que falla sin el arreglo. Publicado como
+  `fi-glass@1.14.1` (etiqueta `fi-ts-v1.14.1`) y consumido por FERCEA.
+- **Zona horaria: abierta.** Recomendación de Claude: no meter luxon. La salida sin
+  dependencia es el reloj de pared: `timeZone: 'UTC'`, mandar las horas de la clínica
+  sin desfase y fijar `now` con la hora de la clínica para que la línea de «ahora»
+  no se corra. Cabe en un prop de `FiCalendar`. Mientras el personal esté en México
+  no cambia nada de lo que ven; por eso no se hizo el mismo día.
