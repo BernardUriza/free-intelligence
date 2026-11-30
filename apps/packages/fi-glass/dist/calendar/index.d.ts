@@ -56,6 +56,13 @@ declare const CALENDAR_DEFAULTS: {
         day: "numeric";
         month: "short";
     };
+    views: {
+        dayGridMonth: {
+            dayHeaderFormat: {
+                weekday: "short";
+            };
+        };
+    };
 };
 
 type FiCalendarHandle = FullCalendar;

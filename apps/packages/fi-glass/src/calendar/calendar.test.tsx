@@ -115,4 +115,20 @@ describe('FiCalendar', () => {
     await userEvent.click(screen.getByText('Ana'));
     expect(onEventClick).toHaveBeenCalledWith('a');
   });
+
+  it('heads a week column with its date and a month column with the weekday alone', () => {
+    const headers = (view: string) => {
+      const { container, unmount } = render(<FiCalendar initialDate="2026-12-14" initialView={view} firstDay={1} />);
+      const texts = [...container.querySelectorAll('.fc-col-header-cell')].map((cell) => cell.textContent ?? '');
+      unmount();
+      return texts;
+    };
+    const week = headers('timeGridWeek');
+    const month = headers('dayGridMonth');
+    expect(week).toHaveLength(7);
+    expect(week.every((text) => /\d/.test(text))).toBe(true);
+    expect(month).toHaveLength(7);
+    expect(month.filter((text) => /\d/.test(text))).toEqual([]);
+    expect(month[0]).toMatch(/^lun/i);
+  });
 });

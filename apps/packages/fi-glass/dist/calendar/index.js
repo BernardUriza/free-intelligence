@@ -26,7 +26,9 @@ var CALENDAR_DEFAULTS = {
   displayEventEnd: false,
   eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
   slotLabelFormat: { hour: "numeric", minute: "2-digit", hour12: false },
-  dayHeaderFormat: { weekday: "short", day: "numeric", month: "short" }
+  dayHeaderFormat: { weekday: "short", day: "numeric", month: "short" },
+  // A month column stands for every Monday (or Tuesday…) of the month, so it has no date to show.
+  views: { dayGridMonth: { dayHeaderFormat: { weekday: "short" } } }
 };
 
 // src/calendar/FiCalendar.tsx

@@ -24,4 +24,6 @@ export const CALENDAR_DEFAULTS = {
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: false },
   dayHeaderFormat: { weekday: 'short', day: 'numeric', month: 'short' },
+  // A month column stands for every Monday (or Tuesday…) of the month, so it has no date to show.
+  views: { dayGridMonth: { dayHeaderFormat: { weekday: 'short' } } },
 } satisfies CalendarOptions;
