@@ -82,4 +82,34 @@ final class RendererTest extends TestCase {
 	public function test_no_honeypot_markup_without_a_honeypot(): void {
 		$this->assertSame( '', ( new Renderer() )->honeypot( new Schema( array() ), 'Website' ) );
 	}
+
+	public function test_an_inline_field_wraps_the_control_in_its_label(): void {
+		$field = new Field( 'search', 'Search', FieldType::Search, placeholder: 'Email or name' );
+		$this->assertSame(
+			'<label>Search <input type="search" value="ana" id="search" name="search" placeholder="Email or name" maxlength="255"></label>',
+			( new Renderer() )->inline( $field, 'ana' )
+		);
+	}
+
+	public function test_inline_fields_keep_hidden_inputs_bare(): void {
+		$schema = new Schema( array( new Field( 'page', 'Page', FieldType::Hidden ), new Field( 'until', 'Until', FieldType::Date ) ) );
+		$this->assertSame(
+			'<input type="hidden" name="page" value="members"><label>Until <input type="date" value="" id="until" name="until"></label>',
+			( new Renderer() )->inlineFields( $schema, array( 'page' => 'members' ) )
+		);
+	}
+
+	public function test_a_table_row_puts_the_label_in_the_heading_cell_with_its_help(): void {
+		$field = new Field( 'quota', 'Quota', FieldType::Number, min: 0, max: 50 );
+		$this->assertSame(
+			'<tr><th scope="row"><label for="s-quota">Quota</label></th><td><input type="number" value="3" min="0" max="50" id="s-quota" name="quota"><p class="description">Per &lt;year&gt;.</p></td></tr>',
+			( new Renderer( 's-' ) )->tableRow( $field, '3', 'Per <year>.' )
+		);
+	}
+
+	public function test_a_field_carries_its_own_attributes_into_every_shape(): void {
+		$field = new Field( 'opens', 'Opens', FieldType::Time, attributes: array( 'class' => 'small-text', 'aria-label' => 'Monday, opens' ) );
+		$this->assertSame( '<input type="time" value="09:00" id="opens" name="opens" class="small-text" aria-label="Monday, opens">', ( new Renderer() )->control( $field, '09:00' ) );
+		$this->assertStringContainsString( 'class="small-text"', ( new Renderer() )->tableRow( $field ) );
+	}
 }

@@ -88,8 +88,17 @@ final class Schema {
 			FieldType::Email  => false === filter_var( $value, FILTER_VALIDATE_EMAIL ) ? ErrorCode::Email : null,
 			FieldType::Tel    => strlen( Text::digits( $value ) ) < $field->minDigits ? ErrorCode::Phone : null,
 			FieldType::Select => isset( $field->options[ $value ] ) ? null : ErrorCode::Option,
+			FieldType::Number => self::inRange( $field, $value ) ? null : ErrorCode::Range,
 			default           => null,
 		};
+	}
+
+	private static function inRange( Field $field, string $value ): bool {
+		if ( null === $field->min && null === $field->max ) {
+			return true;
+		}
+		$number = filter_var( $value, FILTER_VALIDATE_INT );
+		return false !== $number && ( null === $field->min || $number >= $field->min ) && ( null === $field->max || $number <= $field->max );
 	}
 
 	private static function scalar( mixed $value ): string {

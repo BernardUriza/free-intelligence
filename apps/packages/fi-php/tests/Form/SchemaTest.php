@@ -123,4 +123,20 @@ final class SchemaTest extends TestCase {
 		$this->expectException( \InvalidArgumentException::class );
 		new Schema( array( new Field( 'website', 'Site' ) ), honeypot: 'website' );
 	}
+
+	public function test_a_number_outside_its_range_is_rejected(): void {
+		$schema = new Schema( array( new Field( 'quota', 'Quota', FieldType::Number, min: 0, max: 50 ) ) );
+		$this->assertTrue( $schema->read( array( 'quota' => '50' ) )->isValid() );
+		$this->assertTrue( $schema->read( array( 'quota' => '' ) )->isValid() );
+		foreach ( array( '51', '-1', '3.5', 'abc' ) as $value ) {
+			$error = $schema->read( array( 'quota' => $value ) )->firstError();
+			$this->assertSame( ErrorCode::Range, $error?->code, $value );
+			$this->assertSame( 'Quota: enter a whole number between 0 and 50.', $error->message );
+		}
+	}
+
+	public function test_with_options_keeps_the_range(): void {
+		$field = ( new Field( 'quota', 'Quota', FieldType::Number, min: 1, max: 9 ) )->withOptions( array() );
+		$this->assertSame( array( 1, 9 ), array( $field->min, $field->max ) );
+	}
 }

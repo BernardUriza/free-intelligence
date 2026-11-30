@@ -86,6 +86,43 @@ echo $renderer->control(new Field('secret', 'Webhook secret', FieldType::Passwor
 // <input type="password" ... name="shop_payments[secret]">
 ```
 
+### Other layouts
+
+The same schema draws a filter bar or a settings table:
+
+```php
+echo $renderer->inlineFields($filters, $_GET);        // <label>Status <select ...></label> ...
+echo $renderer->tableRows($settings, $saved, $help);  // <tr><th><label></th><td>control + help</td></tr>
+```
+
+A number field can carry its range, and `read()` enforces it:
+
+```php
+new Field('seats', 'Seats', FieldType::Number, min: 0, max: 50);
+```
+
+Anything else the control needs goes in `attributes`: `new Field('opens', 'Opens', FieldType::Time, attributes: ['class' => 'small-text'])`.
+
+## HTML
+
+Build markup without writing tags. Plain strings are escaped; `Html::tag()` returns safe markup, so calls nest:
+
+```php
+use FreeIntelligence\Html\Html;
+use FreeIntelligence\Html\Table;
+
+echo Html::tag('p', ['class' => 'note'], 'Total: ', Html::tag('strong', [], $amount));
+echo Html::items(['One', 'Two']);
+
+$table = new Table(['Name', 'Plan'], ['class' => 'wide']);
+$table->row([$name, $plan], ['data-member' => $id]);
+echo $table->render();
+
+echo Html::document('en', 'Receipt', Html::tag('main', [], $body));
+```
+
+Use `Html::raw()` only for markup that something else already made safe.
+
 ## CSV
 
 ```php
@@ -104,7 +141,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.1.1" }
+    "require": { "free-intelligence/fi-php": "0.2.0" }
 }
 ```
 

@@ -14,12 +14,13 @@ final class Messages {
 		'email'    => 'Enter a valid email address.',
 		'phone'    => 'Enter a phone number with at least {digits} digits.',
 		'option'   => '{label}: choose an option from the list.',
+		'range'    => '{label}: enter a whole number between {min} and {max}.',
 	);
 
 	/** @var array<string, string> */
 	private readonly array $templates;
 
-	/** @param array<string, string> $templates Keyed by ErrorCode value; placeholders {label}, {max}, {digits}. */
+	/** @param array<string, string> $templates Keyed by ErrorCode value; placeholders {label}, {max}, {digits}, {min}. */
 	public function __construct( array $templates = array() ) {
 		$unknown = array_diff_key( $templates, self::DEFAULTS );
 		if ( $unknown ) {
@@ -33,7 +34,8 @@ final class Messages {
 			$this->templates[ $code->value ],
 			array(
 				'{label}'  => $field ? self::bareLabel( $field->label ) : '',
-				'{max}'    => $field ? (string) $field->maxLength : '',
+				'{max}'    => $field ? (string) ( ErrorCode::Range === $code ? $field->max : $field->maxLength ) : '',
+				'{min}'    => $field ? (string) $field->min : '',
 				'{digits}' => $field ? (string) $field->minDigits : '',
 			)
 		);
