@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
+import { forwardRef, useMemo } from 'react';
 import type { CalendarOptions } from '@fullcalendar/core';
 import esLocale from '@fullcalendar/core/locales/es';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -31,6 +31,12 @@ export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function
   ref,
 ) {
   const isClickable = Boolean(options.dateClick || options.selectable);
+  // Same options object while zone and events stand still: a new events function would make the calendar load again.
+  const { events } = options;
+  const zoned = useMemo(
+    () => (zone ? { timeZone: 'UTC', now: () => wallClock(new Date(), zone), events: eventsInZone(events, zone) } : null),
+    [zone, events],
+  );
   return (
     <div
       className={className ? `fi-calendar ${className}` : 'fi-calendar'}
@@ -44,7 +50,7 @@ export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function
         {...CALENDAR_DEFAULTS}
         {...CALENDAR_HOURS[hours]}
         {...options}
-        {...(zone ? { timeZone: 'UTC', now: () => wallClock(new Date(), zone), events: eventsInZone(options.events, zone) } : {})}
+        {...zoned}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useCallback, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { emptyAvailability, type DoctorAvailability } from '@free-intelligence/core/availability';
 import '../test-utils/fullCalendarInJsdom';
@@ -149,6 +150,23 @@ describe('FiCalendar', () => {
     expect(await shownAt('America/Bogota', loaded)).toBe('2026-11-25 11:00');
     const onTheWall = [{ id: 'a', title: 'Ana', start: '2026-11-25T09:30:00' }];
     expect(await shownAt('America/Bogota', onTheWall)).toBe('2026-11-25 09:30');
+  });
+
+  it('loads once when the parent renders again with the same loader', async () => {
+    const calls = vi.fn();
+    function Desk() {
+      const [, setLoaded] = useState(0);
+      const load = useCallback((_info: unknown, ok: (events: unknown[]) => void) => {
+        calls();
+        setLoaded((n) => n + 1);
+        ok([{ id: 'a', title: 'Ana', start: '2026-11-25T16:00:00Z' }]);
+      }, []);
+      return <FiCalendar initialDate="2026-11-25" initialView="timeGridDay" zone="America/Mexico_City" events={load as never} />;
+    }
+    render(<Desk />);
+    await screen.findByText('Ana');
+    await new Promise((done) => setTimeout(done, 300));
+    expect(calls).toHaveBeenCalledTimes(1);
   });
 
   it('reads the wall clock of a zone at an instant', () => {
