@@ -38,7 +38,8 @@ final class Renderer {
 			'autocomplete' => $field->autocomplete,
 			'placeholder'  => $field->placeholder,
 		);
-		$length = array( 'maxlength' => $field->maxLength );
+		$length     = array( 'maxlength' => $field->maxLength );
+		$attributes = $attributes + $field->attributes;
 		// A stored secret must never travel back into the page source.
 		$text   = is_string( $value ) && FieldType::Password !== $field->type ? $value : '';
 		return match ( $field->type ) {
@@ -47,7 +48,8 @@ final class Renderer {
 			FieldType::Checkbox => Html::element( 'input', array( 'type' => 'checkbox', 'value' => '1', 'checked' => true === $value || '1' === $value ) + array_diff_key( $common, array( 'placeholder' => 0, 'autocomplete' => 0 ) ) + $attributes ),
 			FieldType::Hidden   => Html::element( 'input', array( 'type' => 'hidden', 'name' => $this->name( $field ), 'value' => $text ) ),
 			FieldType::Date,
-			FieldType::Number   => Html::element( 'input', array( 'type' => $field->type->value, 'value' => $text ) + $common + $attributes ),
+			FieldType::Time     => Html::element( 'input', array( 'type' => $field->type->value, 'value' => $text ) + $common + $attributes ),
+			FieldType::Number   => Html::element( 'input', array( 'type' => 'number', 'value' => $text, 'min' => $field->min, 'max' => $field->max ) + $common + $attributes ),
 			default             => Html::element( 'input', array( 'type' => $field->type->value, 'value' => $text ) + $common + $length + $attributes ),
 		};
 	}
@@ -58,6 +60,38 @@ final class Renderer {
 
 	public function field( Field $field, string|bool $value = '' ): string {
 		return Html::element( 'p', array( 'class' => $this->fieldClass ), $this->label( $field ) . $this->control( $field, $value ) );
+	}
+
+	/** Label and control on one line, the control inside its label: the shape of a filter bar. */
+	public function inline( Field $field, string|bool $value = '' ): string {
+		return Html::element( 'label', array(), Html::escape( $field->label ) . ' ' . $this->control( $field, $value ) );
+	}
+
+	/** @param array<string, string|bool> $values Prefilled value per field name. */
+	public function inlineFields( Schema $schema, array $values = array() ): string {
+		$html = '';
+		foreach ( $schema->fields() as $name => $field ) {
+			$html .= FieldType::Hidden === $field->type ? $this->control( $field, $values[ $name ] ?? '' ) : $this->inline( $field, $values[ $name ] ?? '' );
+		}
+		return $html;
+	}
+
+	/** One table row per field, label in the heading cell: the shape of a settings form. */
+	public function tableRow( Field $field, string|bool $value = '', string $help = '' ): string {
+		$note = '' === $help ? '' : Html::element( 'p', array( 'class' => 'description' ), Html::escape( $help ) );
+		return Html::element( 'tr', array(), Html::element( 'th', array( 'scope' => 'row' ), $this->label( $field ) ) . Html::element( 'td', array(), $this->control( $field, $value ) . $note ) );
+	}
+
+	/**
+	 * @param array<string, string|bool> $values Prefilled value per field name.
+	 * @param array<string, string>      $help   Help text per field name.
+	 */
+	public function tableRows( Schema $schema, array $values = array(), array $help = array() ): string {
+		$html = '';
+		foreach ( $schema->fields() as $name => $field ) {
+			$html .= $this->tableRow( $field, $values[ $name ] ?? '', $help[ $name ] ?? '' );
+		}
+		return $html;
 	}
 
 	/** @param array<string, string|bool> $values Prefilled value per field name. */

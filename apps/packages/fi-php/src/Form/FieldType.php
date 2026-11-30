@@ -10,6 +10,7 @@ enum FieldType: string {
 	case Textarea = 'textarea';
 	case Select   = 'select';
 	case Date     = 'date';
+	case Time     = 'time';
 	case Search   = 'search';
 	case Password = 'password';
 	case Number   = 'number';

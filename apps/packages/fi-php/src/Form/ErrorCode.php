@@ -11,4 +11,5 @@ enum ErrorCode: string {
 	case Email    = 'email';
 	case Phone    = 'phone';
 	case Option   = 'option';
+	case Range    = 'range';
 }
