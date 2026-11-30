@@ -1,0 +1,71 @@
+name: Publish fi-php
+
+# Cut a release by pushing a tag:
+#   git tag fi-php-v0.1.0 && git push origin fi-php-v0.1.0
+#
+# Composer resolves a package from the root of a repository, so a monorepo folder cannot be
+# required directly. This splits apps/packages/fi-php into the read-only mirror
+# BernardUriza/fi-php and tags it v<version>; consumers require that tag. The mirror is a
+# derived artifact: nobody commits to it.
+
+on:
+  push:
+    tags:
+      - "fi-php-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)publish, e.g. fi-php-v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Resolve tag + version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#fi-php-v}"
+          if [ "$VERSION" = "$TAG" ]; then
+            echo "::error::Tag '$TAG' does not match fi-php-v<version>"; exit 1
+          fi
+          echo "tag=$TAG"         >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.ver.outputs.tag }}
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mbstring
+          coverage: none
+
+      - name: The suite passes on the tagged commit
+        working-directory: apps/packages/fi-php
+        run: |
+          composer install --no-interaction --no-progress
+          vendor/bin/phpunit
+
+      - name: Split the package and push it to the mirror
+        env:
+          DEPLOY_KEY: ${{ secrets.FI_PHP_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          split="$(git subtree split --prefix=apps/packages/fi-php HEAD)"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/fi_php
+          chmod 600 ~/.ssh/fi_php
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/fi_php -o IdentitiesOnly=yes"
+          mirror="git@github.com:BernardUriza/fi-php.git"
+          git push "$mirror" "$split:refs/heads/main"
+          git push "$mirror" "$split:refs/tags/v${{ steps.ver.outputs.version }}"
+          echo "Published fi-php v${{ steps.ver.outputs.version }} at $split" >> "$GITHUB_STEP_SUMMARY"
