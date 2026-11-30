@@ -12,6 +12,7 @@ It's the PHP corner of Free Intelligence: the things a server-rendered site keep
 | `FreeIntelligence\Html` | Escaping and attribute rendering |
 | `FreeIntelligence\Csv` | CSV rows that a spreadsheet won't run as formulas |
 | `FreeIntelligence\Mail` | A `Reply-To` mailbox from a name a stranger typed, safe against header forging |
+| `FreeIntelligence\Persistence` | One database seam, table gateways, a lock table and a schema migrator, with explicit SQL |
 
 ## Why one schema
 
@@ -134,6 +135,93 @@ echo Csv::row([$date, $name, $amount]);
 
 A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so Excel shows it as text.
 
+## Persistence
+
+Code that reaches for `global $wpdb` everywhere can't be tested without MySQL and can't tell "the slot is taken" from "the database is down". Here `$wpdb` lives in exactly one class, `WpdbConnection`, and everything else talks to the `Connection` interface. There's no ORM: no lazy loading, no change tracking, no relations, no query builder. Your SQL stays yours, written out in the repository that needs it.
+
+```php
+use FreeIntelligence\Persistence\{DuplicateKey, TableGateway, WpdbConnection};
+
+$db           = new WpdbConnection($GLOBALS['wpdb']);
+$appointments = new TableGateway($db, 'shop_appointments');   // wp_shop_appointments
+
+$appointments->find(42);                                       // a row as an array, or null
+$appointments->findBy(['email' => $email, 'cancelled' => null], ['start' => 'DESC'], 50);
+$appointments->update(['status' => 'done'], ['id' => 42]);
+```
+
+Criteria are plain equality. `null` becomes `IS NULL`, a list becomes `IN (...)`, and an update or delete with no criteria is refused. Anything else is SQL you write, with `{table}` for the prefixed name and wpdb's `%s`, `%d`, `%f` placeholders:
+
+```php
+$claimed = 1 === $payments->execute(
+    'UPDATE {table} SET status = %s WHERE reference = %s AND status <> %s',
+    ['approved', $reference, 'approved']
+);
+```
+
+Every failure throws a `QueryFailed`. A write that hits a unique index throws `DuplicateKey`, so a unique key can do the booking check for you:
+
+```php
+try {
+    $id = $appointments->insert($row);
+} catch (DuplicateKey) {
+    return 'That slot was just taken.';
+}
+```
+
+Want entities instead of arrays? Implement `Hydrator` (`hydrate(array $row): object`, `extract(object $entity): array`) and run rows through it. Your entities don't extend anything.
+
+### Locks
+
+`TableLockStore` keeps locks as rows. The table's primary key decides who gets in, and an expired lock gets taken over:
+
+```php
+use FreeIntelligence\Persistence\{SystemClock, TableLockStore};
+
+$locks = new TableLockStore($db, new SystemClock(), 'shop_locks');
+$owner = bin2hex(random_bytes(10));
+
+if ($locks->acquire('doctor-3', $owner, 30)) {
+    try { /* database work only */ } finally { $locks->release('doctor-3', $owner); }
+}
+```
+
+`acquire()` makes one attempt and doesn't wait. If you want to retry, loop around it. `release()` only frees a lock you still own, and `pruneExpired()` sweeps out the dead ones. `createStatement()` gives you the table's `CREATE TABLE`.
+
+### Schema
+
+Each module registers its tables under a version. `migrate()` runs `dbDelta()` only for the modules whose version changed, then records the new version:
+
+```php
+use FreeIntelligence\Persistence\{DbDeltaSchemaApplier, OptionVersionStore, SchemaMigrator};
+
+$migrator = new SchemaMigrator(
+    new DbDeltaSchemaApplier(),
+    new OptionVersionStore(['agenda' => 'shop_schema_version'])   // keep the option a site already has
+);
+$migrator
+    ->register('agenda', '3', [$appointmentsTable, $locks->createStatement()])
+    ->register('forms', '1', [$formsTable])
+    ->migrate();
+```
+
+A module without a named option is stored as `<module>_schema_version`.
+
+### Testing without a database
+
+`Testing\RecordingConnection` ships with the package, so your own repositories can be tested without MySQL. It records every call, and it answers from a queue you fill. If you queue an exception, it gets thrown:
+
+```php
+use FreeIntelligence\Persistence\Testing\RecordingConnection;
+
+$db = (new RecordingConnection())->reply(1);
+(new PaymentRepository($db))->claimApproval('R1', 'mp-9');
+$db->statements();   // the SQL it sent
+$db->calls();        // with params, tables and data
+```
+
+`FixedClock` and `MemoryVersionStore` are its companions for time and schema versions.
+
 ## Install
 
 Releases are published to a read-only mirror, so point Composer at it and pin a version:
@@ -141,7 +229,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.2.0" }
+    "require": { "free-intelligence/fi-php": "0.3.0" }
 }
 ```
 
