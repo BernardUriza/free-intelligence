@@ -4,6 +4,7 @@
  */
 export { FiCalendar, type FiCalendarHandle, type FiCalendarProps } from './FiCalendar';
 export { CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours } from './presets';
+export { wallClock } from './wallClock';
 export { useCalendarNavigation, type CalendarNavigation, type UseCalendarNavigationResult } from './useCalendarNavigation';
 export {
   availabilityEvents,
