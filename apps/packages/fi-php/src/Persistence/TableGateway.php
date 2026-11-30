@@ -3,15 +3,22 @@ declare(strict_types=1);
 
 namespace FreeIntelligence\Persistence;
 
+use FreeIntelligence\Persistence\Sql\CriteriaSql;
+use FreeIntelligence\Persistence\Sql\SelectSql;
+use FreeIntelligence\Persistence\Sql\WriteSql;
+
 /**
- * One table. A repository says what it wants (criteria, columns, order, changes) and this writes the SQL.
- * A criterion keyed by column is equality: null is IS NULL, a list is IN. One without a key is a Condition.
+ * One table. A repository says what it wants (criteria, columns, order, changes); Sql\SelectSql and
+ * Sql\WriteSql write the statement and this sends it. A criterion keyed by column is equality: null is
+ * IS NULL, a list is IN. One without a key is a Condition. Every value read is a string or null.
  */
 final class TableGateway {
 
 	private readonly string $name;
 
-	private readonly CriteriaSql $criteria;
+	private readonly SelectSql $select;
+
+	private readonly WriteSql $write;
 
 	public function __construct(
 		private readonly Connection $connection,
@@ -19,8 +26,10 @@ final class TableGateway {
 		private readonly string $primaryKey = 'id',
 	) {
 		CriteriaSql::identifier( $primaryKey );
-		$this->name     = CriteriaSql::identifier( $connection->table( CriteriaSql::identifier( $table ) ) );
-		$this->criteria = new CriteriaSql( static fn( string $text ): string => $connection->escapeLike( $text ) );
+		$this->name   = CriteriaSql::identifier( $connection->table( CriteriaSql::identifier( $table ) ) );
+		$criteria     = new CriteriaSql( static fn( string $text ): string => $connection->escapeLike( $text ) );
+		$this->select = new SelectSql( $this->name, $criteria );
+		$this->write  = new WriteSql( $this->name, $criteria );
 	}
 
 	/** The full table name, prefix included. */
@@ -33,11 +42,7 @@ final class TableGateway {
 		return new TableDefinition( $this->name, $this->connection->charsetCollate() );
 	}
 
-	/**
-	 * Every value of a row is a string or null: the Connection sees to that, whatever the driver hands over.
-	 *
-	 * @return array<string, string|null>|null
-	 */
+	/** @return array<string, string|null>|null */
 	public function find( int|string $id ): ?array {
 		return $this->findOneBy( array( $this->primaryKey => $id ) );
 	}
@@ -48,7 +53,7 @@ final class TableGateway {
 	 * @return list<array<string, string|null>>
 	 */
 	public function findBy( array $criteria = array(), array $orderBy = array(), ?int $limit = null ): array {
-		return $this->connection->rows( ...$this->read( null, false, $criteria, $orderBy, $limit ) );
+		return $this->connection->rows( ...$this->select->rows( null, false, $criteria, $orderBy, $limit ) );
 	}
 
 	/**
@@ -69,7 +74,7 @@ final class TableGateway {
 	 * @return list<array<string, string|null>>
 	 */
 	public function select( array $columns, array $criteria = array(), array $orderBy = array(), ?int $limit = null ): array {
-		return $this->connection->rows( ...$this->read( $columns, false, $criteria, $orderBy, $limit ) );
+		return $this->connection->rows( ...$this->select->rows( $columns, false, $criteria, $orderBy, $limit ) );
 	}
 
 	/**
@@ -80,7 +85,7 @@ final class TableGateway {
 	 * @return list<string|null>
 	 */
 	public function pluck( string $column, array $criteria = array(), array $orderBy = array(), ?int $limit = null ): array {
-		return $this->connection->column( ...$this->read( array( $column ), false, $criteria, $orderBy, $limit ) );
+		return $this->connection->column( ...$this->select->rows( array( $column ), false, $criteria, $orderBy, $limit ) );
 	}
 
 	/**
@@ -91,14 +96,12 @@ final class TableGateway {
 	 * @return list<string|null>
 	 */
 	public function distinct( string $column, array $criteria = array(), array $orderBy = array() ): array {
-		return $this->connection->column( ...$this->read( array( $column ), true, $criteria, $orderBy, null ) );
+		return $this->connection->column( ...$this->select->rows( array( $column ), true, $criteria, $orderBy, null ) );
 	}
 
 	/** @param array<int|string, mixed> $criteria Plain criteria and conditions; not notExists(). */
 	public function exists( array $criteria ): bool {
-		[ $where, $params ] = $this->criteria->where( $criteria, '' );
-		$params[]           = 1;
-		return null !== $this->connection->value( "SELECT 1 FROM `{$this->name}`{$where} LIMIT %d", $params );
+		return null !== $this->connection->value( ...$this->select->exists( $criteria ) );
 	}
 
 	/**
@@ -107,13 +110,12 @@ final class TableGateway {
 	 * @param array<int|string, mixed> $criteria Plain criteria and conditions; not notExists().
 	 */
 	public function max( string $column, array $criteria = array() ): ?string {
-		[ $where, $params ] = $this->criteria->where( $criteria, '' );
-		return $this->connection->value( 'SELECT MAX(' . CriteriaSql::quote( $column, '' ) . ") FROM `{$this->name}`{$where}", $params );
+		return $this->connection->value( ...$this->select->max( $column, $criteria ) );
 	}
 
 	/** @param array<string, scalar|null> $row */
 	public function insert( array $row ): int {
-		return $this->connection->insert( $this->name, self::columns( $row ) );
+		return $this->connection->insert( $this->name, WriteSql::row( $row ) );
 	}
 
 	/**
@@ -124,24 +126,7 @@ final class TableGateway {
 	 * @param list<string>               $updateColumns Columns of $row to overwrite; at least one column stays out, as the key.
 	 */
 	public function upsert( array $row, array $updateColumns ): int {
-		$row     = self::columns( $row );
-		$updates = array_values( array_unique( $updateColumns ) );
-		if ( array() === $updates ) {
-			throw new \InvalidArgumentException( 'An upsert names the columns it overwrites; to overwrite the whole row use replace().' );
-		}
-		$unknown = array_diff( $updates, array_keys( $row ) );
-		if ( array() !== $unknown ) {
-			throw new \InvalidArgumentException( 'An upsert can only overwrite columns of its row; not in it: ' . implode( ', ', $unknown ) . '.' );
-		}
-		if ( count( $updates ) === count( $row ) ) {
-			throw new \InvalidArgumentException( 'An upsert that overwrites every column leaves none to be the key; leave the key column out of the list.' );
-		}
-		[ $into, $params ] = self::values( $row );
-		$sets              = array();
-		foreach ( $updates as $column ) {
-			$sets[] = CriteriaSql::quote( $column, '' ) . ' = ' . self::valueSql( $row[ $column ], $params );
-		}
-		return $this->connection->execute( "INSERT INTO `{$this->name}` {$into} ON DUPLICATE KEY UPDATE " . implode( ', ', $sets ), $params );
+		return $this->connection->execute( ...$this->write->upsert( $row, $updateColumns ) );
 	}
 
 	/**
@@ -151,12 +136,7 @@ final class TableGateway {
 	 * @param array<string, scalar|null> $row
 	 */
 	public function replace( array $row ): int {
-		$row = self::columns( $row );
-		if ( ! isset( $row[ $this->primaryKey ] ) ) {
-			throw new \InvalidArgumentException( "A replace names the row by its primary key {$this->primaryKey}; without it this is an insert()." );
-		}
-		[ $into, $params ] = self::values( $row );
-		return $this->connection->execute( "REPLACE INTO `{$this->name}` {$into}", $params );
+		return $this->connection->execute( ...$this->write->replace( $row, $this->primaryKey ) );
 	}
 
 	/**
@@ -168,22 +148,7 @@ final class TableGateway {
 	 * @return int Rows changed.
 	 */
 	public function update( array $changes, array $criteria ): int {
-		if ( array() === $changes ) {
-			throw new \InvalidArgumentException( 'An update needs at least one change.' );
-		}
-		$sets   = array();
-		$params = array();
-		foreach ( $changes as $column => $value ) {
-			$quoted = CriteriaSql::quote( (string) $column, '' );
-			if ( $value instanceof Increment ) {
-				$sets[]   = "{$quoted} = {$quoted} + %d";
-				$params[] = $value->by;
-			} else {
-				$sets[] = "{$quoted} = " . self::valueSql( $value, $params );
-			}
-		}
-		[ $where, $conditions ] = $this->criteria->where( self::required( $criteria ), '' );
-		return $this->connection->execute( "UPDATE `{$this->name}` SET " . implode( ', ', $sets ) . $where, array_merge( $params, $conditions ) );
+		return $this->connection->execute( ...$this->write->update( $changes, $criteria ) );
 	}
 
 	/**
@@ -191,8 +156,7 @@ final class TableGateway {
 	 * @return int Rows deleted.
 	 */
 	public function delete( array $criteria ): int {
-		[ $where, $params ] = $this->criteria->where( self::required( $criteria ), '' );
-		return $this->connection->execute( "DELETE FROM `{$this->name}`{$where}", $params );
+		return $this->connection->execute( ...$this->write->delete( $criteria ) );
 	}
 
 	/**
@@ -203,92 +167,5 @@ final class TableGateway {
 	 */
 	public function notExists( array $criteria ): Condition {
 		return Condition::notExists( $this->name, $criteria );
-	}
-
-	/**
-	 * @param list<string>|null           $columns null selects every column.
-	 * @param array<int|string, mixed>    $criteria
-	 * @param array<string, 'ASC'|'DESC'> $orderBy
-	 * @return array{0: string, 1: list<int|float|string>}
-	 */
-	private function read( ?array $columns, bool $distinct, array $criteria, array $orderBy, ?int $limit ): array {
-		$alias = CriteriaSql::isCorrelated( $criteria ) ? CriteriaSql::OUTER : '';
-		if ( null === $columns ) {
-			$what = '' === $alias ? '*' : "{$alias}.*";
-		} elseif ( array() === $columns ) {
-			throw new \InvalidArgumentException( 'Name at least one column.' );
-		} else {
-			$what = implode( ', ', array_map( static fn( string $column ): string => CriteriaSql::quote( $column, $alias ), $columns ) );
-		}
-		[ $where, $params ] = $this->criteria->where( $criteria, $alias );
-		$sql                = 'SELECT ' . ( $distinct ? 'DISTINCT ' : '' ) . "{$what} FROM `{$this->name}`" . ( '' === $alias ? '' : " {$alias}" ) . $where . self::orderBy( $orderBy, $alias );
-		if ( null !== $limit ) {
-			$sql     .= ' LIMIT %d';
-			$params[] = max( 0, $limit );
-		}
-		return array( $sql, $params );
-	}
-
-	/** @param array<string, string> $orderBy */
-	private static function orderBy( array $orderBy, string $alias ): string {
-		$terms = array();
-		foreach ( $orderBy as $column => $direction ) {
-			$direction = strtoupper( $direction );
-			if ( 'ASC' !== $direction && 'DESC' !== $direction ) {
-				throw new \InvalidArgumentException( "Order direction must be ASC or DESC, got {$direction}." );
-			}
-			$terms[] = CriteriaSql::quote( (string) $column, $alias ) . " {$direction}";
-		}
-		return array() === $terms ? '' : ' ORDER BY ' . implode( ', ', $terms );
-	}
-
-	/**
-	 * @param array<string, scalar|null> $row
-	 * @return array{0: string, 1: list<int|float|string>} "(columns) VALUES (placeholders)" and its params.
-	 */
-	private static function values( array $row ): array {
-		if ( array() === $row ) {
-			throw new \InvalidArgumentException( 'A row needs at least one column.' );
-		}
-		$params = array();
-		$values = array();
-		foreach ( $row as $value ) {
-			$values[] = self::valueSql( $value, $params );
-		}
-		$columns = implode( ', ', array_map( static fn( string $column ): string => CriteriaSql::quote( $column, '' ), array_keys( $row ) ) );
-		return array( "({$columns}) VALUES (" . implode( ', ', $values ) . ')', $params );
-	}
-
-	/** @param list<int|float|string> $params */
-	private static function valueSql( mixed $value, array &$params ): string {
-		if ( null === $value ) {
-			return 'NULL';
-		}
-		$param    = CriteriaSql::param( $value );
-		$params[] = $param;
-		return CriteriaSql::placeholder( $param );
-	}
-
-	/**
-	 * @param array<string, scalar|null> $values
-	 * @return array<string, scalar|null>
-	 */
-	private static function columns( array $values ): array {
-		$checked = array();
-		foreach ( $values as $column => $value ) {
-			$checked[ CriteriaSql::identifier( (string) $column ) ] = is_bool( $value ) ? (int) $value : $value;
-		}
-		return $checked;
-	}
-
-	/**
-	 * @param array<int|string, mixed> $criteria
-	 * @return array<int|string, mixed>
-	 */
-	private static function required( array $criteria ): array {
-		if ( array() === $criteria ) {
-			throw new \InvalidArgumentException( 'Refusing to write every row of the table: pass at least one criterion.' );
-		}
-		return $criteria;
 	}
 }

@@ -1,10 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace FreeIntelligence\Persistence;
+namespace FreeIntelligence\Persistence\Sql;
+
+use FreeIntelligence\Persistence\Condition;
 
 /**
- * Turns criteria into a WHERE clause and its params. TableGateway's own; a repository never sees it.
+ * Turns criteria into a WHERE clause and its params. SelectSql and WriteSql build on it; a repository never sees it.
  *
  * @internal
  */

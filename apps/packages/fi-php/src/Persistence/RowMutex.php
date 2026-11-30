@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace FreeIntelligence\Persistence;
 
+use FreeIntelligence\Persistence\Sql\CriteriaSql;
+
 /**
  * One row per key, locked with SELECT … FOR UPDATE inside a transaction. The database frees it on commit,
  * on rollback and when the connection dies, so there is no expiry for a slow holder to outlive.
