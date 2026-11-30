@@ -178,9 +178,11 @@ Every write is one statement, so a guard in the criteria holds when two requests
 $claimed  = 1 === $payments->update(['status' => 'approved'], ['reference' => $ref, Condition::ne('status', 'approved')]);
 $deducted = 1 === $memberships->update(['used' => new Increment()], ['id' => $id, Condition::columns('used', '<', 'included')]);
 $states->upsert(['doctor_id' => 4, 'attempt' => $now, 'error' => $error], ['attempt', 'error']);
-$states->replace($wholeRow);
+$states->replace($wholeRow);                                   // must name its primary key
 $accesses->delete([Condition::lt('expires', $cutoff)]);
 ```
+
+`upsert()` changes only the columns you name and keeps the rest of the row, its id included. `replace()` deletes the row and writes yours, so a column you leave out goes back to its default. Whatever the driver hands over, a row reaches you as strings and nulls.
 
 "No later row for the same email" is a `NOT EXISTS` that ties the inner row to the one being selected:
 
@@ -224,7 +226,7 @@ The work runs inside the transaction: if it throws, everything it wrote is rolle
 
 ### Schema
 
-Describe a table and it writes the `CREATE TABLE` that `dbDelta()` reads, always on InnoDB:
+Describe a table and it writes the `CREATE TABLE` that `dbDelta()` reads, always on InnoDB. Defaults are always quoted, numbers too, because `dbDelta()` only compares a default it finds in quotes; a nullable column says `DEFAULT NULL` unless you give it a default:
 
 ```php
 $sql = $appointments->definition()
@@ -256,6 +258,8 @@ $migrator
 
 A module without a named option is stored as `<module>_schema_version`.
 
+`dbDelta()` doesn't tell you when a `CREATE TABLE` failed. Pass the connection as the second argument, `new DbDeltaSchemaApplier(null, $db)`, and a table that isn't there afterwards throws `QueryFailed`, so the version stays unrecorded and the next run tries again.
+
 ### Testing without a database
 
 `Testing\RecordingConnection` ships with the package, so your own repositories can be tested without MySQL. It records every call, and it answers from a queue you fill. If you queue an exception, it gets thrown:
@@ -269,7 +273,9 @@ $db->statements();   // the SQL it sent
 $db->calls();        // with params, tables and data
 ```
 
-`FixedClock`, `MemoryVersionStore` and `Testing\MemoryMutex` are its companions for time, schema versions and locks.
+A queued answer is typed the way a real driver's is: every value of a row comes back as a string or `null`, whatever you queued.
+
+`FixedClock`, `MemoryVersionStore` and `Testing\MemoryMutex` are its companions for time, schema versions and locks. `SystemClock` and `FixedClock::at()` read in UTC unless you hand them a zone.
 
 ## Install
 

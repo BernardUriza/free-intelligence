@@ -6,6 +6,7 @@ namespace FreeIntelligence\Tests\Persistence;
 use FreeIntelligence\Persistence\Condition;
 use FreeIntelligence\Persistence\Hydrator;
 use FreeIntelligence\Persistence\Increment;
+use FreeIntelligence\Persistence\QueryFailed;
 use FreeIntelligence\Persistence\TableGateway;
 use FreeIntelligence\Persistence\Testing\RecordingConnection;
 use PHPUnit\Framework\TestCase;
@@ -250,19 +251,140 @@ final class TableGatewayTest extends TestCase {
 		}
 	}
 
-	public function test_an_upsert_overwrites_the_named_columns_and_a_replace_writes_the_whole_row(): void {
+	public function test_an_upsert_overwrites_only_the_named_columns_and_a_replace_writes_the_whole_row(): void {
+		$states = new TableGateway( $this->db, 'fercea_states', 'doctor_id' );
 		$this->db->reply( 1, 2 );
-		$this->assertSame( 1, $this->payments->upsert( array( 'doctor_id' => 4, 'attempt' => '2026-12-01 10:00:00', 'error' => 'down' ), array( 'attempt', 'error' ) ) );
-		$this->assertSame( 2, $this->payments->replace( array( 'doctor_id' => 4, 'calendar' => 'c@x', 'covered_to' => null, 'error' => '' ) ) );
+		$this->assertSame( 1, $states->upsert( array( 'doctor_id' => 4, 'attempt' => '2026-12-01 10:00:00', 'error' => 'down' ), array( 'attempt', 'error', 'attempt' ) ) );
+		$this->assertSame( 2, $states->replace( array( 'doctor_id' => 4, 'calendar' => 'c@x', 'covered_to' => null, 'error' => '' ) ) );
 		$this->assertSame(
 			array(
-				'INSERT INTO `wp_fercea_payments` (`doctor_id`, `attempt`, `error`) VALUES (%d, %s, %s) ON DUPLICATE KEY UPDATE `attempt` = %s, `error` = %s',
-				'REPLACE INTO `wp_fercea_payments` (`doctor_id`, `calendar`, `covered_to`, `error`) VALUES (%d, %s, NULL, %s)',
+				'INSERT INTO `wp_fercea_states` (`doctor_id`, `attempt`, `error`) VALUES (%d, %s, %s) ON DUPLICATE KEY UPDATE `attempt` = %s, `error` = %s',
+				'REPLACE INTO `wp_fercea_states` (`doctor_id`, `calendar`, `covered_to`, `error`) VALUES (%d, %s, NULL, %s)',
 			),
 			$this->db->statements()
 		);
 		$this->assertSame( array( 4, '2026-12-01 10:00:00', 'down', '2026-12-01 10:00:00', 'down' ), $this->db->calls()[0]['params'] );
 		$this->assertSame( array( 4, 'c@x', '' ), $this->db->calls()[1]['params'] );
+	}
+
+	public function test_an_upsert_or_a_replace_that_cannot_find_its_row_is_refused_with_the_reason(): void {
+		$states = new TableGateway( $this->db, 'fercea_states', 'doctor_id' );
+		foreach ( array(
+			'names the columns it overwrites'  => fn() => $states->upsert( array( 'doctor_id' => 4, 'error' => 'x' ), array() ),
+			'not in it: status, plan'           => fn() => $states->upsert( array( 'doctor_id' => 4, 'error' => 'x' ), array( 'status', 'error', 'plan' ) ),
+			'leaves none to be the key'         => fn() => $states->upsert( array( 'doctor_id' => 4, 'error' => 'x' ), array( 'doctor_id', 'error' ) ),
+			'by its primary key doctor_id'      => fn() => $states->replace( array( 'calendar' => 'c@x' ) ),
+			'by its primary key doctor_id;'     => fn() => $states->replace( array( 'doctor_id' => null, 'calendar' => 'c@x' ) ),
+			'by its primary key id'             => fn() => $this->payments->replace( array( 'reference' => 'R1' ) ),
+			'not in it: error'                  => fn() => $states->upsert( array(), array( 'error' ) ),
+		) as $reason => $refused ) {
+			try {
+				$refused();
+				$this->fail( "Expected a refusal saying: {$reason}" );
+			} catch ( \InvalidArgumentException $refusal ) {
+				$this->assertStringContainsString( $reason, $refusal->getMessage() );
+				$this->assertSame( array(), $this->db->calls() );
+			}
+		}
+	}
+
+	public function test_not_exists_is_refused_everywhere_but_the_criteria_of_a_row_read_and_says_where_it_goes(): void {
+		$never = $this->payments->notExists( array( 'id' => 1 ) );
+		foreach ( array(
+			'exists'  => fn() => $this->payments->exists( array( $never ) ),
+			'max'     => fn() => $this->payments->max( 'end', array( $never ) ),
+			'update'  => fn() => $this->payments->update( array( 'a' => 1 ), array( $never ) ),
+			'delete'  => fn() => $this->payments->delete( array( $never ) ),
+		) as $where => $misplaced ) {
+			try {
+				$misplaced();
+				$this->fail( "notExists() had to be refused in {$where}()." );
+			} catch ( \LogicException $refusal ) {
+				$this->assertStringContainsString( 'findBy(), findOneBy(), select(), pluck() or distinct()', $refusal->getMessage() );
+				$this->assertSame( array(), $this->db->calls() );
+			}
+		}
+		try {
+			$this->payments->findBy( array( $this->payments->notExists( array( $never ) ) ) );
+			$this->fail( 'A nested notExists() had to be refused.' );
+		} catch ( \LogicException $refusal ) {
+			$this->assertStringContainsString( 'inside another notExists()', $refusal->getMessage() );
+		}
+		try {
+			$this->payments->findBy( array( Condition::outer( 'email', '=', 'email' ) ) );
+			$this->fail( 'outer() outside notExists() had to be refused.' );
+		} catch ( \LogicException $refusal ) {
+			$this->assertStringContainsString( 'only goes inside the criteria of notExists()', $refusal->getMessage() );
+		}
+		$this->assertSame( array(), $this->db->calls() );
+	}
+
+	public function test_not_exists_can_look_in_another_table_and_works_in_every_row_read(): void {
+		$events  = new TableGateway( $this->db, 'fercea_events' );
+		$unnoted = $events->notExists( array( Condition::outer( 'payment_id', '=', 'id' ), 'type' => 'noted' ) );
+		$this->payments->select( array( 'id', 'email' ), array( 'status' => 'approved', $unnoted ), array( 'id' => 'ASC' ), 5 );
+		$this->payments->pluck( 'id', array( $unnoted ) );
+		$this->payments->distinct( 'email', array( $unnoted ) );
+		$this->payments->findOneBy( array( $unnoted ) );
+		$inner = 'NOT EXISTS ( SELECT 1 FROM `wp_fercea_events` i WHERE i.`payment_id` = o.`id` AND i.`type` = %s )';
+		$this->assertSame(
+			array(
+				"SELECT o.`id`, o.`email` FROM `wp_fercea_payments` o WHERE o.`status` = %s AND {$inner} ORDER BY o.`id` ASC LIMIT %d",
+				"SELECT o.`id` FROM `wp_fercea_payments` o WHERE {$inner}",
+				"SELECT DISTINCT o.`email` FROM `wp_fercea_payments` o WHERE {$inner}",
+				"SELECT o.* FROM `wp_fercea_payments` o WHERE {$inner} LIMIT %d",
+			),
+			$this->db->statements()
+		);
+		$this->assertSame( array( 'approved', 'noted', 5 ), $this->db->calls()[0]['params'] );
+	}
+
+	public function test_a_criterion_that_is_malformed_is_refused_with_the_reason(): void {
+		foreach ( array(
+			'pass it without the key status' => fn() => $this->payments->findBy( array( 'status' => Condition::ne( 'status', 'x' ) ) ),
+			'must be a Condition'            => fn() => $this->payments->findBy( array( 'confirmed' ) ),
+			'got stdClass'                   => fn() => $this->payments->findBy( array( 'status' => new \stdClass() ) ),
+			'got array'                      => fn() => $this->payments->findBy( array( 'status' => array( array( 1 ) ) ) ),
+			'Not a valid column'             => fn() => $this->payments->findBy( array( 'a`; DROP' => 1 ) ),
+			'Unknown comparison LIKE'        => fn() => Condition::outer( 'a', 'LIKE', 'b' ),
+		) as $reason => $malformed ) {
+			try {
+				$malformed();
+				$this->fail( "Expected a refusal saying: {$reason}" );
+			} catch ( \InvalidArgumentException $refusal ) {
+				$this->assertStringContainsString( $reason, $refusal->getMessage() );
+				$this->assertSame( array(), $this->db->calls() );
+			}
+		}
+	}
+
+	public function test_rows_come_back_as_strings_or_null_whatever_the_driver_hands_over(): void {
+		$this->db->reply(
+			array( array( 'id' => 7, 'amount' => 89.5, 'active' => true, 'cancelled' => false, 'name' => 'Ana', 'reminder' => null ) ),
+			array( 3, '4', null, 2.5 ),
+			array( array( 'id' => 9 ) ),
+			array( true )
+		);
+		$this->assertSame( array( array( 'id' => '7', 'amount' => '89.5', 'active' => '1', 'cancelled' => '0', 'name' => 'Ana', 'reminder' => null ) ), $this->payments->findBy() );
+		$this->assertSame( array( '3', '4', null, '2.5' ), $this->payments->pluck( 'id' ) );
+		$this->assertSame( array( 'id' => '9' ), $this->payments->find( 9 ) );
+		$this->assertSame( array( '1' ), $this->payments->distinct( 'active' ) );
+	}
+
+	public function test_an_answer_that_is_not_rows_of_scalars_is_a_failure_and_not_a_guess(): void {
+		foreach ( array(
+			'a row that is not an array'     => array( 'not a row' ),
+			'not a scalar: array'            => array( array( 'id' => array( 1 ) ) ),
+			'not a scalar: stdClass'         => array( array( 'id' => new \stdClass() ) ),
+		) as $reason => $answer ) {
+			$db = ( new RecordingConnection() )->reply( $answer );
+			try {
+				( new TableGateway( $db, 'fercea_payments' ) )->findBy();
+				$this->fail( "Expected a failure saying: {$reason}" );
+			} catch ( QueryFailed $failure ) {
+				$this->assertStringContainsString( $reason, $failure->getMessage() );
+			}
+		}
 	}
 
 	public function test_a_table_is_described_and_written_out_for_dbdelta_on_innodb(): void {
@@ -274,9 +396,11 @@ final class TableGatewayTest extends TestCase {
 			->smallint( 'used_checkups', 0 )
 			->boolean( 'active', true, nullable: true )
 			->boolean( 'first_visit', true )
+			->boolean( 'archived', false )
 			->string( 'email', 190 )
 			->string( 'type', 20, 'consultation' )
 			->string( 'insurance', 120, '' )
+			->string( 'nickname', 40, nullable: true )
 			->char( 'currency', 3, 'MXN' )
 			->decimal( 'amount', 10, 2 )
 			->date( 'start' )
@@ -294,21 +418,23 @@ final class TableGatewayTest extends TestCase {
 				array(
 					'id bigint(20) unsigned NOT NULL AUTO_INCREMENT',
 					'doctor_id bigint(20) unsigned NOT NULL',
-					'unit_id bigint(20) unsigned NOT NULL DEFAULT 0',
+					"unit_id bigint(20) unsigned NOT NULL DEFAULT '0'",
 					'membership_id bigint(20) unsigned DEFAULT NULL',
-					'used_checkups smallint(5) unsigned NOT NULL DEFAULT 0',
-					'active tinyint(1) DEFAULT 1',
-					'first_visit tinyint(1) NOT NULL DEFAULT 1',
+					"used_checkups smallint(5) unsigned NOT NULL DEFAULT '0'",
+					"active tinyint(1) DEFAULT '1'",
+					"first_visit tinyint(1) NOT NULL DEFAULT '1'",
+					"archived tinyint(1) NOT NULL DEFAULT '0'",
 					'email varchar(190) NOT NULL',
 					"type varchar(20) NOT NULL DEFAULT 'consultation'",
 					"insurance varchar(120) NOT NULL DEFAULT ''",
+					'nickname varchar(40) DEFAULT NULL',
 					"currency char(3) NOT NULL DEFAULT 'MXN'",
 					'amount decimal(10,2) NOT NULL',
 					'start date NOT NULL',
 					'created datetime NOT NULL',
 					'reminder datetime DEFAULT NULL',
 					'message text NOT NULL',
-					'invoice text NULL',
+					'invoice text DEFAULT NULL',
 					'PRIMARY KEY  (id)',
 					'UNIQUE KEY doctor_active_start (doctor_id,start,active)',
 					'KEY email (email)',
@@ -319,23 +445,60 @@ final class TableGatewayTest extends TestCase {
 		);
 	}
 
+	public function test_a_default_takes_what_an_email_a_url_or_a_code_carries_and_nothing_that_ends_a_definition(): void {
+		$sql = $this->payments->definition()
+			->id()
+			->string( 'reply_to', 190, 'citas+web@instituto-fercea.mx' )
+			->string( 'site', 190, 'https://fercea.mx/agendar' )
+			->string( 'zone', 60, 'America/Mexico_City' )
+			->string( 'code', 20, 'A-1:b_2' )
+			->statement();
+		$this->assertStringContainsString( "reply_to varchar(190) NOT NULL DEFAULT 'citas+web@instituto-fercea.mx',", $sql );
+		$this->assertStringContainsString( "site varchar(190) NOT NULL DEFAULT 'https://fercea.mx/agendar',", $sql );
+		$this->assertStringContainsString( "zone varchar(60) NOT NULL DEFAULT 'America/Mexico_City',", $sql );
+		$this->assertStringContainsString( "code varchar(20) NOT NULL DEFAULT 'A-1:b_2',", $sql );
+		foreach ( array( "x'; DROP TABLE wp_users; --", 'a\\', "a'b", 'a"b', 'a,b', 'a;b', 'a(b)', "a\nb", 'a`b', 'a%b', 'ñ' ) as $unsafe ) {
+			try {
+				$this->payments->definition()->string( 'a', 10, $unsafe );
+				$this->fail( "Accepted the default [{$unsafe}]." );
+			} catch ( \InvalidArgumentException $refusal ) {
+				$this->assertStringContainsString( 'A default takes letters, digits, spaces and _ @ . : / + - only', $refusal->getMessage() );
+			}
+		}
+	}
+
 	public function test_a_table_keyed_by_another_column_and_the_definitions_that_are_refused(): void {
 		$sql = $this->payments->definition()->char( 'fingerprint', 64 )->datetime( 'expires' )->primary( 'fingerprint' )->index( 'expires', array( 'expires' ) )->statement();
 		$this->assertStringContainsString( "fingerprint char(64) NOT NULL,\n\texpires datetime NOT NULL,\n\tPRIMARY KEY  (fingerprint),\n\tKEY expires (expires)\n)", $sql );
 		foreach ( array(
-			fn() => $this->payments->definition()->string( 'a b', 10 ),
-			fn() => $this->payments->definition()->string( 'a', 10, "x'; DROP" ),
-			fn() => $this->payments->definition()->id()->index( 'k', array() ),
-		) as $invalid ) {
+			'Not a valid name'          => fn() => $this->payments->definition()->string( 'a b', 10 ),
+			'declared twice'            => fn() => $this->payments->definition()->id()->bigint( 'id' ),
+			'Key k is declared twice'   => fn() => $this->payments->definition()->id()->index( 'k', array( 'id' ) )->unique( 'k', array( 'id' ) ),
+			'needs at least one column' => fn() => $this->payments->definition()->id()->index( 'k', array() ),
+			'A primary key needs'       => fn() => $this->payments->definition()->id()->primary(),
+			'A length goes from 1 to'   => fn() => $this->payments->definition()->string( 'a', 0 ),
+			'from 1 to 255'             => fn() => $this->payments->definition()->char( 'a', 256 ),
+			'decimal(4,5) is not'       => fn() => $this->payments->definition()->decimal( 'a', 4, 5 ),
+		) as $reason => $invalid ) {
 			try {
 				$invalid();
-				$this->fail( 'The definition had to be refused.' );
-			} catch ( \InvalidArgumentException ) {
-				$this->addToAssertionCount( 1 );
+				$this->fail( "Expected a refusal saying: {$reason}" );
+			} catch ( \InvalidArgumentException $refusal ) {
+				$this->assertStringContainsString( $reason, $refusal->getMessage() );
 			}
 		}
-		$this->expectException( \LogicException::class );
-		$this->payments->definition()->string( 'a', 10 )->statement();
+		foreach ( array(
+			'needs columns and a primary key'                     => fn() => $this->payments->definition()->string( 'a', 10 )->statement(),
+			'The primary key of wp_fercea_payments names columns' => fn() => $this->payments->definition()->string( 'a', 10 )->primary( 'b' )->statement(),
+			'Key k of wp_fercea_payments names columns'           => fn() => $this->payments->definition()->id()->index( 'k', array( 'id', 'gone' ) )->statement(),
+		) as $reason => $incomplete ) {
+			try {
+				$incomplete();
+				$this->fail( "Expected a refusal saying: {$reason}" );
+			} catch ( \LogicException $refusal ) {
+				$this->assertStringContainsString( $reason, $refusal->getMessage() );
+			}
+		}
 	}
 
 	public function test_a_hydrator_turns_rows_into_entities_and_back(): void {

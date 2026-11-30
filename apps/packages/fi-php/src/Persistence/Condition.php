@@ -18,11 +18,19 @@ final class Condition {
 
 	private const OPERATORS = array( '=', '<>', '<', '<=', '>', '>=' );
 
+	/**
+	 * @param list<string>             $columns  The columns a search looks in.
+	 * @param array<int|string, mixed> $criteria The criteria of a NOT EXISTS subquery.
+	 */
 	private function __construct(
 		public readonly string $kind,
 		public readonly string $column = '',
 		public readonly string $operator = '',
-		public readonly mixed $value = null,
+		public readonly int|float|string|bool $value = '',
+		public readonly string $other = '',
+		public readonly array $columns = array(),
+		public readonly string $table = '',
+		public readonly array $criteria = array(),
 	) {}
 
 	public static function gt( string $column, int|float|string|bool $value ): self {
@@ -51,24 +59,24 @@ final class Condition {
 
 	/** One column against another of the same row: Condition::columns( 'used', '<', 'included' ). */
 	public static function columns( string $left, string $operator, string $right ): self {
-		return new self( self::COLUMNS, $left, self::operator( $operator ), $right );
+		return new self( self::COLUMNS, $left, self::operator( $operator ), other: $right );
 	}
 
 	/** Inside notExists() only: a column of the inner row against a column of the row being selected. */
 	public static function outer( string $inner, string $operator, string $outer ): self {
-		return new self( self::OUTER, $inner, self::operator( $operator ), $outer );
+		return new self( self::OUTER, $inner, self::operator( $operator ), other: $outer );
 	}
 
 	/**
 	 * The text appears somewhere in at least one of the columns. Its % and _ match themselves.
 	 *
-	 * @param list<string> $columns
+	 * @param array<int|string, string> $columns
 	 */
 	public static function contains( array $columns, string $text ): self {
 		if ( array() === $columns ) {
 			throw new \InvalidArgumentException( 'A search needs at least one column.' );
 		}
-		return new self( self::CONTAINS, '', '', array( 'columns' => array_values( $columns ), 'text' => $text ) );
+		return new self( self::CONTAINS, value: $text, columns: array_values( $columns ) );
 	}
 
 	/**
@@ -78,12 +86,12 @@ final class Condition {
 	 * @param array<int|string, mixed> $criteria
 	 */
 	public static function notExists( string $table, array $criteria ): self {
-		return new self( self::NOT_EXISTS, '', '', array( 'table' => $table, 'criteria' => $criteria ) );
+		return new self( self::NOT_EXISTS, table: $table, criteria: $criteria );
 	}
 
 	private static function operator( string $operator ): string {
 		if ( ! in_array( $operator, self::OPERATORS, true ) ) {
-			throw new \InvalidArgumentException( "Unknown comparison {$operator}." );
+			throw new \InvalidArgumentException( "Unknown comparison {$operator}; use one of " . implode( ' ', self::OPERATORS ) . '.' );
 		}
 		return $operator;
 	}

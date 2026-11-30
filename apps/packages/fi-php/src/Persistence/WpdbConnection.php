@@ -6,7 +6,7 @@ namespace FreeIntelligence\Persistence;
 /** The one class that touches WordPress's $wpdb. Errors become exceptions instead of log lines. */
 final class WpdbConnection implements Connection {
 
-	/** @param object $wpdb The global \wpdb instance; typed loosely because the library carries no WordPress stubs. */
+	/** @param \wpdb $wpdb The global instance. Typed as object so the library needs no WordPress to load. */
 	public function __construct( private readonly object $wpdb ) {}
 
 	public function table( string $name ): string {
@@ -14,23 +14,19 @@ final class WpdbConnection implements Connection {
 	}
 
 	public function row( string $sql, array $params = array() ): ?array {
-		$row = $this->run( fn() => $this->wpdb->get_row( $this->prepare( $sql, $params ), 'ARRAY_A' ) );
-		return is_array( $row ) ? $row : null;
+		return Rows::row( $this->run( fn() => $this->wpdb->get_row( $this->prepare( $sql, $params ), 'ARRAY_A' ) ) );
 	}
 
 	public function rows( string $sql, array $params = array() ): array {
-		$rows = $this->run( fn() => $this->wpdb->get_results( $this->prepare( $sql, $params ), 'ARRAY_A' ) );
-		return is_array( $rows ) ? array_values( $rows ) : array();
+		return Rows::rows( $this->run( fn() => $this->wpdb->get_results( $this->prepare( $sql, $params ), 'ARRAY_A' ) ) );
 	}
 
 	public function column( string $sql, array $params = array() ): array {
-		$column = $this->run( fn() => $this->wpdb->get_col( $this->prepare( $sql, $params ) ) );
-		return is_array( $column ) ? array_values( $column ) : array();
+		return Rows::column( $this->run( fn() => $this->wpdb->get_col( $this->prepare( $sql, $params ) ) ) );
 	}
 
 	public function value( string $sql, array $params = array() ): ?string {
-		$value = $this->run( fn() => $this->wpdb->get_var( $this->prepare( $sql, $params ) ) );
-		return null === $value ? null : (string) $value;
+		return Rows::value( $this->run( fn() => $this->wpdb->get_var( $this->prepare( $sql, $params ) ) ) );
 	}
 
 	public function execute( string $sql, array $params = array() ): int {
@@ -39,41 +35,34 @@ final class WpdbConnection implements Connection {
 
 	public function insert( string $table, array $data ): int {
 		$this->affected( $this->run( fn() => $this->wpdb->insert( $table, $data ) ), "Insert into {$table} failed." );
-		return (int) $this->wpdb->insert_id;
-	}
-
-	public function update( string $table, array $data, array $where ): int {
-		return $this->affected( $this->run( fn() => $this->wpdb->update( $table, $data, $where ) ), "Update of {$table} failed." );
-	}
-
-	public function delete( string $table, array $where ): int {
-		return $this->affected( $this->run( fn() => $this->wpdb->delete( $table, $where ) ), "Delete from {$table} failed." );
+		return Rows::count( $this->wpdb->insert_id );
 	}
 
 	public function escapeLike( string $text ): string {
-		return (string) $this->wpdb->esc_like( $text );
+		return $this->wpdb->esc_like( $text );
 	}
 
 	public function charsetCollate(): string {
-		return (string) $this->wpdb->get_charset_collate();
+		return $this->wpdb->get_charset_collate();
 	}
 
-	public function lastError(): string {
-		return (string) $this->wpdb->last_error;
-	}
-
-	/** @param list<scalar> $params */
+	/** @param list<int|float|string> $params */
 	private function prepare( string $sql, array $params ): string {
 		if ( array() === $params ) {
 			return $sql;
 		}
 		$prepared = $this->wpdb->prepare( $sql, ...$params );
-		if ( ! is_string( $prepared ) ) {
+		if ( ! is_string( $prepared ) || '' === $prepared ) {
 			throw new QueryFailed( "Could not prepare: {$sql}" );
 		}
 		return $prepared;
 	}
 
+	/**
+	 * @template T
+	 * @param callable(): T $call
+	 * @return T
+	 */
 	private function run( callable $call ): mixed {
 		$before = $this->wpdb->suppress_errors( true );
 		try {
@@ -81,22 +70,23 @@ final class WpdbConnection implements Connection {
 		} finally {
 			$this->wpdb->suppress_errors( $before );
 		}
-		if ( '' !== $this->lastError() ) {
-			throw $this->failure( $this->lastError() );
+		if ( '' !== $this->wpdb->last_error ) {
+			throw $this->failure( $this->wpdb->last_error );
 		}
 		return $result;
 	}
 
+	// wpdb answers false for a statement that failed even when it left no error text.
 	private function affected( mixed $result, string $fallback ): int {
 		if ( false === $result ) {
-			throw $this->failure( '' === $this->lastError() ? $fallback : $this->lastError() );
+			throw $this->failure( $fallback );
 		}
-		return is_int( $result ) ? $result : 0;
+		return Rows::count( $result );
 	}
 
 	private function failure( string $message ): QueryFailed {
-		$dbh   = $this->wpdb->dbh ?? null;
-		$errno = $dbh instanceof \mysqli ? (int) $dbh->errno : 0;
+		$dbh   = $this->wpdb->dbh;
+		$errno = $dbh instanceof \mysqli ? $dbh->errno : 0;
 		return DuplicateKey::matches( $errno, $message ) ? new DuplicateKey( $message, DuplicateKey::MYSQL_ERRNO ) : new QueryFailed( $message, $errno );
 	}
 }

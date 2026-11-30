@@ -8,8 +8,13 @@ final class FixedClock implements Clock {
 
 	public function __construct( private \DateTimeImmutable $now ) {}
 
-	public static function at( string $time ): self {
-		return new self( new \DateTimeImmutable( $time, new \DateTimeZone( 'UTC' ) ) );
+	/** @param \DateTimeZone|null $zone UTC when left out, as SystemClock. */
+	public static function at( string $time, ?\DateTimeZone $zone = null ): self {
+		try {
+			return new self( new \DateTimeImmutable( $time, $zone ?? new \DateTimeZone( 'UTC' ) ) );
+		} catch ( \Exception $failure ) {
+			throw new \InvalidArgumentException( "Not a time: {$time}", 0, $failure );
+		}
 	}
 
 	public function now(): \DateTimeImmutable {

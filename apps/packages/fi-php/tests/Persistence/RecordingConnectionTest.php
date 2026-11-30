@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeIntelligence\Tests\Persistence;
 
 use FreeIntelligence\Persistence\DuplicateKey;
+use FreeIntelligence\Persistence\QueryFailed;
 use FreeIntelligence\Persistence\Testing\RecordingConnection;
 use PHPUnit\Framework\TestCase;
 
@@ -16,9 +17,18 @@ final class RecordingConnectionTest extends TestCase {
 		$this->assertSame( array(), $db->column( 'SELECT 1' ) );
 		$this->assertNull( $db->value( 'SELECT 1' ) );
 		$this->assertSame( 0, $db->execute( 'DELETE FROM t' ) );
-		$this->assertSame( 0, $db->update( 't', array( 'a' => 1 ), array( 'id' => 1 ) ) );
-		$this->assertSame( 0, $db->delete( 't', array( 'id' => 1 ) ) );
-		$this->assertSame( '', $db->lastError() );
+	}
+
+	public function test_a_queued_answer_is_typed_like_a_real_drivers(): void {
+		$db = ( new RecordingConnection() )->reply( array( array( 'id' => 7, 'active' => true ) ), array( 3, null ), 12, '2', true, array( 'id' => 9 ) );
+		$this->assertSame( array( array( 'id' => '7', 'active' => '1' ) ), $db->rows( 'SELECT * FROM t' ) );
+		$this->assertSame( array( '3', null ), $db->column( 'SELECT id FROM t' ) );
+		$this->assertSame( '12', $db->value( 'SELECT COUNT(*) FROM t' ) );
+		$this->assertSame( 2, $db->execute( 'DELETE FROM t' ) );
+		$this->assertSame( 0, $db->execute( 'TRUNCATE t' ) );
+		$this->assertSame( array( 'id' => '9' ), $db->row( 'SELECT * FROM t' ) );
+		$this->expectException( QueryFailed::class );
+		$db->reply( 'not rows' )->rows( 'SELECT * FROM t' );
 	}
 
 	public function test_inserts_hand_out_increasing_ids_unless_told_otherwise(): void {

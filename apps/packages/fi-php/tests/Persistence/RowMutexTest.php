@@ -137,4 +137,29 @@ final class RowMutexTest extends TestCase {
 			$this->assertSame( 1, $mutex->free( 'a' )->hold( 'a', fn(): int => 1 ) );
 		}
 	}
+
+	public function test_a_table_name_that_is_not_an_identifier_is_refused(): void {
+		$this->expectException( \InvalidArgumentException::class );
+		new RowMutex( new RecordingConnection(), 'mutexes; DROP TABLE wp_users' );
+	}
+
+	public function test_when_the_rollback_fails_too_the_first_failure_is_the_one_reported(): void {
+		$db = ( new RecordingConnection() )->reply( '50', 0, 0, 'k', new QueryFailed( 'commit lost', 2006 ), new QueryFailed( 'server has gone away', 2006 ), new QueryFailed( 'still gone', 2006 ) );
+		try {
+			self::mutex( $db )->hold( 'k', fn() => 'done' );
+			$this->fail( 'A commit that failed must surface.' );
+		} catch ( QueryFailed $failure ) {
+			$this->assertSame( 'commit lost', $failure->getMessage() );
+		}
+		$this->assertSame( 'ROLLBACK', $db->statements()[5] );
+	}
+
+	public function test_it_is_free_again_after_a_failure(): void {
+		$mutex = self::mutex( ( new RecordingConnection() )->reply( '50', 0, 0, 'k' ) );
+		try {
+			$mutex->hold( 'k', fn() => throw new \DomainException( 'no' ) );
+		} catch ( \DomainException ) {
+			$this->assertFalse( $mutex->holding() );
+		}
+	}
 }

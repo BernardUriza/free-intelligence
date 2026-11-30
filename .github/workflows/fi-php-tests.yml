@@ -58,3 +58,7 @@ jobs:
       - name: Run the suite
         if: steps.touched.outputs.yes == 'true'
         run: vendor/bin/phpunit
+
+      - name: Static analysis of the files that write SQL
+        if: steps.touched.outputs.yes == 'true'
+        run: vendor/bin/phpstan analyse --no-progress
