@@ -11,6 +11,7 @@ It's the PHP corner of Free Intelligence: the things a server-rendered site keep
 | `FreeIntelligence\Form` | One `Schema` that both draws a form's fields and reads its submission |
 | `FreeIntelligence\Html` | Escaping and attribute rendering |
 | `FreeIntelligence\Csv` | CSV rows that a spreadsheet won't run as formulas |
+| `FreeIntelligence\Mail` | A `Reply-To` mailbox from a name a stranger typed, safe against header forging |
 
 ## Why one schema
 
@@ -56,7 +57,9 @@ $submission->text('email');
 $submission->extras(['name', 'email', 'phone', 'message']);   // everything else that was filled in
 ```
 
-`read()` strips markup, collapses whitespace in single-line fields, keeps line breaks in textareas, and checks required, length, email, phone digits and select options. A filled honeypot rejects the whole submission.
+`read()` collapses whitespace in single-line fields, keeps line breaks in textareas, drops control characters, and checks required, length, email, phone digits and select options. A filled honeypot rejects the whole submission.
+
+It does **not** strip markup. Text is kept as typed, so "pressure <90/60 since Monday" survives whole; `strip_tags()` would cut it at the `<`. Escape when you print: `Html::escape()` here, `esc_html()` in WordPress. A password field never renders the value you pass it.
 
 ### Your language
 
@@ -101,7 +104,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.1.0" }
+    "require": { "free-intelligence/fi-php": "0.1.1" }
 }
 ```
 

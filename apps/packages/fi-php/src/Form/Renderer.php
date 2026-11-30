@@ -39,7 +39,8 @@ final class Renderer {
 			'placeholder'  => $field->placeholder,
 		);
 		$length = array( 'maxlength' => $field->maxLength );
-		$text   = is_string( $value ) ? $value : '';
+		// A stored secret must never travel back into the page source.
+		$text   = is_string( $value ) && FieldType::Password !== $field->type ? $value : '';
 		return match ( $field->type ) {
 			FieldType::Textarea => Html::element( 'textarea', $common + $length + array( 'rows' => self::TEXTAREA_ROWS ) + $attributes, Html::escape( $text ) ),
 			FieldType::Select   => Html::element( 'select', array_diff_key( $common, array( 'placeholder' => 0 ) ) + $attributes, $this->options( $field, $text ) ),
