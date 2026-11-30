@@ -229,7 +229,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.3.0" }
+    "require": { "free-intelligence/fi-php": "0.3.1" }
 }
 ```
 

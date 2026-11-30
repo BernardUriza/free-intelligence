@@ -138,6 +138,7 @@ final class WpdbConnectionTest extends TestCase {
 	public function test_duplicate_detection_reads_the_errno_or_the_message(): void {
 		$this->assertTrue( DuplicateKey::matches( 1062, '' ) );
 		$this->assertTrue( DuplicateKey::matches( 0, "Duplicate entry 'a' for key 'PRIMARY'" ) );
+		$this->assertTrue( DuplicateKey::matches( 0, 'UNIQUE constraint failed: wp_fercea_locks.lock_key' ) );
 		$this->assertFalse( DuplicateKey::matches( 1146, "Table 'x' doesn't exist" ) );
 	}
 }
