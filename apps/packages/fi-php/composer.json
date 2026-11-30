@@ -1,6 +1,6 @@
 {
     "name": "free-intelligence/fi-php",
-    "description": "Small, dependency-free PHP building blocks: one form schema that renders its fields and reads its submission, plus spreadsheet-safe CSV.",
+    "description": "Small, dependency-free PHP building blocks: one form schema that renders its fields and reads its submission, HTML builders, spreadsheet-safe CSV and a small persistence layer with explicit SQL.",
     "type": "library",
     "license": "PolyForm-Noncommercial-1.0.0",
     "require": {
