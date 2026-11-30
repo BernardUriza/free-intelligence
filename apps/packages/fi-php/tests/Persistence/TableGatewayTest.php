@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace FreeIntelligence\Tests\Persistence;
 
+use FreeIntelligence\Persistence\Condition;
 use FreeIntelligence\Persistence\Hydrator;
+use FreeIntelligence\Persistence\Increment;
 use FreeIntelligence\Persistence\TableGateway;
 use FreeIntelligence\Persistence\Testing\RecordingConnection;
 use PHPUnit\Framework\TestCase;
@@ -83,61 +85,257 @@ final class TableGatewayTest extends TestCase {
 		new TableGateway( $this->db, 'payments`; --' );
 	}
 
-	public function test_writes_go_to_the_prefixed_table(): void {
+	public function test_an_insert_goes_to_the_prefixed_table_with_booleans_as_integers(): void {
 		$this->assertSame( 1, $this->payments->insert( array( 'reference' => 'R1', 'first_visit' => false ) ) );
-		$this->db->reply( 1, 1 );
-		$this->assertSame( 1, $this->payments->update( array( 'membership_id' => 7 ), array( 'reference' => 'R1' ) ) );
-		$this->assertSame( 1, $this->payments->delete( array( 'reference' => 'R1' ) ) );
+		$this->assertSame( array( array( 'method' => 'insert', 'table' => 'wp_fercea_payments', 'data' => array( 'reference' => 'R1', 'first_visit' => 0 ) ) ), $this->db->calls() );
+		$this->assertSame( 'wp_fercea_payments', $this->payments->name() );
+	}
+
+	public function test_an_update_is_one_statement_with_its_guard_and_answers_the_rows_changed(): void {
+		$this->db->reply( 1, 0 );
+		$changes  = array( 'status' => 'approved', 'external_payment' => 'mp-1' );
+		$criteria = array( 'reference' => 'R1', Condition::ne( 'status', 'approved' ) );
+		$this->assertSame( 1, $this->payments->update( $changes, $criteria ) );
+		$this->assertSame( 0, $this->payments->update( $changes, $criteria ) );
+		$this->assertSame(
+			array( 'method' => 'execute', 'sql' => 'UPDATE `wp_fercea_payments` SET `status` = %s, `external_payment` = %s WHERE `reference` = %s AND `status` <> %s', 'params' => array( 'approved', 'mp-1', 'R1', 'approved' ) ),
+			$this->db->calls()[0]
+		);
+		$this->assertCount( 2, $this->db->calls() );
+	}
+
+	public function test_an_update_sets_null_adds_to_a_column_and_compares_two_columns(): void {
+		$this->payments->update( array( 'reminder' => null, 'start' => '2026-12-02 09:00:00' ), array( 'id' => 7, 'status' => 'confirmed' ) );
+		$this->payments->update( array( 'used_checkups' => new Increment() ), array( 'id' => 7, 'refunded' => null, Condition::columns( 'used_checkups', '<', 'included_checkups' ) ) );
+		$this->payments->update( array( 'used_checkups' => new Increment( 2 ) ), array( 'id' => 7 ) );
 		$this->assertSame(
 			array(
-				array( 'method' => 'insert', 'table' => 'wp_fercea_payments', 'data' => array( 'reference' => 'R1', 'first_visit' => 0 ) ),
-				array( 'method' => 'update', 'table' => 'wp_fercea_payments', 'data' => array( 'membership_id' => 7 ), 'where' => array( 'reference' => 'R1' ) ),
-				array( 'method' => 'delete', 'table' => 'wp_fercea_payments', 'where' => array( 'reference' => 'R1' ) ),
+				'UPDATE `wp_fercea_payments` SET `reminder` = NULL, `start` = %s WHERE `id` = %d AND `status` = %s',
+				'UPDATE `wp_fercea_payments` SET `used_checkups` = `used_checkups` + %d WHERE `id` = %d AND `refunded` IS NULL AND `used_checkups` < `included_checkups`',
+				'UPDATE `wp_fercea_payments` SET `used_checkups` = `used_checkups` + %d WHERE `id` = %d',
 			),
-			$this->db->calls()
+			$this->db->statements()
 		);
+		$this->assertSame( array( '2026-12-02 09:00:00', 7, 'confirmed' ), $this->db->calls()[0]['params'] );
+		$this->assertSame( array( 1, 7 ), $this->db->calls()[1]['params'] );
+		$this->assertSame( array( 2, 7 ), $this->db->calls()[2]['params'] );
 	}
 
-	public function test_an_update_without_criteria_is_refused(): void {
-		$this->expectException( \InvalidArgumentException::class );
-		$this->payments->update( array( 'status' => 'pending' ), array() );
-	}
-
-	public function test_a_delete_without_criteria_is_refused(): void {
-		$this->expectException( \InvalidArgumentException::class );
-		$this->payments->delete( array() );
-	}
-
-	public function test_hand_written_sql_names_the_table_with_a_token(): void {
-		$this->db->reply( 1 );
-		$claimed = 1 === $this->payments->execute(
-			'UPDATE {table} SET status = %s, external_payment = %s WHERE reference = %s AND status <> %s',
-			array( 'approved', 'mp-1', 'R1', 'approved' )
-		);
-		$this->assertTrue( $claimed );
-		$this->assertSame( 'UPDATE `wp_fercea_payments` SET status = %s, external_payment = %s WHERE reference = %s AND status <> %s', $this->db->statements()[0] );
-	}
-
-	public function test_the_other_raw_reads_expand_the_token(): void {
-		$this->payments->row( 'SELECT * FROM {table} WHERE id = %d', array( 1 ) );
-		$this->payments->rows( 'SELECT * FROM {table}' );
-		$this->payments->column( 'SELECT id FROM {table}' );
-		$this->payments->value( 'SELECT MAX(end) FROM {table}' );
-		foreach ( $this->db->statements() as $sql ) {
-			$this->assertStringContainsString( '`wp_fercea_payments`', $sql );
+	public function test_a_write_without_criteria_or_without_changes_is_refused_before_anything_is_sent(): void {
+		foreach ( array(
+			fn() => $this->payments->update( array( 'status' => 'pending' ), array() ),
+			fn() => $this->payments->update( array(), array( 'id' => 1 ) ),
+			fn() => $this->payments->delete( array() ),
+			fn() => $this->payments->upsert( array( 'id' => 1 ), array() ),
+			fn() => $this->payments->upsert( array( 'id' => 1 ), array( 'status' ) ),
+			fn() => $this->payments->replace( array() ),
+			fn() => $this->payments->select( array() ),
+		) as $refused ) {
+			try {
+				$refused();
+				$this->fail( 'The call had to be refused.' );
+			} catch ( \InvalidArgumentException ) {
+				$this->assertSame( array(), $this->db->calls() );
+			}
 		}
-		$this->assertSame( array( 'row', 'rows', 'column', 'value' ), array_column( $this->db->calls(), 'method' ) );
 	}
 
-	public function test_placeholders_for_an_in_list(): void {
-		$this->assertSame( '%d, %d, %s', TableGateway::placeholders( array( 3, 4, 'x' ) ) );
+	public function test_a_delete_takes_conditions_and_answers_the_rows_deleted(): void {
+		$this->db->reply( 3 );
+		$this->assertSame( 3, $this->payments->delete( array( 'doctor_id' => 4, Condition::ne( 'batch', 'b2' ) ) ) );
+		$this->payments->delete( array( Condition::lt( 'expires', '2026-11-28 16:00:00' ) ) );
+		$this->assertSame(
+			array( 'DELETE FROM `wp_fercea_payments` WHERE `doctor_id` = %d AND `batch` <> %s', 'DELETE FROM `wp_fercea_payments` WHERE `expires` < %s' ),
+			$this->db->statements()
+		);
+		$this->assertSame( array( 4, 'b2' ), $this->db->calls()[0]['params'] );
+	}
+
+	public function test_comparisons_ranges_and_not_null_join_the_equalities_in_order(): void {
+		$this->payments->findBy(
+			array(
+				'status'   => 'confirmed',
+				'active'   => 1,
+				Condition::ne( 'email', '' ),
+				'reminder' => null,
+				Condition::gt( 'start', '2026-12-01 09:00:00' ),
+				Condition::lte( 'start', '2026-12-02 09:00:00' ),
+				Condition::gte( 'end', '2026-12-01' ),
+				Condition::lt( 'amount', 9.5 ),
+				Condition::notNull( 'cancelled' ),
+			),
+			array( 'end' => 'DESC', 'id' => 'DESC' ),
+			50
+		);
+		$call = $this->db->calls()[0];
+		$this->assertSame(
+			'SELECT * FROM `wp_fercea_payments` WHERE `status` = %s AND `active` = %d AND `email` <> %s AND `reminder` IS NULL AND `start` > %s AND `start` <= %s AND `end` >= %s AND `amount` < %f AND `cancelled` IS NOT NULL ORDER BY `end` DESC, `id` DESC LIMIT %d',
+			$call['sql']
+		);
+		$this->assertSame( array( 'confirmed', 1, '', '2026-12-01 09:00:00', '2026-12-02 09:00:00', '2026-12-01', 9.5, 50 ), $call['params'] );
+	}
+
+	public function test_chosen_columns_one_column_distinct_values_existence_and_maximum(): void {
+		$this->db->reply( array( array( 'start' => 'a', 'end' => 'b' ) ), array( '3', '4' ), array( 'gold', 'plus' ), '1', null, '2027-01-31', null );
+		$overlap = array( 'doctor_id' => array( 3, 4 ), Condition::gt( 'end', 'x' ), Condition::lt( 'start', 'y' ) );
+		$this->assertSame( array( array( 'start' => 'a', 'end' => 'b' ) ), $this->payments->select( array( 'start', 'end' ), $overlap ) );
+		$this->assertSame( array( '3', '4' ), $this->payments->pluck( 'id', array( 'email' => 'a@b.mx' ), array( 'end' => 'ASC' ) ) );
+		$this->assertSame( array( 'gold', 'plus' ), $this->payments->distinct( 'plan', array( Condition::ne( 'plan', '' ) ), array( 'plan' => 'ASC' ) ) );
+		$this->assertTrue( $this->payments->exists( array( 'active' => 1, Condition::ne( 'id', 9 ) ) ) );
+		$this->assertFalse( $this->payments->exists( array( 'active' => 1 ) ) );
+		$this->assertSame( '2027-01-31', $this->payments->max( 'end', array( 'email' => 'a@b.mx', 'refunded' => null ) ) );
+		$this->assertNull( $this->payments->max( 'end' ) );
+		$this->assertSame(
+			array(
+				'SELECT `start`, `end` FROM `wp_fercea_payments` WHERE `doctor_id` IN (%d, %d) AND `end` > %s AND `start` < %s',
+				'SELECT `id` FROM `wp_fercea_payments` WHERE `email` = %s ORDER BY `end` ASC',
+				'SELECT DISTINCT `plan` FROM `wp_fercea_payments` WHERE `plan` <> %s ORDER BY `plan` ASC',
+				'SELECT 1 FROM `wp_fercea_payments` WHERE `active` = %d AND `id` <> %d LIMIT %d',
+				'SELECT 1 FROM `wp_fercea_payments` WHERE `active` = %d LIMIT %d',
+				'SELECT MAX(`end`) FROM `wp_fercea_payments` WHERE `email` = %s AND `refunded` IS NULL',
+				'SELECT MAX(`end`) FROM `wp_fercea_payments`',
+			),
+			$this->db->statements()
+		);
+		$this->assertSame( array( 'rows', 'column', 'column', 'value', 'value', 'value', 'value' ), array_column( $this->db->calls(), 'method' ) );
+		$this->assertSame( array( 1, 9, 1 ), $this->db->calls()[3]['params'] );
+	}
+
+	public function test_a_search_looks_in_every_column_and_its_wildcards_match_themselves(): void {
+		$this->payments->findBy( array( 'type' => 'checkup', Condition::contains( array( 'email', 'name', 'phone' ), '50%_x' ) ), array(), 10 );
+		$call = $this->db->calls()[0];
+		$this->assertSame( 'SELECT * FROM `wp_fercea_payments` WHERE `type` = %s AND (`email` LIKE %s OR `name` LIKE %s OR `phone` LIKE %s) LIMIT %d', $call['sql'] );
+		$this->assertSame( array( 'checkup', '%50\\%\\_x%', '%50\\%\\_x%', '%50\\%\\_x%', 10 ), $call['params'] );
 		$this->expectException( \InvalidArgumentException::class );
-		TableGateway::placeholders( array() );
+		Condition::contains( array(), 'x' );
 	}
 
-	public function test_the_gateway_exposes_its_name_and_connection(): void {
-		$this->assertSame( 'wp_fercea_payments', $this->payments->name() );
-		$this->assertSame( $this->db, $this->payments->connection() );
+	public function test_not_exists_ties_the_inner_row_to_the_one_being_selected(): void {
+		$this->payments->findBy(
+			array(
+				'cancelled' => null,
+				Condition::lte( 'start', '2026-12-01' ),
+				$this->payments->notExists( array( Condition::outer( 'email', '=', 'email' ), Condition::outer( 'start', '>', 'end' ), 'refunded' => null, Condition::gt( 'id', 0 ) ) ),
+			),
+			array( 'end' => 'ASC' )
+		);
+		$call = $this->db->calls()[0];
+		$this->assertSame(
+			'SELECT o.* FROM `wp_fercea_payments` o WHERE o.`cancelled` IS NULL AND o.`start` <= %s AND NOT EXISTS ( SELECT 1 FROM `wp_fercea_payments` i WHERE i.`email` = o.`email` AND i.`start` > o.`end` AND i.`refunded` IS NULL AND i.`id` > %d ) ORDER BY o.`end` ASC',
+			$call['sql']
+		);
+		$this->assertSame( array( '2026-12-01', 0 ), $call['params'] );
+	}
+
+	public function test_a_condition_out_of_its_place_is_refused(): void {
+		foreach ( array(
+			fn() => $this->payments->findBy( array( Condition::outer( 'email', '=', 'email' ) ) ),
+			fn() => $this->payments->update( array( 'a' => 1 ), array( $this->payments->notExists( array( 'id' => 1 ) ) ) ),
+			fn() => $this->payments->findBy( array( $this->payments->notExists( array( $this->payments->notExists( array( 'id' => 1 ) ) ) ) ) ),
+		) as $misplaced ) {
+			try {
+				$misplaced();
+				$this->fail( 'The condition had to be refused.' );
+			} catch ( \LogicException ) {
+				$this->assertSame( array(), $this->db->calls() );
+			}
+		}
+		foreach ( array( fn() => Condition::columns( 'a', 'LIKE', 'b' ), fn() => $this->payments->findBy( array( 'not a condition' ) ), fn() => $this->payments->findBy( array( Condition::gt( 'a; DROP', 1 ) ) ) ) as $invalid ) {
+			try {
+				$invalid();
+				$this->fail( 'The input had to be refused.' );
+			} catch ( \InvalidArgumentException ) {
+				$this->assertSame( array(), $this->db->calls() );
+			}
+		}
+	}
+
+	public function test_an_upsert_overwrites_the_named_columns_and_a_replace_writes_the_whole_row(): void {
+		$this->db->reply( 1, 2 );
+		$this->assertSame( 1, $this->payments->upsert( array( 'doctor_id' => 4, 'attempt' => '2026-12-01 10:00:00', 'error' => 'down' ), array( 'attempt', 'error' ) ) );
+		$this->assertSame( 2, $this->payments->replace( array( 'doctor_id' => 4, 'calendar' => 'c@x', 'covered_to' => null, 'error' => '' ) ) );
+		$this->assertSame(
+			array(
+				'INSERT INTO `wp_fercea_payments` (`doctor_id`, `attempt`, `error`) VALUES (%d, %s, %s) ON DUPLICATE KEY UPDATE `attempt` = %s, `error` = %s',
+				'REPLACE INTO `wp_fercea_payments` (`doctor_id`, `calendar`, `covered_to`, `error`) VALUES (%d, %s, NULL, %s)',
+			),
+			$this->db->statements()
+		);
+		$this->assertSame( array( 4, '2026-12-01 10:00:00', 'down', '2026-12-01 10:00:00', 'down' ), $this->db->calls()[0]['params'] );
+		$this->assertSame( array( 4, 'c@x', '' ), $this->db->calls()[1]['params'] );
+	}
+
+	public function test_a_table_is_described_and_written_out_for_dbdelta_on_innodb(): void {
+		$sql = $this->payments->definition()
+			->id()
+			->bigint( 'doctor_id' )
+			->bigint( 'unit_id', 0 )
+			->bigint( 'membership_id', nullable: true )
+			->smallint( 'used_checkups', 0 )
+			->boolean( 'active', true, nullable: true )
+			->boolean( 'first_visit', true )
+			->string( 'email', 190 )
+			->string( 'type', 20, 'consultation' )
+			->string( 'insurance', 120, '' )
+			->char( 'currency', 3, 'MXN' )
+			->decimal( 'amount', 10, 2 )
+			->date( 'start' )
+			->datetime( 'created' )
+			->datetime( 'reminder', nullable: true )
+			->text( 'message' )
+			->text( 'invoice', nullable: true )
+			->unique( 'doctor_active_start', array( 'doctor_id', 'start', 'active' ) )
+			->index( 'email', array( 'email' ) )
+			->statement();
+		$this->assertSame(
+			"CREATE TABLE wp_fercea_payments (\n\t"
+			. implode(
+				",\n\t",
+				array(
+					'id bigint(20) unsigned NOT NULL AUTO_INCREMENT',
+					'doctor_id bigint(20) unsigned NOT NULL',
+					'unit_id bigint(20) unsigned NOT NULL DEFAULT 0',
+					'membership_id bigint(20) unsigned DEFAULT NULL',
+					'used_checkups smallint(5) unsigned NOT NULL DEFAULT 0',
+					'active tinyint(1) DEFAULT 1',
+					'first_visit tinyint(1) NOT NULL DEFAULT 1',
+					'email varchar(190) NOT NULL',
+					"type varchar(20) NOT NULL DEFAULT 'consultation'",
+					"insurance varchar(120) NOT NULL DEFAULT ''",
+					"currency char(3) NOT NULL DEFAULT 'MXN'",
+					'amount decimal(10,2) NOT NULL',
+					'start date NOT NULL',
+					'created datetime NOT NULL',
+					'reminder datetime DEFAULT NULL',
+					'message text NOT NULL',
+					'invoice text NULL',
+					'PRIMARY KEY  (id)',
+					'UNIQUE KEY doctor_active_start (doctor_id,start,active)',
+					'KEY email (email)',
+				)
+			)
+			. "\n) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;",
+			$sql
+		);
+	}
+
+	public function test_a_table_keyed_by_another_column_and_the_definitions_that_are_refused(): void {
+		$sql = $this->payments->definition()->char( 'fingerprint', 64 )->datetime( 'expires' )->primary( 'fingerprint' )->index( 'expires', array( 'expires' ) )->statement();
+		$this->assertStringContainsString( "fingerprint char(64) NOT NULL,\n\texpires datetime NOT NULL,\n\tPRIMARY KEY  (fingerprint),\n\tKEY expires (expires)\n)", $sql );
+		foreach ( array(
+			fn() => $this->payments->definition()->string( 'a b', 10 ),
+			fn() => $this->payments->definition()->string( 'a', 10, "x'; DROP" ),
+			fn() => $this->payments->definition()->id()->index( 'k', array() ),
+		) as $invalid ) {
+			try {
+				$invalid();
+				$this->fail( 'The definition had to be refused.' );
+			} catch ( \InvalidArgumentException ) {
+				$this->addToAssertionCount( 1 );
+			}
+		}
+		$this->expectException( \LogicException::class );
+		$this->payments->definition()->string( 'a', 10 )->statement();
 	}
 
 	public function test_a_hydrator_turns_rows_into_entities_and_back(): void {
