@@ -13,7 +13,7 @@ tree = "sha256:34d27828dc312840b1bf976719f6034cfb7b4d399a118e4d5c87fc96d3202752"
 id = "free-intelligence"
 surfaces = ["CLAUDE.md", ".claude/CLAUDE.md", ".claude/rules/**", ".claude/overrides/**"]
 imports = []
-surfaces_tree = "sha256:fa86aa44193dec107373561b3c62b3e3971166265f53cc2f18c8b7895b987c58"
+surfaces_tree = "sha256:bfd73fc590919420f27da7e15e6f3e27605c184d6992f281f3d4a2993f9d82bb"
 
 [hooks]
 entries = [
@@ -43,12 +43,12 @@ tree = "sha256:1bc0d620d515e54a69459f457194d29f273afcf083b2c2d9ee2375c3cccbfbac"
 rules = true
 
 [lock]
-canonical_sha256 = "f013a522ed7957e1353f39a4be0cbdf5787187b821071aecaeff4d0cf4ce6733"
+canonical_sha256 = "dbcc5e769b46b636a3ed555f6641ffd69a924521c2160ba16f101be1bc3a6bc0"
 
 [[overlay]]
 id = "bernard"
 layer = "personal"
 scope = "machine-only"
 repo = "https://github.com/BernardUriza/constitution-bernard.git"
-rev = "278cd8b9842be208251f22a5b06dd68553226b0f"
-tree = "sha256:cd0a0583b15f2e88101a51a98a4e4ee97efeb861623477a34a5a6a1e0f8ad379"
+rev = "0fafdab0f8e5d72e4bedd12537a9a85e307e12f6"
+tree = "sha256:5444eabfa22df0ac9c038c054581e3e3dc4adf4d0cb60e15dc55d0f0ed404cd6"
