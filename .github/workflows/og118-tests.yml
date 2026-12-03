@@ -83,7 +83,7 @@ jobs:
           # with the paths made relative: same packages, same extras, so the suite
           # runs against the substrate production runs — not against whatever the
           # resolver would pull from PyPI. fi-core FIRST and from the local path:
-          # fi-runner declares `fi-core>=0.24,<0.26`, and with nothing installed
+          # fi-runner pins a fi-core range, and with nothing installed
           # the resolver satisfies that from PyPI, testing this checkout's server
           # against a released fi-core nobody is proposing.
           #
