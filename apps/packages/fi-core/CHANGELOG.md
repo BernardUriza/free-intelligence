@@ -10,7 +10,14 @@ Policy:
 - **MINOR**: backwards-compatible additions; new protocols, new extra, new MCP tool.
 - **MAJOR**: breaking changes to Protocols, function signatures, or removed extras.
 
-Pre-1.0 (`0.x.y`): no backwards-compat shims required. Stability promise applies at 1.0.0.
+Since 1.0.0 the policy above is a promise: a minor never breaks a consumer, so consumers pin `fi-core>=1.x,<2`.
+
+## [1.0.0] — 2026-12-02
+
+### Changed
+
+- First stable release. The public API is the one 0.37.0 shipped; nothing was removed or renamed. From here on a breaking change needs a MAJOR.
+- License file and conda metadata now say PolyForm Noncommercial 1.0.0, as `pyproject.toml` already did; until now they read MIT.
 
 ## [0.37.0] — 2026-11-24
 

@@ -77,7 +77,7 @@ jobs:
         if: steps.touched.outputs.yes == 'true'
         run: |
           python -m pip install --upgrade pip
-          # FIRST, and from the local path: fi-runner declares `fi-core>=0.24,<0.26`,
+          # FIRST, and from the local path: fi-runner pins a fi-core range,
           # so with nothing installed the resolver reaches for PyPI and the suite
           # would test the LAST RELEASE against this checkout's runner — green on
           # code nobody is proposing. Installing the sibling first satisfies the

@@ -1,6 +1,6 @@
 [project]
 name = "fi-runner"
-version = "0.26.2"
+version = "0.27.0"
 description = "Free Intelligence runner framework — a backend-agnostic agent runtime (Claude Code / Codex) over fi-core capabilities."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -19,42 +19,7 @@ classifiers = [
 # The port + Runner + capability wiring are zero-dep (only fi-core for the
 # capability contracts). Backends pull their harness SDK via the extras below.
 dependencies = [
-    # Bounded: pre-1.0 minors of fi-core can break; cap at the next unreleased
-    # minor so a mid-event fi-core bump can't silently break consumers.
-    # Floor 0.24: fi-runner's plan-first stream events depend on the v2
-    # task_tracker contract (11 MCP tools — declare/start/complete/fail/cancel
-    # step + note + insert + replan + cancel/finalize plan + list_plans).
-    # Older fi-core only exposes the v1 4-tool surface, so the runner's
-    # `_derive_plan_events` would silently drop step_noted / plan_amended /
-    # plan_completed / plan_failed / plan_cancelled events.
-    # fi-core 0.25.0 is the release that stopped a re-ingest from destroying the
-    # document it could not replace, and stopped `save_facts` from wiping a
-    # principal's memory on an empty snapshot. The one caller-visible change is
-    # that `RagStore.ingest` RAISES `NothingToIndex` where it used to return 0;
-    # og118 handles it and keeps its 422. Widened rather than pinned forward so
-    # the next 0.25.x patch does not need a second commit here.
-    # Floor 0.25: narrate.py imports fi_core.prompts (load_prompt) at import
-    # time — added in fi-core 0.25. A 0.24 install crashes `import fi_runner`.
-    # Cap 0.30: fi-core 0.26 (cognitive.signals + weighted domain axes), 0.27
-    # (ClinicalDomain.match), 0.28 (two-tier negation + VocabularyHits.denied,
-    # discord-bot #64) and 0.29 (exclusions + preparatory acts + exposure
-    # groups, fi #461) are additive. The clinical guard wraps UrgencyClassifier
-    # via DOMAINS, so the negation and exclusion changes reach it — intended.
-    # Cap 0.31: fi-core 0.30 types GravityScore.reasons (UrgencyReason); the
-    # guard's metadata keeps its string contract through score.explain().
-    # Cap 0.32: fi-core 0.31 makes a retriever re-ingest REPLACE a source_ref's
-    # chunks and reaches the contextualizer from RagStore.from_components — additive.
-    # Cap 0.33: fi-core 0.32 adds PSYCHIATRY.recovery_signals (the H4 axis) and
-    # `silenced_by`, which can switch a whole axis off instead of cutting a span.
-    # Additive: no existing axis declares a silencer, so every current score is
-    # unchanged, and WeightedSignals.score now materializes its input.
-    # Cap 0.34: fi-core 0.33 widens two PSYCHIATRY corpora (Alex H3/H4, #490/#491):
-    # more phrases score/silence, no axis, weight or threshold changes.
-    # Cap 0.35: fi-core 0.34 adds fi_core.text (truncate, fit_ranked, fit_prefix): additive.
-    # Floor 0.35: narrate imports fi_core.text.strip_code_fence, new in 0.35.
-    # Cap 0.37: fi-core 0.36 adds Bm25Index and rag.evaluation: additive.
-    # Cap 0.38: fi-core 0.37 adds sync_documents, exact search and chunker ceilings: additive.
-    "fi-core>=0.35,<0.38",
+    "fi-core>=1.0,<2",
 ]
 
 [project.optional-dependencies]

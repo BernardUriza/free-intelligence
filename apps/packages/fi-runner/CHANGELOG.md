@@ -12,11 +12,18 @@ Policy:
 
 Pre-1.0 (`0.x.y`): no backwards-compat shims required. Stability promise applies at 1.0.0.
 
-`fi-runner` depends on `fi-core>=0.24,<0.25`. When fi-core bumps to a new minor, fi-runner also gets a release that bumps the pin.
+`fi-runner` depends on `fi-core>=1.0,<2`. Only a fi-core MAJOR needs a fi-runner release.
 
 ---
 
 ## [Unreleased]
+
+## [0.27.0] — 2026-12-02
+
+### Changed
+
+- Depends on `fi-core>=1.0,<2` (pip and conda alike; conda used to say only `>=0.25`). A fi-core minor no longer needs a fi-runner release.
+- License file and conda metadata now say PolyForm Noncommercial 1.0.0, as `pyproject.toml` already did; until now they read MIT.
 
 (Add entries here as work lands on `dev`.)
 
