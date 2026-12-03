@@ -115,7 +115,8 @@ dependencies:
   # 0.35.0 (2026-11-23): fold_accents, strip_code_fence, digest, env_flag,
   # affected_rows, and the e5 embedder + cross-encoder pg_rag used to carry itself.
   # 0.37.0 (2026-11-24): sync_documents, exact search, real-token chunks with a ceiling.
-  - fi-core=0.37.0
+  # 1.0.0 (2026-12-02): same API as 0.37.0, semver from here on; PolyForm license.
+  - fi-core=1.0.0
   # fi-runner — the runner framework. Every LLM path in this repo now crosses
   # AIRE's door (fi_runner.AIREBackend): persona_runner's turns and judges since
   # the aire-engine migration, and demux_ai.host_llm since 2026-08-29, when
@@ -161,7 +162,8 @@ dependencies:
   # PDFs y texto viajan por referencia a AIRE (#50 item 6).
   # SUBIDO a 0.26.0 (2026-11-23): cap de fi-core <0.36, el que admite la 0.35.0.
   # 0.26.2 (2026-11-24): its fi-core cap is <0.38.
-  - fi-runner=0.26.2
+  # 0.27.0 (2026-12-02): fi-core>=1.0,<2, so a fi-core minor no longer forces a bump here.
+  - fi-runner=0.27.0
 
   # Runtime — Discord, LLMs, Postgres, FastAPI
   - discord.py>=2.3.0
