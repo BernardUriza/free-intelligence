@@ -152,6 +152,23 @@ describe('FiCalendar', () => {
     expect(await shownAt('America/Bogota', onTheWall)).toBe('2026-11-25 09:30');
   });
 
+  it('places events from every source by the clock of its zone', async () => {
+    const shownAt = async (props: Record<string, unknown>) => {
+      const { unmount } = render(
+        <FiCalendar initialDate="2026-11-25" initialView="timeGridDay" hours="extended" zone="America/Bogota" {...props} />,
+      );
+      const time = (await screen.findByText('Ana')).closest('.fc-event')?.querySelector('.fc-event-time')?.textContent;
+      unmount();
+      return time;
+    };
+    const ana = { id: 'a', title: 'Ana', start: '2026-11-25T16:00:00Z' };
+    expect(await shownAt({ eventSources: [{ events: [ana], color: 'red' }] })).toBe('11:00');
+    expect(await shownAt({ eventSources: [(_info: unknown, ok: (events: unknown[]) => void) => ok([ana])] })).toBe('11:00');
+    expect(await shownAt({ events: [{ id: 'a', title: 'Ana', date: '2026-11-25T16:00:00Z' }] })).toBe('11:00');
+    const custom = { eventDataTransform: (raw: { who: string; at: string }) => ({ title: raw.who, start: raw.at }) };
+    expect(await shownAt({ ...custom, events: [{ who: 'Ana', at: '2026-11-25T16:00:00Z' }] })).toBe('11:00');
+  });
+
   it('loads once when the parent renders again with the same loader', async () => {
     const calls = vi.fn();
     function Desk() {

@@ -1,6 +1,6 @@
 # FIGLASS-PACKAGING-1 — subpaths sin consumidor, el contrato de Tailwind sin declarar, tests que no fallan
 
-Status: **In progress** — #1 Done 2026-10-09 (Bernard eligió borrar: `form`/`feedback`/`surface` fuera de src, dist, exports y tsup; 1,479 líneas; recuperables desde `ac499410`). #2–#5 Done 2026-10-19. Queda #6 (publicar en npm), que es decisión de Bernard
+Status: **Done** — #6 cerrado por los hechos, medido 2026-12-03: npm sirve `fi-glass` 1.16.0 (publicado 2026-11-30 con la etiqueta `fi-ts-v1.16.0`, versiones en lockstep con core) y FERCEA lo consume desde npm con versión exacta. Antes: #1 Done 2026-10-09 (Bernard eligió borrar: `form`/`feedback`/`surface` fuera de src, dist, exports y tsup; 1,479 líneas; recuperables desde `ac499410`). #2–#5 Done 2026-10-19. Queda #6 (publicar en npm), que es decisión de Bernard
 Proposed: 2026-10-09 by Claude (hallazgos IMPORTANT del /cruel-critic, [[figlass-review-2026-10-09]])
 
 ## What it is

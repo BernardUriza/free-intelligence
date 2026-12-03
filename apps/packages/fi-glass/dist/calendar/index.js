@@ -63,14 +63,11 @@ function onTheWall(time, zone) {
   if (typeof time === "string" && HAS_OFFSET.test(time)) return wallClock(time, zone);
   return time;
 }
-var eventsOnTheWall = (events, zone) => events.map((event) => ({ ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) }));
-function eventsInZone(events, zone) {
-  if (Array.isArray(events)) return eventsOnTheWall(events, zone);
-  if (typeof events !== "function") return events;
-  const load = events;
-  return (info, ok, bad) => {
-    const answer = load(info, (loaded) => ok(eventsOnTheWall(loaded, zone)), bad);
-    return answer ? answer.then((loaded) => eventsOnTheWall(loaded, zone)) : answer;
+function inZone(zone, own) {
+  return (input) => {
+    const event = own ? own(input) : input;
+    const placed = { ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) };
+    return event.date === void 0 ? placed : { ...placed, date: onTheWall(event.date, zone) };
   };
 }
 
@@ -80,10 +77,10 @@ var PLUGINS = [timeGridPlugin, dayGridPlugin, interactionPlugin];
 var LOCALES = [esLocale];
 var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "dark", zone, className, ...options }, ref) {
   const isClickable = Boolean(options.dateClick || options.selectable);
-  const { events } = options;
+  const { eventDataTransform } = options;
   const zoned = useMemo(
-    () => zone ? { timeZone: "UTC", now: () => wallClock(/* @__PURE__ */ new Date(), zone), events: eventsInZone(events, zone) } : null,
-    [zone, events]
+    () => zone ? { timeZone: "UTC", now: () => wallClock(/* @__PURE__ */ new Date(), zone), eventDataTransform: inZone(zone, eventDataTransform) } : null,
+    [zone, eventDataTransform]
   );
   return /* @__PURE__ */ jsx(
     "div",
