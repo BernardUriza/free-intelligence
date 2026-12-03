@@ -90,8 +90,8 @@ test:
 
 about:
   home: https://github.com/BernardUriza/free-intelligence/tree/main/apps/packages/fi-core
-  license: MIT
-  license_family: MIT
+  license: LicenseRef-PolyForm-Noncommercial-1.0.0
+  license_family: OTHER
   license_file: LICENSE
   summary: >
     Shared LLM primitives — RAG chunking + protocols, HDF5 + pgvector
