@@ -1,13 +1,4 @@
 import {
-  PersonaSelector
-} from "./chunk-XA44CHD2.js";
-import {
-  ChatFilePreview
-} from "./chunk-JK3NSWFZ.js";
-import {
-  glassTheme
-} from "./chunk-EBUEQEPO.js";
-import {
   CapacityMeter,
   DocCard,
   DocCardGrid,
@@ -63,6 +54,15 @@ import {
   useResourceStyle
 } from "./chunk-ERH7OSR3.js";
 import {
+  PersonaSelector
+} from "./chunk-XA44CHD2.js";
+import {
+  ChatFilePreview
+} from "./chunk-JK3NSWFZ.js";
+import {
+  glassTheme
+} from "./chunk-EBUEQEPO.js";
+import {
   AgentConversationSurface,
   AgentPanel,
   AgentSidebarItem,
@@ -102,28 +102,7 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-IVEAL7IC.js";
-import {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-} from "./chunk-6Z6QRICA.js";
+} from "./chunk-5S3D5UZQ.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
@@ -183,9 +162,7 @@ import {
   useRecorder,
   useResonanceCallLoop,
   useVoice
-} from "./chunk-KWXUPBO7.js";
-import "./chunk-Q3QMY3NK.js";
-import "./chunk-SYOBLV7C.js";
+} from "./chunk-NKH57TOL.js";
 import {
   ActionMenu,
   AutoResizeTextarea,
@@ -211,6 +188,29 @@ import {
   withComposerAction
 } from "./chunk-VR5XNHGN.js";
 import "./chunk-LO4SF24V.js";
+import "./chunk-SYOBLV7C.js";
+import {
+  CollapsibleText,
+  CopyButton,
+  FI_MSG_ACTIONS_CLASS,
+  FI_MSG_BADGE_CLASS,
+  FI_MSG_FOOTER_CLASS,
+  MessageAuthorHeader,
+  MessageBubble,
+  MessageContent,
+  MessageImages,
+  MessageList,
+  MessageModelBadge,
+  MessageReactions,
+  defaultMessageBadge,
+  defaultMessageHeader,
+  ensureMessageActionsStyle,
+  markdownStyles,
+  messageStyles,
+  normalizeStreamedMarkdown,
+  useMessageActionsStyle
+} from "./chunk-6Z6QRICA.js";
+import "./chunk-Q3QMY3NK.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureTouchTargetStyle,

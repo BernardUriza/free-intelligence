@@ -1,4 +1,4 @@
-import type { EventInput, EventSourceFunc } from '@fullcalendar/core';
+import type { EventInput } from '@fullcalendar/core';
 
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/;
 
@@ -32,18 +32,13 @@ function onTheWall(time: EventInput['start'], zone: string): EventInput['start']
   return time;
 }
 
-const eventsOnTheWall = (events: EventInput[], zone: string): EventInput[] =>
-  events.map((event) => ({ ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) }));
+type Transform = (input: EventInput) => EventInput;
 
-type EventsOption = EventInput[] | EventSourceFunc | undefined;
-
-/** The same events, placed by the hour the zone's clock shows. A list or a loading function; anything else passes through. */
-export function eventsInZone<T>(events: T, zone: string): T | EventsOption {
-  if (Array.isArray(events)) return eventsOnTheWall(events as EventInput[], zone);
-  if (typeof events !== 'function') return events;
-  const load = events as unknown as EventSourceFunc;
-  return (info, ok, bad) => {
-    const answer = load(info, (loaded) => ok(eventsOnTheWall(loaded, zone)), bad);
-    return answer ? answer.then((loaded) => eventsOnTheWall(loaded, zone)) : answer;
+/** An `eventDataTransform` that places every event, from any source, by the hour the zone's clock shows; it runs after the caller's own. */
+export function inZone(zone: string, own?: Transform): Transform {
+  return (input) => {
+    const event = own ? own(input) : input;
+    const placed = { ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) };
+    return event.date === undefined ? placed : { ...placed, date: onTheWall(event.date, zone) };
   };
 }

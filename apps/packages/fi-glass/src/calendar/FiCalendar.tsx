@@ -8,7 +8,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours } from './presets';
-import { eventsInZone, wallClock } from './wallClock';
+import { inZone, wallClock } from './wallClock';
 
 const PLUGINS = [timeGridPlugin, dayGridPlugin, interactionPlugin];
 const LOCALES = [esLocale];
@@ -31,11 +31,10 @@ export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function
   ref,
 ) {
   const isClickable = Boolean(options.dateClick || options.selectable);
-  // Same options object while zone and events stand still: a new events function would make the calendar load again.
-  const { events } = options;
+  const { eventDataTransform } = options;
   const zoned = useMemo(
-    () => (zone ? { timeZone: 'UTC', now: () => wallClock(new Date(), zone), events: eventsInZone(events, zone) } : null),
-    [zone, events],
+    () => (zone ? { timeZone: 'UTC', now: () => wallClock(new Date(), zone), eventDataTransform: inZone(zone, eventDataTransform) } : null),
+    [zone, eventDataTransform],
   );
   return (
     <div
