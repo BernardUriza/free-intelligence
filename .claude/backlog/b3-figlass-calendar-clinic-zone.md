@@ -44,3 +44,4 @@ o si basta con dejarlo documentado mientras el personal esté en México.
   `fi-glass/calendar`. Sin luxon: `Intl.DateTimeFormat`. La decisión del peso del bundle
   quedó sin objeto. Prueba: la misma cita sale 10:00 en `America/Mexico_City` y 11:00 en
   `America/Bogota`. La 1.15.0 pedía las citas en bucle (función de eventos nueva en cada render); corregido en `fi-glass@1.15.1`, que es la que consume la recepción de FERCEA.
+- **Toda fuente: Done (fi-glass 1.16.1, 2026-12-03).** La 1.15 sólo envolvía `events`: un evento que llegaba por `eventSources` o con `date` se pintaba en UTC (prueba roja: 16:00 en vez de 11:00 en Bogotá). Ahora la zona va como `eventDataTransform` y corre después del que pase el consumidor; `eventsInZone` se borró.
