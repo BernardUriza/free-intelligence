@@ -1,6 +1,6 @@
 # FIGLASS-STATE-RESIDUALS-1 — lo que el turno-dueño-de-su-chat (#526) no cerró
 
-Status: **In progress** — #1–#6 hechos con test rojo→verde (2026-10-19, rama `bernarduriza/figlass-state-residuals`); queda abierto el poll de 404 de #5
+Status: **Done** — #1–#6 con test rojo→verde (2026-10-19); el poll de 404 identificado en vivo y cerrado el 2026-12-04
 Proposed: 2026-10-09 by Claude (hallazgos IMPORTANT/MINOR del /cruel-critic, [[figlass-review-2026-10-09]])
 
 ## What it is
@@ -66,6 +66,27 @@ externo que cerró el stream como `deferred` antes de que exista el record. Ahí
 la respuesta tardía, no un bug. Que los ~3 s fueran eventos de `focus` del conductor CDP del E2E es
 hipótesis sin probar. Para cerrarla: la misma captura con un elemento externo y sin tocar la pestaña
 mientras corre.
+
+**Cerrado 2026-12-04 — el llamador del poll de 404, visto en app.og118.ai (`d7f4ef5`, 13:40–13:46 CST).**
+Un chat nuevo y vacío (`1bc8b964…`, sin turno) pidió `GET /conversations/{id}` 17 veces en unos cuatro
+minutos y recibió 404 en todas: `useOg118ConversationSync` llamaba a `reloadActive` cada 15 s y en cada
+`focus`, también sobre una conversación que nunca se guardó. La cadencia de ~3 s del E2E de octubre eran
+los `focus` del conductor CDP encima de ese mismo camino. Con un turno externo real (Yodo, 24 s) no hubo
+ningún 404: `POST /chat/stream` → `PUT` 200 al asentarse → `GET` 200 después, y cero `GET` durante el stream.
+
+- Fix: `useOg118ConversationSync` recibe `empty` (hilo sin mensajes) y no pide nada mientras lo esté.
+  Un turno diferido sí deja la pregunta en el hilo, así que la espera de la respuesta tardía
+  (`append_late_turn`) sigue pidiendo como antes.
+- Test: `useOg118ConversationSync.test.ts` › *never asks for a thread with no message, and starts once
+  the first one lands*; rojo sin la guarda, verde con ella.
+- Falta medirlo en producción después del deploy: un chat nuevo abierto un minuto sin 404 en la red.
+
+**Trampa de E2E vista el mismo día (no es bug de usuario).** `type_text` por CDP mete más de 50 teclas
+en una sola tarea del navegador y React lanza el error #185 en el `onChange` del composer: se pierde un
+carácter cada ~52. Medido con eventos `input`: en bucle síncrono o con microtareas falla en 52 y 104; con
+una macrotarea entre teclas (así teclea una persona) o con el texto puesto de un golpe, no falla. Cada
+tecla deja una actualización síncrona pendiente desde un efecto (los `set-state-in-effect` que el lint de
+#767 deja en `warn`). En E2E, pon el texto del composer en un solo evento.
 
 **Hecho 2026-10-19 — iOS y web guardaban el hilo fusionado en distinto orden (visto en #565).**
 La web guarda el hilo de `conversation-state` (envío optimista, `merge_seed` ordenado por timestamp con
