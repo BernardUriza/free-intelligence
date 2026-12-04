@@ -334,6 +334,24 @@ describe('ModelCatalogDrawer', () => {
     expect(store.installCatalogModel).toHaveBeenCalledWith('tinyllama', expect.anything());
   });
 
+  it('keeps the selected row when another source arrives later', async () => {
+    let arrive: (models: CatalogModel[]) => void = () => {};
+    const late = new Promise<CatalogModel[]>((done) => (arrive = done));
+    const store = makeStore({
+      listCatalog: vi.fn(({ source }: CatalogQuery) =>
+        source === 'huggingface' ? late : Promise.resolve(source === 'ollama' ? [tiny] : [gptAll]),
+      ),
+    });
+    render(<ModelCatalogDrawer open onClose={vi.fn()} store={store} />);
+    await screen.findByRole('listitem', { name: 'TinyLlama' });
+    await screen.findByRole('listitem', { name: 'Orca' });
+    fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Buscar modelos' }), { key: 'ArrowDown' });
+    expect(screen.getByRole('listitem', { name: 'TinyLlama' }).getAttribute('data-selected')).toBe('true');
+    await act(async () => arrive([catalogModel({ id: 'hf-late', name: 'Late HF', source: 'huggingface' })]));
+    await screen.findByRole('listitem', { name: 'Late HF' });
+    expect(screen.getByRole('listitem', { name: 'TinyLlama' }).getAttribute('data-selected')).toBe('true');
+  });
+
   it('renders nothing and lists nothing while closed', () => {
     const store = makeStore();
     const { container } = render(<ModelCatalogDrawer open={false} onClose={vi.fn()} store={store} />);

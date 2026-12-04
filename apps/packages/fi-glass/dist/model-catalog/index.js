@@ -931,12 +931,10 @@ function isEditable(target) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 function useCatalogKeyboardNavigation({ open, models, installing, onInstall }) {
-  const [selectedIndex, setSelectedIndex] = useState2(-1);
+  const [selectedId, setSelectedId] = useState2(null);
+  const selectedIndex = selectedId === null ? -1 : models.findIndex((model) => model.id === selectedId);
   const listRef = useRef(null);
   const searchRef = useRef(null);
-  useEffect(() => {
-    setSelectedIndex(-1);
-  }, [models.length]);
   useEffect(() => {
     if (!open) return;
     const ownsKey = (target) => target === searchRef.current || target === document.body || target === listRef.current?.closest('[role="dialog"]');
@@ -952,10 +950,10 @@ function useCatalogKeyboardNavigation({ open, models, installing, onInstall }) {
       if (total === 0) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % total);
+        setSelectedId(models[(selectedIndex + 1) % total].id);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + total) % total);
+        setSelectedId(models[(selectedIndex - 1 + total) % total].id);
       } else if (e.key === "Enter" && selectedIndex >= 0) {
         const model = models[selectedIndex];
         if (model && !model.is_installed && !(model.id in installing)) {
