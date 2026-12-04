@@ -20,6 +20,7 @@
 
 import { useInsertionEffect } from 'react';
 import { FI_TOUCH_QUERY } from '../theme/breakpoints';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export const FI_TOUCH_TARGET_CLASS = 'fi-touch-target';
 
@@ -27,13 +28,9 @@ const TOUCH_TARGET_STYLE_ID = 'fi-touch-target-style';
 
 /** Inject the idempotent touch-target stylesheet (no-op on the server / if already present). */
 export function ensureTouchTargetStyle(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(TOUCH_TARGET_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = TOUCH_TARGET_STYLE_ID;
   // The 44×44 minimum is a guarantee; the centering is a default for icon controls
   // that a component with its own layout (a card) overrides with one class.
-  el.textContent = `
+  ensureStyleSheet(TOUCH_TARGET_STYLE_ID, `
     @media ${FI_TOUCH_QUERY} {
       .${FI_TOUCH_TARGET_CLASS} {
         min-width: var(--fi-touch-target, 44px);
@@ -46,8 +43,7 @@ export function ensureTouchTargetStyle(): void {
         justify-content: center;
       }
     }
-  `;
-  document.head.appendChild(el);
+  `);
 }
 
 /** Ensure the touch-target stylesheet is present for the lifetime of a control. */

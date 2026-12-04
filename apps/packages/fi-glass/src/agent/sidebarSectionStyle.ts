@@ -20,6 +20,7 @@
 
 import { useInsertionEffect } from 'react';
 import { ensureDensityStyle } from './densityStyle';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export const FI_SIDEBAR_SECTION_CLASS = 'fi-sidebar-section';
 export const FI_SECTION_HEAD_CLASS = 'fi-sidebar-section-head';
@@ -79,12 +80,7 @@ export function ensureSidebarSectionStyle(): void {
   // never assumes an ancestor mounted it (same contract as touchTarget).
   ensureDensityStyle();
 
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(SIDEBAR_SECTION_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = SIDEBAR_SECTION_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(SIDEBAR_SECTION_STYLE_ID, CSS);
 }
 
 /** Ensure the sidebar-section stylesheet is present for the lifetime of the component. */

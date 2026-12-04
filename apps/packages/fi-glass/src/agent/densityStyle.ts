@@ -28,6 +28,7 @@
 
 import { useInsertionEffect } from 'react';
 import { FI_MOBILE_QUERY } from '../theme/breakpoints';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 const DENSITY_STYLE_ID = 'fi-density-style';
 
@@ -91,12 +92,7 @@ const CSS = `
 
 /** Inject the idempotent density/spacing stylesheet (no-op on the server / if already present). */
 export function ensureDensityStyle(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(DENSITY_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = DENSITY_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(DENSITY_STYLE_ID, CSS);
 }
 
 /** Ensure the density/spacing stylesheet is present for the lifetime of the component. */

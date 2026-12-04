@@ -31,6 +31,7 @@ import { useEffect, useInsertionEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { useAudioPlayer } from './useAudioPlayer';
 import { FI_TOUCH_TARGET_CLASS, useTouchTargetStyle } from '../shell/touchTarget';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 const SCRUBBER_STYLE_ID = 'fi-audio-scrubber-style';
 
@@ -45,11 +46,7 @@ const SCRUBBER_STYLE_ID = 'fi-audio-scrubber-style';
  * class (`text-emerald-400`) instead of `accent-*`.
  */
 function ensureAudioScrubberStyle(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(SCRUBBER_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = SCRUBBER_STYLE_ID;
-  el.textContent = `
+  ensureStyleSheet(SCRUBBER_STYLE_ID, `
     input[data-fi-audio-progress] {
       -webkit-appearance: none;
       appearance: none;
@@ -102,8 +99,7 @@ function ensureAudioScrubberStyle(): void {
         height: var(--fi-touch-target, 44px);
       }
     }
-  `;
-  document.head.appendChild(el);
+  `);
 }
 
 export interface RichAudioPlayerProps {

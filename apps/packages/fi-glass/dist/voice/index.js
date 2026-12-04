@@ -51,10 +51,10 @@ import {
   useRecorder,
   useResonanceCallLoop,
   useVoice
-} from "../chunk-2AFC6VTT.js";
+} from "../chunk-ECHL264Z.js";
 import "../chunk-SYOBLV7C.js";
 import "../chunk-Q3QMY3NK.js";
-import "../chunk-SMPLGG7E.js";
+import "../chunk-EDRUAHZV.js";
 import "../chunk-HJ2CVNCV.js";
 export {
   AUDIO_QUEUE_DEFAULTS,

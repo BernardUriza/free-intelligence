@@ -4,9 +4,10 @@ import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
 import {
+  ensureStyleSheet,
   ensureTouchTargetStyle,
   withTouchTarget
-} from "./chunk-SMPLGG7E.js";
+} from "./chunk-EDRUAHZV.js";
 import {
   FI_MOBILE_QUERY,
   FI_TOUCH_QUERY
@@ -81,13 +82,8 @@ var CSS = `
 }
 `;
 function ensureAdminKitStyle() {
-  if (typeof document === "undefined") return;
   ensureTouchTargetStyle();
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(STYLE_ID, CSS);
 }
 function useAdminKitStyle() {
   useInsertionEffect(() => {
@@ -216,4 +212,4 @@ export {
   AdminAlert,
   AdminSheet
 };
-//# sourceMappingURL=chunk-VQSI5OGB.js.map
+//# sourceMappingURL=chunk-GYMSAWG5.js.map
