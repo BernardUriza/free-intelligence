@@ -53,6 +53,16 @@ La causa del bloqueo en la org de vegdevida NO está verificada; sólo el rótul
 5. Metered (recargar créditos / key del lane BAIR): **gasto**, sólo si Bernard lo decide
    (`contencion-oauth-no-se-arregla-con-dinero.md`).
 
+## Estado medido el 2026-12-04 13:49 CST
+
+- La org de vegdevida ya no bloquea el OAuth: la copia de `oauth-primary` en `~/.secrets` de la Mac contestó
+  HTTP 200 contra `api.anthropic.com/v1/messages` (7d `allowed`, utilización 0.04).
+- La copia local de `oauth-backup` (archivo del 2026-09-17) da 401 `OAuth access token has been revoked`. Es
+  anterior al token que contestó 200 el 10-oct, así que no dice qué tiene el droplet.
+- El gate contesta: `/health` 200 y 38 sesiones de videopipe, la última hoy.
+- **Sin verificar:** qué slots tiene armados `/etc/aire/env` y si el respaldo vive. El ssh al droplet rechazó
+  la llave de esta Mac (`Permission denied (publickey)`).
+
 ## La decisión que es de Bernard
 
 - Con el remedio 1 la cadena vive sobre UNA cuenta OAuth (bernardurizadev). Si vegdevida se
