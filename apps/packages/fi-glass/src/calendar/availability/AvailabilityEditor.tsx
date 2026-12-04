@@ -26,7 +26,7 @@ export interface AvailabilityEditorProps extends AvailabilityTabProps {
   theme?: 'dark' | 'light';
 }
 
-export function AvailabilityEditor({ form, disabled, tabs = ALL_TABS, theme = 'dark' }: AvailabilityEditorProps) {
+export function AvailabilityEditor({ form, disabled, zone, tabs = ALL_TABS, theme = 'dark' }: AvailabilityEditorProps) {
   const [active, setActive] = useState(tabs[0]);
   const id = useId();
   const tabId = (tab: AvailabilityTab) => `${id}-${tab}`;
@@ -61,7 +61,7 @@ export function AvailabilityEditor({ form, disabled, tabs = ALL_TABS, theme = 'd
         ))}
       </div>
       <div id={`${id}-panel`} className="fi-availability-panel" role="tabpanel" aria-labelledby={tabId(active)}>
-        <Panel form={form} disabled={disabled} />
+        <Panel form={form} disabled={disabled} zone={zone} />
       </div>
     </div>
   );

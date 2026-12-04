@@ -41,3 +41,8 @@ describe('availabilityEvents', () => {
 it('businessHours follows the weekly pattern', () => {
   expect(businessHours(schedule.weeklySchedule)[2]).toEqual({ daysOfWeek: [3], startTime: '09:00', endTime: '13:00' });
 });
+
+it('shows an override without hours as closed, as the slots treat it', () => {
+  const unfinished = { weeklySchedule: schedule.weeklySchedule, overrides: [{ date: '2026-11-23', fullDayClosed: false, start: '10:00', reason: 'Junta' }] };
+  expect(availabilityEvents(unfinished, { from: monday, days: 1 }).map((event) => event.extendedProps)).toEqual([{ kind: 'closed', reason: 'Junta' }]);
+});

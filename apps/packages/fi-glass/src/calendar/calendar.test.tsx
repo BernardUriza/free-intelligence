@@ -9,9 +9,9 @@ import { AvailabilityEditor, FiCalendar, useAvailabilityForm, wallClock, type Av
 
 let form: AvailabilityForm;
 
-function Editor({ initial }: { initial?: DoctorAvailability }) {
+function Editor({ initial, zone }: { initial?: DoctorAvailability; zone?: string }) {
   form = useAvailabilityForm(initial);
-  return <AvailabilityEditor form={form} />;
+  return <AvailabilityEditor form={form} zone={zone} />;
 }
 
 const mondays = (start: string, end: string): DoctorAvailability => ({
@@ -86,6 +86,34 @@ describe('AvailabilityEditor', () => {
     const nav = screen.getByRole('button', { name: 'Anterior' }).parentElement;
     expect(nav?.classList.contains('fi-availability-nav')).toBe(true);
     expect([...(nav?.children ?? [])].map((b) => b.textContent)).toEqual(['Anterior', 'Hoy', 'Siguiente']);
+  });
+
+  it('counts today and past exceptions by the clock of its zone', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-01T05:00:00Z'), toFake: ['Date'] });
+    try {
+      const minIn = async (zone: string) => {
+        const { unmount } = render(<Editor initial={{ ...emptyAvailability(), overrides: [{ date: '2026-11-30', fullDayClosed: true }] }} zone={zone} />);
+        await openTab('Excepciones');
+        const min = screen.getByLabelText<HTMLInputElement>('Fecha de la excepción').min;
+        const past = Boolean(screen.queryByText(/\(pasado\)/));
+        unmount();
+        return `${min} ${past}`;
+      };
+      expect(await minIn('America/Mexico_City')).toBe('2026-11-30 false');
+      expect(await minIn('Pacific/Kiritimati')).toBe('2026-12-01 true');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('previews a weekly slot on its own weekday and hour in a zoned editor', async () => {
+    const sundays = { ...emptyAvailability(), weeklySchedule: [{ day: 0, start: '09:00', end: '13:00' }] };
+    const { container } = render(<Editor initial={sundays} zone="Pacific/Kiritimati" />);
+    await openTab('Vista previa');
+    const block = container.querySelector('.fi-calendar-event--available');
+    const date = block?.closest<HTMLElement>('.fc-timegrid-col')?.dataset.date ?? '';
+    expect(new Date(`${date}T12:00:00Z`).getUTCDay()).toBe(0);
+    expect(block?.querySelector('.fc-event-time')?.textContent).toMatch(/^09:00/);
   });
 
   it('reset returns to what was loaded', () => {

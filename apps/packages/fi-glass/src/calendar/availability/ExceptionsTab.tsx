@@ -5,6 +5,7 @@ import {
   COMMON_EXCEPTION_REASONS,
   DEFAULT_WORK_END,
   DEFAULT_WORK_START,
+  calendarDateIn,
   toCalendarDate,
   type DateOverride,
 } from '@free-intelligence/core/availability';
@@ -82,9 +83,9 @@ function OverrideCard({ override, isPast, form, disabled }: OverrideCardProps) {
   );
 }
 
-export function ExceptionsTab({ form, disabled }: AvailabilityTabProps) {
+export function ExceptionsTab({ form, disabled, zone }: AvailabilityTabProps) {
   const [newDate, setNewDate] = useState('');
-  const today = toCalendarDate(new Date());
+  const today = zone ? calendarDateIn(zone) : toCalendarDate(new Date());
   const isTaken = form.overrides.some(({ date }) => date === newDate);
 
   const addException = () => {

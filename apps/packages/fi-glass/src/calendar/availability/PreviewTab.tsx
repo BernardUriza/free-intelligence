@@ -21,14 +21,16 @@ const LEGEND: { kind: AvailabilityEventKind; label: string }[] = [
   { kind: 'day-off', label: 'Día libre' },
 ];
 
-export function PreviewTab({ form }: AvailabilityTabProps) {
+export function PreviewTab({ form, zone }: AvailabilityTabProps) {
   const { availability } = form;
   const { calendarRef, navigation } = useCalendarNavigation();
   const [from, setFrom] = useState(() => new Date());
 
   const dayCount = workingDays(availability).length;
   const events = useMemo(() => availabilityEvents(availability, { from, days: DAYS_SHOWN }), [availability, from]);
-  const showWeek = ({ start }: DatesSetArg) => setFrom(start);
+  // A zoned calendar hands back its wall clock read as UTC; availabilityEvents reads local date parts.
+  const showWeek = ({ start }: DatesSetArg) =>
+    setFrom(zone ? new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()) : start);
 
   return (
     <>
@@ -44,6 +46,7 @@ export function PreviewTab({ form }: AvailabilityTabProps) {
         ref={calendarRef}
         className="fi-availability-preview"
         theme="inherit"
+        zone={zone}
         events={events}
         datesSet={showWeek}
         headerToolbar={WEEK_TITLE}

@@ -133,6 +133,8 @@ declare function useAvailabilityForm(initial?: DoctorAvailability | null): Avail
 interface AvailabilityTabProps {
     form: AvailabilityForm;
     disabled?: boolean;
+    /** An IANA zone: today, past exceptions and the preview follow its clock, not the browser's. */
+    zone?: string;
 }
 
 type AvailabilityTab = 'weekly' | 'exceptions' | 'rules' | 'templates' | 'preview';
@@ -140,6 +142,6 @@ interface AvailabilityEditorProps extends AvailabilityTabProps {
     tabs?: AvailabilityTab[];
     theme?: 'dark' | 'light';
 }
-declare function AvailabilityEditor({ form, disabled, tabs, theme }: AvailabilityEditorProps): react.JSX.Element;
+declare function AvailabilityEditor({ form, disabled, zone, tabs, theme }: AvailabilityEditorProps): react.JSX.Element;
 
 export { AvailabilityEditor, type AvailabilityEditorProps, type AvailabilityEventKind, type AvailabilityEventsOptions, type AvailabilityForm, type AvailabilityTab, type BusinessHours, CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours, type CalendarNavigation, FiCalendar, type FiCalendarHandle, type FiCalendarProps, type UseCalendarNavigationResult, availabilityEvents, businessHours, closedDayEvent, useAvailabilityForm, useCalendarNavigation, wallClock };
