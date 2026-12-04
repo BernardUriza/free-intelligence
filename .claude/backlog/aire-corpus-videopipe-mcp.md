@@ -1,6 +1,6 @@
 # AIRE como almacén del corpus de videopipe + MCP de proyectos/persona
 
-Status: **In progress** — construido y probado en un box de desarrollo el 2026-11-16, PR abierto, SIN desplegar
+Status: **Done** — PR #674 mergeado y desplegado el 2026-11-17; en uso (medido 2026-12-04)
 Propuesta: 2026-11-16 por Bernard (*"explora muy bien Free Intelligence para que entiendas aire y cómo se va a
 guardar cada dato … si necesitas mejorar el MCP, hazlo. Sobre todo el de persona … que también haya otro para
 manejar archivos, proyectos y también chats"*). Tarjeta técnica del lado AIRE (en inglés, por su ley):
@@ -97,6 +97,16 @@ y luego se lee como chat. Es la prueba de las dos puntas del camino, cada una po
   }
 }
 ```
+
+## Estado medido el 2026-12-04 13:49 CST
+
+- PR #674 mergeado el 2026-11-17 04:35Z; `aire-server-deploy-server.yml` terminó en `success` sobre ese merge.
+- `GET /projects/videopipe/corpus` en `gate.bernarduriza.com`: corpus `research`, 130 documentos, 3,648,681 bytes,
+  última escritura 2026-11-30 21:46Z.
+- `GET /projects/videopipe/sessions`: 38 sesiones Codex; la más reciente cerró el 2026-12-04 16:33Z.
+- En esta Mac ningún `.mcp.json` registra `aire-projects`, y el repo de videopipe ya no está en `~/Documents`
+  (sólo queda `backups/videopipe-mirror-2026-11-30.git`). El paso 2 de abajo no se pudo verificar aquí.
+- Las cinco decisiones abiertas siguen siendo de Bernard; ninguna bloquea lo entregado.
 
 ## Para producción (una sola decisión de Bernard)
 

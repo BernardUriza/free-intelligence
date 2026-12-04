@@ -70,6 +70,38 @@ jobs:
           pnpm --filter @free-intelligence/core check:glass-css
           pnpm --filter @free-intelligence/core check:og118-css
 
+  # ruff sees one file at a time; these find code nobody calls across the monorepo (.claude/rules/dead-code-gate.md).
+  dead-code:
+    name: "Dead code"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install (frozen)
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript (knip)
+        run: pnpm deadcode:ts
+
+      # server-bot is Python 3.14 (PEP 758 except clauses); an older parser reports them as errors.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Python (vulture, only what is certain)
+        run: |
+          pip install vulture==2.16
+          vulture --config vulture.toml --min-confidence 100
+
   # fi-glass's ~800 vitest cases ran nowhere; inside frontend-types they pushed it past its 10 minutes.
   figlass-tests:
     name: "fi-glass: tests"

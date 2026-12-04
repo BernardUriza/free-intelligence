@@ -1,0 +1,43 @@
+# FIGLASS-QUALITY-1 — lo que la investigación de calidad encontró en fi-glass, y lo que entró
+
+Status: **Done** 2026-12-04 — los cinco pasos en main; lo que quedó fuera espera decisión de Bernard
+Proposed: 2026-12-04 by Bernard («¿cómo mejorar más el código de fi-glass en particular?»)
+
+## Qué es
+
+Cuatro investigaciones con fuentes oficiales más mediciones locales (2026-12-04) dieron cinco arreglos
+concretos para `apps/packages/fi-glass`. Cada uno fue su propio PR, con el `dist/` reconstruido.
+
+## Entregado
+
+| Paso | Qué | PR |
+|---|---|---|
+| Un solo inyector de estilos | `ensureStyleSheet` en vez de 14 copias de `ensureXStyle`/`useXStyle`. Sin `@layer`: og118 usa Tailwind 3.4, cuyo preflight no va en capas y le ganaría a todo fi-glass | #764 |
+| Lint de hooks | `eslint-plugin-react-hooks` 7.1.1, 52 hallazgos a cero, `set-state-in-effect` en `warn`, 8 disables con su razón, paso en el PR gate | #767 |
+| publint + attw | `scripts/check-packages.sh` sobre los tarballs de core y fi-glass, en el PR gate; `tailwind.d.cts` | #766 |
+| El composer no deja una actualización por tecla | `AutoResizeTextarea` guardaba sus filas en estado desde un efecto; más de 50 teclas en una tarea lanzaban React #185. Medido en app.og118.ai con `36c43a4`: 120 eventos, 120 caracteres, cero errores | #773 |
+| tsconfig estricto | `noUncheckedIndexedAccess`, `noImplicitOverride`, `noUnusedLocals`: 104 errores a cero sin `!` ni casts nuevos | #774 |
+
+El reducer puro de `useAgentConversation` ya existía: el hook usa `applyConversationEvent` de core desde
+2026-10-19. Ese paso del plan no pedía trabajo.
+
+## Fuera, a propósito
+
+- **CSS a archivos `dist/*.css`.** Arregla de raíz el SSR sin estilos y el CSP con nonce, pero cambia la API
+  de los consumidores.
+- **tsup → tsdown.** tsup dice en su README que ya no se mantiene. Cambia los nombres de chunk y choca con
+  `scripts/dist-matches-src.mjs`.
+- **React Compiler en la librería.** tsup corre esbuild, no Babel.
+- **`exactOptionalPropertyTypes`.** 83 errores contra `@types/react`, poco retorno.
+- **`useConversationLibrary` a un reducer.** Ocho hallazgos del lint salieron de ahí; ya están arreglados uno
+  por uno, la reescritura no se hizo.
+- **`@layer fi-glass`.** Se reevalúa cuando og118 pase a Tailwind v4.
+
+## La decisión que es de Bernard
+
+Si alguno de los seis puntos de arriba se vuelve tarjeta propia. Los dos primeros son los que más cambian:
+el CSS en archivos toca a todo consumidor, y tsdown toca el build de los dos paquetes publicados.
+
+## Status / next step
+
+Nada pendiente en esta tarjeta. Cada punto de «Fuera, a propósito» que se apruebe nace como tarjeta propia.

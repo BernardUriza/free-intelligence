@@ -1,6 +1,6 @@
 # 55 — A project keeps its research in AIRE, versioned, and two MCP servers reach it
 
-Status: **In progress** — built and tested on a dev box 2026-11-16, PR open, NOT deployed
+Status: **Done** — PR #674 merged and deployed 2026-11-17; measured 2026-12-04: corpus `research` holds 130 documents, 38 Codex sessions
 Proposed: 2026-11-16 by Bernard (*"explora muy bien Free Intelligence … si necesitas mejorar el MCP, hazlo.
 Sobre todo el de persona … que también haya otro para manejar archivos, proyectos y también chats, que
 puedan leer esos proyectos"*)
