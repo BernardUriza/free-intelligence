@@ -18,8 +18,7 @@ export type FiCalendarHandle = FullCalendar;
 /** Every FullCalendar option passes through and wins over the house default. */
 export interface FiCalendarProps extends CalendarOptions {
   hours?: CalendarHours;
-  // An IANA zone: events and the now line follow its clock, whatever the browser's.
-  // Dates handed back (dateClick, the range of an event function) are then that wall clock read as UTC.
+  /** An IANA zone whose clock events and the now line follow; dates handed back are that wall clock read as UTC, so pass them through `fromWallClock`. */
   zone?: string;
   /** `inherit` takes the tokens of the surface around it. */
   theme?: 'dark' | 'light' | 'inherit';

@@ -58,6 +58,20 @@ function wallClock(instant, zone) {
   for (const { type, value } of formatter(zone).formatToParts(date)) part[type] = value;
   return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}:${part.second}`;
 }
+var WALL_READING = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/;
+function readingAsUtc(wall) {
+  if (wall instanceof Date) return wall.getTime();
+  const match = WALL_READING.exec(wall);
+  if (!match) throw new RangeError(`Not a wall-clock reading: ${wall}`);
+  const [, year, month, day, hour, minute, second = "0"] = match;
+  return Date.UTC(+year, +month - 1, +day, +hour, +minute, +second);
+}
+function fromWallClock(wall, zone) {
+  const target = readingAsUtc(wall);
+  let instant = target;
+  for (let pass = 0; pass < 2; pass += 1) instant = target - (Date.parse(`${wallClock(instant, zone)}Z`) - instant);
+  return new Date(instant);
+}
 function onTheWall(time, zone) {
   if (time instanceof Date || typeof time === "number") return wallClock(time, zone);
   if (typeof time === "string" && HAS_OFFSET.test(time)) return wallClock(time, zone);
@@ -65,7 +79,9 @@ function onTheWall(time, zone) {
 }
 function inZone(zone, own) {
   return (input) => {
-    const event = own ? own(input) : input;
+    const result = own ? own(input) : input;
+    if (result === false) return false;
+    const event = result ?? input;
     const placed = { ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) };
     return event.date === void 0 ? placed : { ...placed, date: onTheWall(event.date, zone) };
   };
@@ -243,12 +259,8 @@ function EmptyState({ title, children }) {
 
 // src/calendar/availability/ExceptionsTab.tsx
 import { Fragment, jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
-var formatDate = (date) => (/* @__PURE__ */ new Date(`${date}T12:00:00`)).toLocaleDateString("es-MX", {
-  weekday: "short",
-  year: "numeric",
-  month: "short",
-  day: "numeric"
-});
+var DATE_LABEL = new Intl.DateTimeFormat("es-MX", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+var formatDate = (date) => DATE_LABEL.format(/* @__PURE__ */ new Date(`${date}T12:00:00`));
 var upcomingFirst = (today) => (a, b) => Number(a.date < today) - Number(b.date < today) || a.date.localeCompare(b.date);
 function OverrideCard({ override, isPast, form, disabled }) {
   const { date, fullDayClosed, reason = "" } = override;
@@ -641,7 +653,8 @@ var draftOf = (availability) => ({
 });
 var byDate = (a, b) => a.date.localeCompare(b.date);
 function useAvailabilityForm(initial) {
-  const [draft, setDraft] = useState5(() => draftOf(initial ?? emptyAvailability()));
+  const initialDraft = () => draftOf(initial ?? emptyAvailability());
+  const [draft, setDraft] = useState5(initialDraft);
   const [isDirty, setIsDirty] = useState5(false);
   const availability = useMemo4(() => availabilityFromWeek(draft.week, draft.overrides, draft.rules), [draft]);
   const errors = useMemo4(() => validateAvailability(availability), [availability]);
@@ -680,7 +693,7 @@ function useAvailabilityForm(initial) {
     updateRules: (changes) => edit(({ rules }) => ({ rules: { ...rules, ...changes } })),
     applyWeek: (weeklySchedule) => edit(() => ({ week: groupByDay(weeklySchedule) })),
     reset: () => {
-      setDraft(draftOf(initial ?? emptyAvailability()));
+      setDraft(initialDraft());
       setIsDirty(false);
     }
   };
@@ -693,6 +706,7 @@ export {
   availabilityEvents,
   businessHours,
   closedDayEvent,
+  fromWallClock,
   useAvailabilityForm,
   useCalendarNavigation,
   wallClock

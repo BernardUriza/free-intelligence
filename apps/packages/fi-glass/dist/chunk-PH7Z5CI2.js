@@ -10,6 +10,9 @@ import {
   useDictation
 } from "./chunk-NKH57TOL.js";
 import {
+  glassTokens
+} from "./chunk-LO4SF24V.js";
+import {
   Composer,
   ComposerActions,
   ComposerFrame,
@@ -21,9 +24,6 @@ import {
   useImagePicker,
   withComposerAction
 } from "./chunk-VR5XNHGN.js";
-import {
-  glassTokens
-} from "./chunk-LO4SF24V.js";
 import {
   CopyButton,
   MessageAuthorHeader,
@@ -2236,4 +2236,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-5S3D5UZQ.js.map
+//# sourceMappingURL=chunk-PH7Z5CI2.js.map

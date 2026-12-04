@@ -12,13 +12,9 @@ import {
 import { Action, Chip, EmptyState, ErrorNote, Switch, TabHeading, TimeRange } from './controls';
 import type { AvailabilityTabProps } from './tab';
 
-const formatDate = (date: string) =>
-  new Date(`${date}T12:00:00`).toLocaleDateString('es-MX', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+const DATE_LABEL = new Intl.DateTimeFormat('es-MX', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+const formatDate = (date: string) => DATE_LABEL.format(new Date(`${date}T12:00:00`));
 
 const upcomingFirst = (today: string) => (a: DateOverride, b: DateOverride) =>
   Number(a.date < today) - Number(b.date < today) || a.date.localeCompare(b.date);

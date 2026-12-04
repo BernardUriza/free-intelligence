@@ -50,7 +50,8 @@ const draftOf = (availability: DoctorAvailability): Draft => ({
 const byDate = (a: DateOverride, b: DateOverride) => a.date.localeCompare(b.date);
 
 export function useAvailabilityForm(initial?: DoctorAvailability | null): AvailabilityForm {
-  const [draft, setDraft] = useState<Draft>(() => draftOf(initial ?? emptyAvailability()));
+  const initialDraft = () => draftOf(initial ?? emptyAvailability());
+  const [draft, setDraft] = useState<Draft>(initialDraft);
   const [isDirty, setIsDirty] = useState(false);
 
   const availability = useMemo(() => availabilityFromWeek(draft.week, draft.overrides, draft.rules), [draft]);
@@ -102,7 +103,7 @@ export function useAvailabilityForm(initial?: DoctorAvailability | null): Availa
     updateRules: (changes) => edit(({ rules }) => ({ rules: { ...rules, ...changes } })),
     applyWeek: (weeklySchedule) => edit(() => ({ week: groupByDay(weeklySchedule) })),
     reset: () => {
-      setDraft(draftOf(initial ?? emptyAvailability()));
+      setDraft(initialDraft());
       setIsDirty(false);
     },
   };
