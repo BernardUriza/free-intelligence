@@ -19,8 +19,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
-  useRef,
-  useState
+  useRef
 } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
@@ -38,7 +37,6 @@ var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
 }, ref) {
   const textareaRef = useRef(null);
   useImperativeHandle(ref, () => textareaRef.current);
-  const [rows, setRows] = useState(1);
   const generatedId = useId();
   const resolvedId = id ?? `fi-glass-composer-${generatedId}`;
   const resolvedName = name ?? resolvedId;
@@ -51,7 +49,6 @@ var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
     const parsed = parseFloat(computed.lineHeight);
     const lineHeight = Number.isFinite(parsed) && parsed > 0 ? parsed : 20;
     const newRows = value === "" ? 1 : Math.max(1, Math.min(Math.ceil(textarea.scrollHeight / lineHeight), maxRows));
-    setRows(newRows);
     textarea.rows = newRows;
     textarea.style.height = `${newRows * lineHeight}px`;
     textarea.style.overflowY = value === "" || newRows < maxRows ? "hidden" : "auto";
@@ -75,7 +72,7 @@ var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
           resize-none
           ${className}
         `,
-        rows,
+        rows: 1,
         ...props
       }
     ),
@@ -258,7 +255,7 @@ function ComposerActionSlot({
 }
 
 // src/composer/ComposerFrame.tsx
-import { useId as useId2, useState as useState2, useInsertionEffect as useInsertionEffect3 } from "react";
+import { useId as useId2, useState, useInsertionEffect as useInsertionEffect3 } from "react";
 import { SlidersHorizontal } from "lucide-react";
 
 // src/agent/densityStyle.ts
@@ -462,7 +459,7 @@ function ComposerFrame({
   railToggleLabel = "M\xE1s opciones"
 }) {
   useComposerFrameStyle();
-  const [railOpen, setRailOpen] = useState2(false);
+  const [railOpen, setRailOpen] = useState(false);
   const railId = useId2();
   const hasRail = filled(footerStart);
   return /* @__PURE__ */ jsxs3(
@@ -515,7 +512,7 @@ function ComposerFrame({
 }
 
 // src/composer/useComposerImages.ts
-import { useCallback, useRef as useRef2, useState as useState3 } from "react";
+import { useCallback, useRef as useRef2, useState as useState2 } from "react";
 var COMPOSER_IMAGE_MEDIA_TYPES = [
   "image/jpeg",
   "image/png",
@@ -566,10 +563,10 @@ async function downscale(file) {
 var nextDraftId = 0;
 function useComposerImages(options = {}) {
   const { maxImages = DEFAULT_MAX_IMAGES, onError } = options;
-  const [drafts, setDrafts] = useState3([]);
+  const [drafts, setDrafts] = useState2([]);
   const draftsRef = useLatestRef(drafts);
   const onErrorRef = useLatestRef(onError);
-  const [pendingEncodes, setPendingEncodes] = useState3(0);
+  const [pendingEncodes, setPendingEncodes] = useState2(0);
   const generation = useRef2(0);
   const addFiles = useCallback(
     async (files) => {
@@ -789,7 +786,7 @@ function useImagePicker(onFiles) {
 import { Plus } from "lucide-react";
 
 // src/menu/ActionMenu.tsx
-import { Fragment as Fragment2, useEffect as useEffect2, useLayoutEffect, useRef as useRef4, useState as useState4 } from "react";
+import { Fragment as Fragment2, useEffect as useEffect2, useLayoutEffect, useRef as useRef4, useState as useState3 } from "react";
 import { createPortal } from "react-dom";
 import { Fragment as Fragment3, jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
 var VIEWPORT_MARGIN_PX = 8;
@@ -806,10 +803,10 @@ function ActionMenu({
   triggerAttribute
 }) {
   useTouchTargetStyle();
-  const [open, setOpen] = useState4(false);
+  const [open, setOpen] = useState3(false);
   const triggerRef = useRef4(null);
   const menuRef = useRef4(null);
-  const [position, setPosition] = useState4({ top: 0, left: 0 });
+  const [position, setPosition] = useState3({ top: 0, left: 0 });
   useEffect2(() => {
     if (open && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
@@ -1003,4 +1000,4 @@ export {
   ActionMenu,
   ComposerActions
 };
-//# sourceMappingURL=chunk-R6V2SXRW.js.map
+//# sourceMappingURL=chunk-3JKDLBMF.js.map

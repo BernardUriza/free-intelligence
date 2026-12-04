@@ -2,9 +2,6 @@ import {
   PersonaSelector
 } from "./chunk-PKN5MNLB.js";
 import {
-  ChatFilePreview
-} from "./chunk-QMCGAVAB.js";
-import {
   CapacityMeter,
   DocCard,
   DocCardGrid,
@@ -63,6 +60,9 @@ import {
   glassTheme
 } from "./chunk-EBUEQEPO.js";
 import {
+  ChatFilePreview
+} from "./chunk-QMCGAVAB.js";
+import {
   AgentConversationSurface,
   AgentPanel,
   AgentSidebarItem,
@@ -102,7 +102,7 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-HM4ICRSQ.js";
+} from "./chunk-QLWRKIYS.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
@@ -186,7 +186,7 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-R6V2SXRW.js";
+} from "./chunk-3JKDLBMF.js";
 import "./chunk-LO4SF24V.js";
 import "./chunk-C2ZG6GEV.js";
 import "./chunk-SYOBLV7C.js";

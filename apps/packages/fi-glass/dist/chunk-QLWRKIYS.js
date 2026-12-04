@@ -20,7 +20,7 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-R6V2SXRW.js";
+} from "./chunk-3JKDLBMF.js";
 import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
@@ -2225,4 +2225,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-HM4ICRSQ.js.map
+//# sourceMappingURL=chunk-QLWRKIYS.js.map
