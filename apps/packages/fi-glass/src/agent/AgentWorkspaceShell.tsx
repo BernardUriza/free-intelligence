@@ -42,6 +42,7 @@ import { FI_MOBILE_QUERY } from '../theme/breakpoints';
 import { useMediaQuery } from '../shell/useMediaQuery';
 import { useEdgeSwipe } from '../shell/useEdgeSwipe';
 import { useDensityStyle } from './densityStyle';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export type AgentWorkspaceShellVisual = 'aurora' | 'midnight' | 'clinical';
 export type AgentWorkspaceShellDensity = 'compact' | 'comfortable' | 'spacious';
@@ -98,11 +99,7 @@ export interface AgentWorkspaceShellProps {
 const TOGGLE_STYLE_ID = 'fi-aws-toggle-style';
 
 function ensureToggleStyle(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(TOGGLE_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = TOGGLE_STYLE_ID;
-  el.textContent = `
+  ensureStyleSheet(TOGGLE_STYLE_ID, `
     .fi-aws-toggle {
       display: inline-flex; align-items: center; justify-content: center;
       width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 10px;
@@ -121,8 +118,7 @@ function ensureToggleStyle(): void {
     .fi-aws-drawer .fi-transcript-scroll {
       padding-top: calc(0.6rem + 44px + 0.5rem) !important;
     }
-  `;
-  document.head.appendChild(el);
+  `);
 }
 
 export function AgentWorkspaceShell({

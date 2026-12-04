@@ -1,10 +1,11 @@
 'use client';
 
 import {
+  ensureStyleSheet,
   ensureTouchTargetStyle,
   useTouchTargetStyle,
   withTouchTarget
-} from "./chunk-SMPLGG7E.js";
+} from "./chunk-EDRUAHZV.js";
 import {
   FI_MOBILE_QUERY
 } from "./chunk-HJ2CVNCV.js";
@@ -206,12 +207,7 @@ var CSS = `
 `;
 function ensureComposerActionStyle() {
   ensureTouchTargetStyle();
-  if (typeof document === "undefined") return;
-  if (document.getElementById(COMPOSER_ACTION_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = COMPOSER_ACTION_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(COMPOSER_ACTION_STYLE_ID, CSS);
 }
 function useComposerActionStyle() {
   useInsertionEffect(() => {
@@ -323,12 +319,7 @@ var CSS2 = `
 }
 `;
 function ensureDensityStyle() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(DENSITY_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = DENSITY_STYLE_ID;
-  el.textContent = CSS2;
-  document.head.appendChild(el);
+  ensureStyleSheet(DENSITY_STYLE_ID, CSS2);
 }
 function useDensityStyle() {
   useInsertionEffect2(() => {
@@ -446,12 +437,7 @@ var CSS3 = `
 function ensureComposerFrameStyle() {
   ensureDensityStyle();
   ensureTouchTargetStyle();
-  if (typeof document === "undefined") return;
-  if (document.getElementById(COMPOSER_FRAME_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = COMPOSER_FRAME_STYLE_ID;
-  el.textContent = CSS3;
-  document.head.appendChild(el);
+  ensureStyleSheet(COMPOSER_FRAME_STYLE_ID, CSS3);
 }
 function useComposerFrameStyle() {
   useInsertionEffect3(() => {
@@ -1016,4 +1002,4 @@ export {
   ActionMenu,
   ComposerActions
 };
-//# sourceMappingURL=chunk-VR5XNHGN.js.map
+//# sourceMappingURL=chunk-JXD6C5CO.js.map

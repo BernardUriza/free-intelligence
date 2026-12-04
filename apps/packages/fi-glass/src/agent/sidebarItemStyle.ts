@@ -22,6 +22,7 @@ import { useInsertionEffect } from 'react';
 import { glassTokens } from '../theme/glass-tokens.generated';
 import { ensureDensityStyle } from './densityStyle';
 import { FI_TOUCH_QUERY } from '../theme/breakpoints';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export const FI_SIDEBAR_ITEM_CLASS = 'fi-sidebar-item';
 export const FI_ITEM_BODY_CLASS = 'fi-sidebar-item-body';
@@ -155,12 +156,7 @@ export function ensureSidebarItemStyle(): void {
   // never assumes an ancestor mounted it (same contract as touchTarget).
   ensureDensityStyle();
 
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(SIDEBAR_ITEM_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = SIDEBAR_ITEM_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(SIDEBAR_ITEM_STYLE_ID, CSS);
 }
 
 /** Ensure the sidebar-item stylesheet is present for the lifetime of the component. */

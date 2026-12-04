@@ -8,6 +8,7 @@ import { organizeConversationSummaries, type ConversationSummary } from '@free-i
 import { FI_MOBILE_QUERY } from '../theme/breakpoints';
 import { glassTokens } from '../theme/glass-tokens.generated';
 import { ensureTouchTargetStyle, withTouchTarget } from '../shell/touchTarget';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export interface ConversationArchiveDialogLabels {
   title: string;
@@ -180,13 +181,8 @@ const CSS = `
 
 /** Inject the idempotent archive-dialog stylesheet (no-op on the server / if already present). */
 export function ensureArchiveDialogStyle(): void {
-  if (typeof document === 'undefined') return;
   ensureTouchTargetStyle();
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(STYLE_ID, CSS);
 }
 
 const initialSelection = (conversations: ConversationSummary[]) =>

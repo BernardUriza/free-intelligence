@@ -5,11 +5,13 @@ import {
   AdminButton,
   AdminSheet,
   ensureAdminKitStyle
-} from "../chunk-VQSI5OGB.js";
+} from "../chunk-GYMSAWG5.js";
 import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
-import "../chunk-SMPLGG7E.js";
+import {
+  ensureStyleSheet
+} from "../chunk-EDRUAHZV.js";
 import {
   FI_MOBILE_QUERY,
   FI_TOUCH_QUERY
@@ -319,13 +321,8 @@ textarea.fi-mc-input { resize: vertical; line-height: 1.5; }
 }
 `;
 function ensureModelCatalogStyle() {
-  if (typeof document === "undefined") return;
   ensureAdminKitStyle();
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(STYLE_ID, CSS);
 }
 function useModelCatalogStyle() {
   useInsertionEffect(() => {
