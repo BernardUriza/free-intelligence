@@ -16,13 +16,13 @@ el origen de este servidor en su allowlist).
 
 from __future__ import annotations
 
-import hmac
 import json
 import logging
 import os
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
+from fi_runner.bearer import bearer_matches
 
 import background_jobs
 from background_jobs import JobStore, Starter, verify_capsule
@@ -54,9 +54,7 @@ def _token() -> str:
 
 
 def _authorized(request: Request) -> bool:
-    expected = _token()
-    got = request.headers.get("authorization", "")
-    return bool(expected) and hmac.compare_digest(got, f"Bearer {expected}")
+    return bearer_matches(request.headers.get("authorization"), [_token()])
 
 
 def _rpc_result(id_: Any, result: dict[str, Any]) -> dict[str, Any]:

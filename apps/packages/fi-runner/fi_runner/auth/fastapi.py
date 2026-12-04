@@ -9,9 +9,9 @@ non-FastAPI consumer of fi-runner.auth never pays for it.
 
 from __future__ import annotations
 
-import hmac
 from collections.abc import Callable
 
+from ..bearer import token_matches
 from .auth0 import Auth0Validator, AuthError
 from .principal import Principal, legacy_principal
 
@@ -35,7 +35,7 @@ def make_auth_dependency(
         if not authorization or not authorization.startswith("Bearer "):
             raise _unauthorized()
         token = authorization[len("Bearer ") :]
-        if legacy_bearer is not None and hmac.compare_digest(token, legacy_bearer):
+        if legacy_bearer is not None and token_matches(token, [legacy_bearer]):
             return legacy_principal()
         if validator is None:
             raise _unauthorized()
