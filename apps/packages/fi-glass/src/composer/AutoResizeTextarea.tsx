@@ -14,7 +14,6 @@ import {
   useId,
   useImperativeHandle,
   useRef,
-  useState,
   type CSSProperties,
   type TextareaHTMLAttributes,
 } from 'react';
@@ -63,7 +62,6 @@ export const AutoResizeTextarea = forwardRef<
 ) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => textareaRef.current as HTMLTextAreaElement);
-  const [rows, setRows] = useState(1);
 
   // B3-FIGLASS-A11Y-1: a textarea with no id/name makes the browser warn "a
   // form field element should have an id or name" (seen in og118 staging). Give
@@ -104,9 +102,7 @@ export const AutoResizeTextarea = forwardRef<
         ? 1
         : Math.max(1, Math.min(Math.ceil(textarea.scrollHeight / lineHeight), maxRows));
 
-    setRows(newRows);
-    // Restore rows imperatively too: when newRows equals the previous render's
-    // value React skips the attribute, which would leave the reset `1` behind.
+    // Rows live in the DOM, not in state: a setState here left a sync update pending on every keystroke.
     textarea.rows = newRows;
     textarea.style.height = `${newRows * lineHeight}px`;
     // Below maxRows nothing is clipped but the wrapped placeholder, so no scroll indicator.
@@ -144,7 +140,7 @@ export const AutoResizeTextarea = forwardRef<
           resize-none
           ${className}
         `}
-        rows={rows}
+        rows={1}
         {...props}
       />
 
