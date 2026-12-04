@@ -25,6 +25,7 @@ class _FakeResp:
     def __init__(self, status: int, payload: object) -> None:
         self.status_code = status
         self._payload = payload
+        self.text = "" if isinstance(payload, Exception) else str(payload)
 
     def json(self) -> object:
         if isinstance(self._payload, Exception):
