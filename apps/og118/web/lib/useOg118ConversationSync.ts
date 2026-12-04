@@ -13,7 +13,7 @@
 
 import { useEffect, useRef } from 'react';
 
-export const OG118_CONVERSATION_SYNC_MS = 15_000;
+const OG118_CONVERSATION_SYNC_MS = 15_000;
 
 export interface Og118ConversationSyncOptions {
   /** Cloud mode only: a single-writer local store has nothing to pull. */

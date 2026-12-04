@@ -54,7 +54,7 @@ export interface UseOg118Projects {
 }
 
 /** A partial edit: omit a key to leave it alone, send `""` to clear it. */
-export interface Og118ProjectPatch {
+interface Og118ProjectPatch {
   name?: string;
   description?: string;
   instructions?: string;

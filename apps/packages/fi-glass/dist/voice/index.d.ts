@@ -8,7 +8,6 @@ import { AudioSource, VoiceAdapter } from '@free-intelligence/core';
  * Common types and configurations for recording UI components.
  * Used by: RecordingControls, VoiceMicButton, and future recording UIs.
  */
-
 /**
  * Universal recording state enum.
  * All recording components should use these states.

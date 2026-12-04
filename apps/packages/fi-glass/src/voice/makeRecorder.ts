@@ -130,14 +130,3 @@ export async function makeRecorder(
     kind: 'recordrtc' as const,
   };
 }
-
-/**
- * Guess file extension from MIME type.
- */
-export function guessExt(mime?: string): string {
-  const m = (mime || '').split(';')[0].trim();
-  if (m === 'audio/webm') return '.webm';
-  if (m === 'audio/mp4' || m === 'audio/mp4a-latm') return '.mp4';
-  if (m === 'audio/wav' || m === 'audio/wave') return '.wav';
-  return '.bin';
-}

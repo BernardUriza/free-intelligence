@@ -68,7 +68,7 @@ function revokeIfBlob(url: string | null | undefined) {
 }
 
 /** Max clips the per-hook session cache retains (LRU evicts beyond this). */
-export const TTS_CACHE_MAX_CLIPS = 8;
+const TTS_CACHE_MAX_CLIPS = 8;
 
 /** Cache key: voice + exact text. The cache lives per hook instance, and a hook
  * is bound to ONE adapter (= one provider/deployment/format), so the adapter's

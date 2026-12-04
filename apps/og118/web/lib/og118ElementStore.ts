@@ -28,7 +28,7 @@ export const ELEMENT_ENGINE_OPTIONS: PersonaOption[] = ELEMENT_ENGINES.map(
   (e) => ({ value: e.id, label: e.label }),
 );
 
-export interface ElementPersonaRead {
+interface ElementPersonaRead {
   slug: string;
   displayName: string;
   description: string | null;
@@ -48,7 +48,7 @@ function engineFor(id: string) {
   return ELEMENT_ENGINES.find((e) => e.id === id) ?? ELEMENT_ENGINES[0];
 }
 
-export function engineIdOf(
+function engineIdOf(
   provider: string | null | undefined,
 ): ElementEngineId {
   return (

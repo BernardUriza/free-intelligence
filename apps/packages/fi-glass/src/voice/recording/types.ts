@@ -119,7 +119,7 @@ export const COLOR_THEMES: Record<ColorTheme, StateColors> = {
 // Icon Configuration
 // =============================================================================
 
-export interface StateIcons {
+interface StateIcons {
   idle: LucideIcon;
   starting: LucideIcon;
   recording: LucideIcon;
