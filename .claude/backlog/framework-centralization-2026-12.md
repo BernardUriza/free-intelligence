@@ -1,6 +1,6 @@
 # FRAMEWORK-CENTRALIZE-1: diez funcionalidades que hoy viven en los consumidores y deberían subir al framework
 
-Status: Proposed. Es análisis y plan; la implementación queda para otra tarea.
+Status: Done (2026-12-04). Las diez están en su destino; ver «Resultado» al final.
 Proposed: 2026-12-03 por Claude, a pedido de Bernard («o incluso fi-calendar»)
 
 ## Método
@@ -203,6 +203,29 @@ cuarta.
   consumidor real en su lenguaje.
 - **#10**: antes de construirla hay que verificar los estados de cita de aurity.
 
+## Resultado (2026-12-04)
+
+| # | Destino | Dónde entró | Consumidores repuntados (copia borrada) |
+|---|---|---|---|
+| 1 | `fi_runner.bearer` | #751, fi-runner 0.28.0 | og118 (#751), server-bot `check_auth`, invite, MCP (#755) |
+| 2 | core `contracts/*.vectors.json` + fi-php `Availability`, `Membership\Term` | #754, #757, fi-php 0.6.0 | FERCEA `4c6336b`: `Mirror/`, paridad y `scripts/parity` borrados |
+| 3 | `fi_runner.mcp_http` | #752 | og118 `mcp_background`, `mcp_files`; server-bot `api/mcp_http` (#755) |
+| 4 | `fi_runner.sanitize_history` (existía) | #752, #755 | og118 `cap_history`; server-bot `fold_history`, texto a `prompts_md/conversation_so_far.md` |
+| 5 | `fi_core.signed_token` + fi-php `Security\SignedToken` (mismos vectores) | #753, #757 | og118 cápsula (bytes idénticos); FERCEA links de cita y sesión, `Seal.php` borrado |
+| 6 | `fi_runner.turn_jobs` | #752 | og118 `external_engine`; server-bot `agent_client` (#755) |
+| 7 | fi-php `RateLimit` | #757 | FERCEA: dos limitadores y `fercea_client_ip` |
+| 8 | `fi_runner.sse` | #752 | `backends/aire.py`; og118 `_sse_blocks` |
+| 9 | core `clinicZone`, `formatCalendarDate`, `formatClinicDateTime` | #754, core 1.17.0 | FERCEA `6d48264` (`front-desk/format.ts` borrado); aurity (#756) |
+| 10 | core `appointment` + fi-php `Appointment\Status` | #754, #757 | FERCEA `AppointmentActions` (`deskTransitions`) y `AppointmentStatus.php` borrado. aurity no es consumidor: su leyenda tiene 7 estados y ninguna regla de transición |
+
+Fuera, como decía la tarjeta: aire-server (su política), Ferboli Móvil y ferboli-catalogo. También
+server-bot `persona_mcp/server.py`: es un servidor stdio solo con stdlib lanzado con `python3 -I`, no
+puede importar fi_runner. Los links viejos de FERCEA no se aceptan: el sitio no está en producción.
+
+Verificado: grep en cero de `_rpc_result`, `_sse_blocks`, `cap_history`, `_HISTORY_ROLES`,
+`validateTimeZone` en og118/server-bot/aurity y de los símbolos viejos en FERCEA; `/slots` de FERCEA
+idéntico byte a byte a la captura previa en los 12 médicos; smoke de FERCEA 341/0 en Playground limpio.
+
 ## Status / next step
 
-Propuesta entregada el 2026-12-03. Siguiente paso: que Bernard elija si se arranca por A (lo recomendado).
+Propuesta entregada el 2026-12-03; implementada el 2026-12-04. Nada pendiente.
