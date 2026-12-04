@@ -173,17 +173,6 @@ class ConnectionManager:
         """
         await init_vector_connection(conn)
 
-    async def get_connection(self):
-        """Compatibility shim for old callers that did
-        `await self._conn()` and expected a single connection. New code
-        should use the `_pool` directly via BaseRepository helpers.
-
-        Returns an async context manager: `async with cm.get_connection() as c:`
-        """
-        if self._pool is None:
-            raise RuntimeError("ConnectionManager.connect() not called")
-        return self._pool.acquire()
-
     async def close(self) -> None:
         """Drain and close the pool. No WAL checkpoint needed (Postgres
         is fully durable on its own); no blob upload needed (the DB is

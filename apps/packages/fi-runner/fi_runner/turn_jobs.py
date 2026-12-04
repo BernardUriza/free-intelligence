@@ -38,7 +38,7 @@ async def poll_turn_job(
     deadline: float,
     wait_s: float = 50.0,
     max_transient: int | None = 3,
-    is_transient: Callable[[BaseException], bool] = lambda exc: True,
+    is_transient: Callable[[BaseException], bool] = lambda _exc: True,
     retry_delay_s: float = 1.0,
     timeout: Any = None,
     on_retry: Callable[[BaseException], None] | None = None,

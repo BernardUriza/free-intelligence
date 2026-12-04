@@ -38,17 +38,6 @@ class MessagesAggregates(BaseRepository):
             "unique_channels": row["channels"],
         }
 
-    async def count_messages_for_user(self, user_id: str) -> int:
-        """Total messages stored for a user (across channels). Useful for tests
-        that want to assert side-effects without parsing the full message list."""
-        return int(
-            await self._fetchval(
-                "SELECT COUNT(*) FROM messages WHERE user_id = $1",
-                user_id,
-            )
-            or 0
-        )
-
     async def get_latest_username_per_user(self) -> dict[str, str]:
         """Map user_id → most recent user_name from the messages table.
 

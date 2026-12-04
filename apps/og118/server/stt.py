@@ -168,18 +168,6 @@ class STTConfig:
             model=os.getenv("OG118_STT_MODEL", deployment).strip() or deployment,
         )
 
-    def missing_keys(self) -> list[str]:  # pragma: no cover - introspection helper
-        return [
-            k
-            for k, v in (
-                ("OG118_STT_ENDPOINT", self.endpoint),
-                ("OG118_STT_API_KEY", self.api_key),
-                ("OG118_STT_DEPLOYMENT", self.deployment),
-            )
-            if not v
-        ]
-
-
 # --- Provider Protocol + Azure OpenAI implementation --------------------------
 
 
