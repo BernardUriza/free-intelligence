@@ -14,13 +14,14 @@
  * or, for the common case, feeds an AudioSource straight to `playSource`.
  */
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { AudioSource } from '@free-intelligence/core';
 import {
   createAudioPlayer,
   type AudioPlayerOptions,
   type AudioPlayerState,
 } from './createAudioPlayer';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export interface UseAudioPlayerOptions {
   onError?: (error: unknown, context: string) => void;
@@ -54,11 +55,11 @@ export function useAudioPlayer(
   opts: UseAudioPlayerOptions = {}
 ): UseAudioPlayerReturn {
   // Keep the latest callbacks without re-creating the controller each render.
-  const cbRef = useRef(opts);
-  cbRef.current = opts;
+  const cbRef = useLatestRef(opts);
 
   const controller = useMemo(
     () =>
+      // eslint-disable-next-line react-hooks/refs -- the controller stores these callbacks and calls them on media events only
       createAudioPlayer({
         onError: (e, ctx) => cbRef.current.onError?.(e, ctx),
         onEnded: () => cbRef.current.onEnded?.(),

@@ -50,7 +50,6 @@ export function useCloudConversationLibrary({
   useEffect(() => {
     if (!active || settled) return;
     let cancelled = false;
-    setSlow(false);
     const slowTimer = setTimeout(() => {
       if (!cancelled) setSlow(true);
     }, slowAfterMs);
@@ -74,10 +73,12 @@ export function useCloudConversationLibrary({
     return () => {
       cancelled = true;
       clearTimeout(slowTimer);
+      setSlow(false);
     };
   }, [active, settled, scopeKey, local, remote, attempt, slowAfterMs]);
 
   const [failures, setFailures] = useState(0);
+  if (settled && failures !== 0) setFailures(0);
   useEffect(() => {
     if (!failed) return;
     const delay = retryDelaysMs[Math.min(failures, retryDelaysMs.length - 1)];
@@ -87,10 +88,6 @@ export function useCloudConversationLibrary({
     }, delay);
     return () => clearTimeout(timer);
   }, [failed, failures, retryDelaysMs]);
-
-  useEffect(() => {
-    if (settled) setFailures(0);
-  }, [settled]);
 
   const retry = useCallback(() => {
     setFailedFor(null);

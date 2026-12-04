@@ -1,6 +1,9 @@
 'use client';
 
 import {
+  useLatestRef
+} from "./chunk-C2ZG6GEV.js";
+import {
   scopedStoreName
 } from "./chunk-SYOBLV7C.js";
 import {
@@ -657,16 +660,18 @@ function createAudioPlayer(options = {}) {
 }
 
 // src/voice/useAudioPlayer.ts
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 function useAudioPlayer(opts = {}) {
-  const cbRef = useRef(opts);
-  cbRef.current = opts;
+  const cbRef = useLatestRef(opts);
   const controller = useMemo(
-    () => createAudioPlayer({
-      onError: (e, ctx) => cbRef.current.onError?.(e, ctx),
-      onEnded: () => cbRef.current.onEnded?.(),
-      ...opts.deps
-    }),
+    () => (
+      // eslint-disable-next-line react-hooks/refs -- the controller stores these callbacks and calls them on media events only
+      createAudioPlayer({
+        onError: (e, ctx) => cbRef.current.onError?.(e, ctx),
+        onEnded: () => cbRef.current.onEnded?.(),
+        ...opts.deps
+      })
+    ),
     // One controller for the component's lifetime; deps are read once by design.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -1103,7 +1108,7 @@ function ComposerMicSlot({
 }
 
 // src/voice/useVoice.ts
-import { useCallback, useEffect as useEffect4, useRef as useRef2, useState } from "react";
+import { useCallback, useEffect as useEffect4, useRef, useState } from "react";
 function toUrl(src) {
   return src instanceof Blob ? URL.createObjectURL(src) : src.url;
 }
@@ -1121,11 +1126,10 @@ function useVoice(adapter, opts = {}) {
   const [isUserMessage, setIsUserMessage] = useState(false);
   const [currentVoice, setCurrentVoice] = useState("nova");
   const [currentText, setCurrentText] = useState("");
-  const inFlight = useRef2(false);
-  const clipCache = useRef2(/* @__PURE__ */ new Map());
-  const audioUrlRef = useRef2(audioUrl);
-  audioUrlRef.current = audioUrl;
-  useEffect4(() => () => revokeIfBlob(audioUrlRef.current), []);
+  const inFlight = useRef(false);
+  const clipCache = useRef(/* @__PURE__ */ new Map());
+  const audioUrlRef = useLatestRef(audioUrl);
+  useEffect4(() => () => revokeIfBlob(audioUrlRef.current), [audioUrlRef]);
   const synthesizeCached = useCallback(
     async (text, voice) => {
       const cache = clipCache.current;
@@ -1216,7 +1220,7 @@ function useVoice(adapter, opts = {}) {
     setIsLoading(false);
     setCurrentText("");
     setIsUserMessage(false);
-  }, []);
+  }, [audioUrlRef]);
   const hasCachedAudio = useCallback(
     (text, voice = "nova") => clipCache.current.has(clipKey(text, voice)),
     []
@@ -1240,7 +1244,7 @@ function useVoice(adapter, opts = {}) {
 import { useCallback as useCallback3, useState as useState4 } from "react";
 
 // src/voice/useRecorder.ts
-import { useState as useState2, useRef as useRef3, useCallback as useCallback2 } from "react";
+import { useState as useState2, useRef as useRef2, useCallback as useCallback2 } from "react";
 
 // src/voice/makeRecorder.ts
 async function makeRecorder(stream, onChunk, opts) {
@@ -1335,12 +1339,12 @@ function useRecorder(config) {
   const [fullAudioBlob, setFullAudioBlob] = useState2(null);
   const [fullAudioUrl, setFullAudioUrl] = useState2(null);
   const [currentStream, setCurrentStream] = useState2(null);
-  const recorderRef = useRef3(null);
-  const continuousRecorderRef = useRef3(null);
-  const currentStreamRef = useRef3(null);
-  const recordingTimerRef = useRef3(null);
-  const fullAudioUrlRef = useRef3(null);
-  const chunkNumberRef = useRef3(0);
+  const recorderRef = useRef2(null);
+  const continuousRecorderRef = useRef2(null);
+  const currentStreamRef = useRef2(null);
+  const recordingTimerRef = useRef2(null);
+  const fullAudioUrlRef = useRef2(null);
+  const chunkNumberRef = useRef2(0);
   const startRecording = useCallback2(async () => {
     try {
       chunkNumberRef.current = 0;
@@ -1495,7 +1499,7 @@ function useRecorder(config) {
 }
 
 // src/voice/useAudioAnalysis.ts
-import { useState as useState3, useRef as useRef4, useEffect as useEffect5 } from "react";
+import { useState as useState3, useRef as useRef3, useEffect as useEffect5 } from "react";
 var AUDIO_CONFIG = { SILENCE_THRESHOLD: 2, AUDIO_GAIN: 2.5 };
 function frequencyDataToBands(data, bandCount, gain) {
   if (bandCount <= 0 || data.length === 0) return new Array(Math.max(0, bandCount)).fill(0);
@@ -1525,16 +1529,16 @@ function useAudioAnalysis(stream, config) {
   } = config;
   const [audioLevel, setAudioLevel] = useState3(0);
   const [bands, setBands] = useState3([]);
-  const analyserRef = useRef4(null);
-  const audioContextRef = useRef4(null);
-  const animationFrameRef = useRef4(null);
+  const analyserRef = useRef3(null);
+  const audioContextRef = useRef3(null);
+  const animationFrameRef = useRef3(null);
   const isSilent = audioLevel < silenceThreshold;
+  if ((!stream || !isActive) && (audioLevel !== 0 || bands.length > 0)) {
+    setAudioLevel(0);
+    setBands([]);
+  }
   useEffect5(() => {
-    if (!stream || !isActive) {
-      setAudioLevel(0);
-      setBands([]);
-      return;
-    }
+    if (!stream || !isActive) return;
     const audioContext = new AudioContext();
     const analyser = audioContext.createAnalyser();
     const gainNode = audioContext.createGain();
@@ -1760,7 +1764,7 @@ function useAudioQueueStore(identityKey, options = {}) {
 }
 
 // src/voice/useDurableRecording.ts
-import { useState as useState5, useRef as useRef5, useCallback as useCallback4, useEffect as useEffect6 } from "react";
+import { useState as useState5, useRef as useRef4, useCallback as useCallback4, useEffect as useEffect6 } from "react";
 
 // src/voice/durableRecordingMachine.ts
 function isQueueAtCapacity(artifacts, policy) {
@@ -1884,17 +1888,17 @@ function useDurableRecording(opts) {
   const [isAtCapacity, setIsAtCapacity] = useState5(false);
   const [isStarting, setIsStarting] = useState5(false);
   const [pausedPreviewBlob, setPausedPreviewBlob] = useState5(null);
-  const recorderRef = useRef5(null);
-  const streamRef = useRef5(null);
-  const timerRef = useRef5(null);
-  const startTimeRef = useRef5(0);
-  const pausedElapsedRef = useRef5(0);
-  const artifactRef = useRef5(null);
-  const segmentsRef = useRef5([]);
-  const rtcCtorRef = useRef5(null);
-  const pauseOpRef = useRef5(Promise.resolve());
-  const startingRef = useRef5(false);
-  const attemptRef = useRef5(0);
+  const recorderRef = useRef4(null);
+  const streamRef = useRef4(null);
+  const timerRef = useRef4(null);
+  const startTimeRef = useRef4(0);
+  const pausedElapsedRef = useRef4(0);
+  const artifactRef = useRef4(null);
+  const segmentsRef = useRef4([]);
+  const rtcCtorRef = useRef4(null);
+  const pauseOpRef = useRef4(Promise.resolve());
+  const startingRef = useRef4(false);
+  const attemptRef = useRef4(0);
   useEffect6(() => {
     artifactRef.current = artifact;
   }, [artifact]);
@@ -2307,7 +2311,7 @@ import { useEffect as useEffect9, useState as useState8 } from "react";
 import { Loader2 as Loader29, Trash2 as Trash22, Info } from "lucide-react";
 
 // src/voice/AudioQueueItem.tsx
-import { useState as useState7, useCallback as useCallback6, useEffect as useEffect8, useRef as useRef6 } from "react";
+import { useState as useState7, useCallback as useCallback6, useEffect as useEffect8, useRef as useRef5 } from "react";
 import {
   Mic as Mic3,
   PauseCircle,
@@ -2351,7 +2355,7 @@ function AudioQueueItem({
   className = ""
 }) {
   const [playing, setPlaying] = useState7(false);
-  const clipRef = useRef6(null);
+  const clipRef = useRef5(null);
   const releaseClip = useCallback6(() => {
     const clip = clipRef.current;
     clipRef.current = null;
@@ -2578,10 +2582,7 @@ function AudioDraftPlayer({
   const hasBlob = artifact.size > 0 && !isSaving && !isPaused;
   const [playbackUrl, setPlaybackUrl] = useState9(null);
   useEffect10(() => {
-    if (!onGetPlaybackUrl || !hasBlob) {
-      setPlaybackUrl(null);
-      return;
-    }
+    if (!onGetPlaybackUrl || !hasBlob) return;
     let cancelled = false;
     let url = null;
     void onGetPlaybackUrl(artifact.id).then((resolved) => {
@@ -2965,7 +2966,7 @@ function createResonanceVadGate(config = DEFAULT_VAD_CONFIG) {
 }
 
 // src/voice/useResonanceCallLoop.ts
-import { useCallback as useCallback7, useEffect as useEffect11, useMemo as useMemo3, useRef as useRef7, useState as useState10 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect11, useMemo as useMemo3, useRef as useRef6, useState as useState10 } from "react";
 
 // src/voice/resonanceCuePolicy.ts
 function resonanceCuePolicy(input) {
@@ -3165,7 +3166,7 @@ function useResonanceCallLoop(params) {
     debug = false,
     onEvent
   } = params;
-  const getAudioLevelRef = useRef7(getAudioLevel);
+  const getAudioLevelRef = useRef6(getAudioLevel);
   getAudioLevelRef.current = getAudioLevel;
   const cueEnabled = audioCues?.enabled ?? false;
   const cuePlayer = useMemo3(
@@ -3174,9 +3175,9 @@ function useResonanceCallLoop(params) {
     [cueEnabled, audioCues?.assets.thinking, audioCues?.assets.crystalline, audioCues?.assets.ready, audioCues?.volume]
   );
   const cueController = useMemo3(() => cuePlayer ? createResonanceCueController(cuePlayer) : null, [cuePlayer]);
-  const cueApplyRef = useRef7(void 0);
+  const cueApplyRef = useRef6(void 0);
   cueApplyRef.current = cueController?.applyTransition;
-  const cueSeqRef = useRef7(0);
+  const cueSeqRef = useRef6(0);
   useEffect11(() => {
     void cuePlayer?.preload();
   }, [cuePlayer]);
@@ -3186,7 +3187,7 @@ function useResonanceCallLoop(params) {
   const [state, setState] = useState10("idle");
   const [lastTranscript, setLastTranscript] = useState10();
   const [lastAssistantText, setLastAssistantText] = useState10();
-  const adaptersRef = useRef7(adapters);
+  const adaptersRef = useRef6(adapters);
   adaptersRef.current = adapters;
   const pushDebug = useCallback7(
     (record) => {
@@ -3264,7 +3265,7 @@ function useResonanceCallLoop(params) {
     });
     return ctrl;
   }, [pushDebug]);
-  const stateRef = useRef7(state);
+  const stateRef = useRef6(state);
   stateRef.current = state;
   const gate = useMemo3(() => createResonanceVadGate(vadConfig), [vadConfig]);
   useEffect11(() => {
@@ -3282,9 +3283,9 @@ function useResonanceCallLoop(params) {
       gate.reset();
     };
   }, [enabled, gate, controller, bargeInPolicy]);
-  const autoResumeTimer = useRef7(void 0);
-  const sleepTimer = useRef7(void 0);
-  const callTimer = useRef7(void 0);
+  const autoResumeTimer = useRef6(void 0);
+  const sleepTimer = useRef6(void 0);
+  const callTimer = useRef6(void 0);
   const clearTimer = (t) => {
     if (t.current) {
       clearTimeout(t.current);
@@ -3411,4 +3412,4 @@ export {
   createAudioCuePlayer,
   useResonanceCallLoop
 };
-//# sourceMappingURL=chunk-ECHL264Z.js.map
+//# sourceMappingURL=chunk-SKZ7TAGV.js.map

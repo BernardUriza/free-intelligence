@@ -5,10 +5,13 @@ import {
   AdminButton,
   AdminSheet,
   ensureAdminKitStyle
-} from "../chunk-GYMSAWG5.js";
+} from "../chunk-XOPBL7MH.js";
 import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
+import {
+  useLatestRef
+} from "../chunk-C2ZG6GEV.js";
 import {
   ensureStyleSheet
 } from "../chunk-EDRUAHZV.js";
@@ -988,10 +991,8 @@ function useModelCatalog(store, {
   notify = silentNotify,
   removeConfirmMessage = defaultRemoveCatalogMessage
 }) {
-  const storeRef = useRef2(store);
-  storeRef.current = store;
-  const changedRef = useRef2(onModelsChanged);
-  changedRef.current = onModelsChanged;
+  const storeRef = useLatestRef(store);
+  const changedRef = useLatestRef(onModelsChanged);
   const [sourceStates, setSourceStates] = useState3(idleStates);
   const [filter, setFilter] = useState3("all");
   const [searchQuery, setSearchQuery] = useState3("");
@@ -1045,7 +1046,7 @@ function useModelCatalog(store, {
         }));
       }
     },
-    [fetchQuery, maxSizeGb]
+    [fetchQuery, maxSizeGb, storeRef]
   );
   const reload = useCallback2(() => {
     CATALOG_SOURCES.forEach((source) => void loadSource(source));
@@ -1125,7 +1126,7 @@ function useModelCatalog(store, {
       }
       changedRef.current?.();
     },
-    [markInstalled, notify]
+    [changedRef, markInstalled, notify, storeRef]
   );
   const remove = useCallback2(
     async (model) => {
@@ -1143,7 +1144,7 @@ function useModelCatalog(store, {
         return false;
       }
     },
-    [confirm, removeConfirmMessage, markInstalled, notify]
+    [confirm, removeConfirmMessage, storeRef, markInstalled, notify, changedRef]
   );
   const syncInstalled = useCallback2(async () => {
     const installed = allModels.filter((m) => m.is_installed);
@@ -1173,7 +1174,7 @@ function useModelCatalog(store, {
     } else {
       notify("error", `Error al sincronizar (${failed} errores)`);
     }
-  }, [allModels, notify]);
+  }, [allModels, changedRef, notify, storeRef]);
   return {
     sourceStates,
     filter,
@@ -1477,8 +1478,7 @@ function useLLMModels(store, {
   notify = silentNotify,
   deactivateConfirmMessage = defaultDeactivateMessage
 } = {}) {
-  const storeRef = useRef3(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const [models, setModels] = useState4([]);
   const [loading, setLoading] = useState4(true);
   const [error, setError] = useState4(null);
@@ -1499,7 +1499,7 @@ function useLLMModels(store, {
     } finally {
       if (seq === requestSeq.current) setLoading(false);
     }
-  }, [includeInactive, provider]);
+  }, [includeInactive, provider, storeRef]);
   useEffect3(() => {
     void reload();
   }, [reload]);
@@ -1531,7 +1531,7 @@ function useLLMModels(store, {
         return false;
       }
     },
-    [confirm, deactivateConfirmMessage, notify, fail]
+    [confirm, deactivateConfirmMessage, storeRef, notify, fail]
   );
   const toggleActive = useCallback3(
     async (model) => {
@@ -1544,7 +1544,7 @@ function useLLMModels(store, {
         fail(err, "Error al cambiar el estado del modelo");
       }
     },
-    [replace, notify, fail]
+    [storeRef, replace, notify, fail]
   );
   return {
     models,
@@ -1566,10 +1566,9 @@ function useLLMModels(store, {
 }
 
 // src/model-catalog/useSystemResources.ts
-import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef4, useState as useState5 } from "react";
+import { useCallback as useCallback4, useEffect as useEffect4, useState as useState5 } from "react";
 function useSystemResources(store, { pollIntervalMs = 1e4, notify = silentNotify } = {}) {
-  const storeRef = useRef4(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const [resources, setResources] = useState5(null);
   const [running, setRunning] = useState5(null);
   const [loading, setLoading] = useState5(true);
@@ -1590,7 +1589,7 @@ function useSystemResources(store, { pollIntervalMs = 1e4, notify = silentNotify
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [storeRef]);
   useEffect4(() => {
     void refresh();
     if (!pollIntervalMs) return;
@@ -1612,13 +1611,13 @@ function useSystemResources(store, { pollIntervalMs = 1e4, notify = silentNotify
         setUnloading(null);
       }
     },
-    [notify, refresh]
+    [notify, refresh, storeRef]
   );
   return { resources, running, loading, error, refresh, unload, unloading };
 }
 
 // src/model-catalog/useModelTest.ts
-import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef5, useState as useState6 } from "react";
+import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef4, useState as useState6 } from "react";
 function modelTestStages(model) {
   if (isLocalProvider(model.provider)) {
     return [
@@ -1635,10 +1634,9 @@ function modelTestStages(model) {
   ];
 }
 function useModelTest(store) {
-  const storeRef = useRef5(store);
-  storeRef.current = store;
-  const timers = useRef5([]);
-  const runId = useRef5(0);
+  const storeRef = useLatestRef(store);
+  const timers = useRef4([]);
+  const runId = useRef4(0);
   const [model, setModel] = useState6(null);
   const [running, setRunning] = useState6(false);
   const [stage, setStage] = useState6(null);
@@ -1673,7 +1671,7 @@ function useModelTest(store) {
         }
       }
     },
-    [clearTimers]
+    [clearTimers, storeRef]
   );
   const close = useCallback5(() => {
     runId.current += 1;

@@ -81,10 +81,10 @@ function useEdgeSwipe({
 }) {
   const [progress, setProgress] = useState(null);
   const gestureRef = useRef(null);
+  if (!enabled && progress !== null) setProgress(null);
   useEffect(() => {
     if (!enabled) {
       gestureRef.current = null;
-      setProgress(null);
       return;
     }
     const node = containerRef.current;
@@ -178,4 +178,4 @@ export {
   clearMediaQueryCache,
   useEdgeSwipe
 };
-//# sourceMappingURL=chunk-TZYRBKX6.js.map
+//# sourceMappingURL=chunk-NWGH7F76.js.map

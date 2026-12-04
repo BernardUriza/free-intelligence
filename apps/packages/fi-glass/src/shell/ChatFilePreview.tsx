@@ -47,10 +47,6 @@ function formatFileSize(bytes: number): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
-function getFileIcon(file: File) {
-  return FILE_ICONS[file.type] || File;
-}
-
 export function ChatFilePreview({
   file,
   status,
@@ -58,7 +54,7 @@ export function ChatFilePreview({
   error,
   onCancel,
 }: ChatFilePreviewProps) {
-  const FileIcon = getFileIcon(file);
+  const FileIcon = FILE_ICONS[file.type] || File;
   useTouchTargetStyle();
 
   const isCompleted = status === 'indexed';

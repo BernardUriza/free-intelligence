@@ -88,13 +88,14 @@ export function useAudioAnalysis(
   // Calculate if audio is below silence threshold
   const isSilent = audioLevel < silenceThreshold;
 
+  if ((!stream || !isActive) && (audioLevel !== 0 || bands.length > 0)) {
+    setAudioLevel(0);
+    setBands([]);
+  }
+
   // Real-time audio level analysis using Web Audio API
   useEffect(() => {
-    if (!stream || !isActive) {
-      setAudioLevel(0);
-      setBands([]);
-      return;
-    }
+    if (!stream || !isActive) return;
 
     // Create AudioContext and Analyser
     const audioContext = new AudioContext();

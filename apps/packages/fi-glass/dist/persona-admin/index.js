@@ -5,10 +5,13 @@ import {
   AdminButton,
   AdminSheet,
   ensureAdminKitStyle
-} from "../chunk-GYMSAWG5.js";
+} from "../chunk-XOPBL7MH.js";
 import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
+import {
+  useLatestRef
+} from "../chunk-C2ZG6GEV.js";
 import {
   ensureStyleSheet
 } from "../chunk-EDRUAHZV.js";
@@ -502,7 +505,7 @@ function PersonaForm({
 }
 
 // src/persona-admin/PersonaCreateModal.tsx
-import { useCallback as useCallback2, useEffect, useId as useId2, useRef, useState } from "react";
+import { useCallback as useCallback2, useId as useId2, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 
 // src/persona-admin/PersonaSheet.tsx
@@ -541,19 +544,21 @@ function PersonaCreateModal({
   submitLabel = "Crear persona"
 }) {
   const titleId = useId2();
-  const startRef = useRef(() => startingValues(initialValues, modelOptions, voiceOptions));
-  startRef.current = () => startingValues(initialValues, modelOptions, voiceOptions);
-  const [values, setValues] = useState(() => startRef.current());
+  const [values, setValues] = useState(
+    () => startingValues(initialValues, modelOptions, voiceOptions)
+  );
   const [errors, setErrors] = useState({});
   const [creating, setCreating] = useState(false);
   const [apiError, setApiError] = useState(null);
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
-      setValues(startRef.current());
+      setValues(startingValues(initialValues, modelOptions, voiceOptions));
       setErrors({});
       setApiError(null);
     }
-  }, [open]);
+  }
   const close = useCallback2(() => {
     if (!creating) onOpenChange(false);
   }, [creating, onOpenChange]);
@@ -654,7 +659,7 @@ function PersonaCreateModal({
 }
 
 // src/persona-admin/PersonaEditor.tsx
-import { useCallback as useCallback3, useEffect as useEffect2, useId as useId4, useRef as useRef2, useState as useState3 } from "react";
+import { useCallback as useCallback3, useEffect, useId as useId4, useState as useState3 } from "react";
 import { Brain, FileText, List as List2, Loader2, Save, Settings, Trash2 as Trash22, X as X2, Zap as Zap2 } from "lucide-react";
 
 // src/persona-admin/PersonaEditorTabs.tsx
@@ -848,19 +853,25 @@ function PersonaEditor({
   const [error, setError] = useState3(null);
   const [fieldErrors, setFieldErrors] = useState3({});
   const [tab, setTab] = useState3("config");
-  const storeRef = useRef2(store);
-  storeRef.current = store;
-  useEffect2(() => {
+  const storeRef = useLatestRef(store);
+  const loadKey = open && personaId ? personaId : null;
+  const [loadedKey, setLoadedKey] = useState3(loadKey);
+  if (loadKey !== loadedKey) {
+    setLoadedKey(loadKey);
+    if (loadKey) {
+      setLoading(true);
+      setError(null);
+      setTab("config");
+    }
+  }
+  useEffect(() => {
     if (!open || !personaId) return;
     let alive = true;
-    setLoading(true);
-    setError(null);
-    setTab("config");
     storeRef.current.get(personaId).then((data) => alive && setPersona(data)).catch((err) => alive && setError(errorMessage(err, "Error al cargar la persona"))).finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [open, personaId]);
+  }, [open, personaId, storeRef]);
   const patch = useCallback3((updates) => {
     setPersona((prev) => prev ? { ...prev, ...updates } : prev);
     setFieldErrors((prev) => Object.keys(prev).length ? {} : prev);
@@ -1112,10 +1123,9 @@ function PersonaCard({
 }
 
 // src/persona-admin/usePersonaCollection.ts
-import { useCallback as useCallback4, useEffect as useEffect3, useRef as useRef3, useState as useState4 } from "react";
+import { useCallback as useCallback4, useEffect as useEffect2, useState as useState4 } from "react";
 function usePersonaCollection(store, { confirm = defaultPersonaConfirm, deleteConfirmMessage = defaultDeleteConfirmMessage } = {}) {
-  const storeRef = useRef3(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const [personas, setPersonas] = useState4([]);
   const [loading, setLoading] = useState4(true);
   const [error, setError] = useState4(null);
@@ -1130,8 +1140,8 @@ function usePersonaCollection(store, { confirm = defaultPersonaConfirm, deleteCo
     } finally {
       setLoading(false);
     }
-  }, []);
-  useEffect3(() => {
+  }, [storeRef]);
+  useEffect2(() => {
     void reload();
   }, [reload]);
   const upsert = useCallback4((persona) => {
@@ -1155,7 +1165,7 @@ function usePersonaCollection(store, { confirm = defaultPersonaConfirm, deleteCo
         return false;
       }
     },
-    [confirm, deleteConfirmMessage, forget]
+    [confirm, deleteConfirmMessage, forget, storeRef]
   );
   return {
     personas,

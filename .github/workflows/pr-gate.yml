@@ -89,6 +89,9 @@ jobs:
       - name: Install (frozen)
         run: pnpm install --frozen-lockfile
 
+      - name: React hooks lint (refs, effects, deps)
+        run: pnpm --filter fi-glass lint
+
       - name: Unit tests of the chat and calendar framework
         run: pnpm --filter fi-glass test
 

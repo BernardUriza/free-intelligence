@@ -313,6 +313,7 @@ export function PersonaSelector<T>({
         );
       })}
 
+      {/* eslint-disable-next-line react-hooks/refs -- close is a click handler for the footer; the slot never calls it while rendering */}
       {renderFooter?.({ close })}
     </div>
   ) : null;

@@ -34,9 +34,6 @@ function formatFileSize(bytes) {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
-function getFileIcon(file) {
-  return FILE_ICONS[file.type] || File;
-}
 function ChatFilePreview({
   file,
   status,
@@ -44,7 +41,7 @@ function ChatFilePreview({
   error,
   onCancel
 }) {
-  const FileIcon = getFileIcon(file);
+  const FileIcon = FILE_ICONS[file.type] || File;
   useTouchTargetStyle();
   const isCompleted = status === "indexed";
   const isError = status === "error";
@@ -112,4 +109,4 @@ function ChatFilePreview({
 export {
   ChatFilePreview
 };
-//# sourceMappingURL=chunk-UPP2M3ZT.js.map
+//# sourceMappingURL=chunk-QMCGAVAB.js.map

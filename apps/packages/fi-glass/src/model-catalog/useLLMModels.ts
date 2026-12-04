@@ -11,6 +11,7 @@ import {
   type ModelCatalogNotify,
   type ModelCatalogStore,
 } from './types';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export interface UseLLMModelsOptions {
   confirm?: ModelCatalogConfirm;
@@ -49,8 +50,7 @@ export function useLLMModels(
     deactivateConfirmMessage = defaultDeactivateMessage,
   }: UseLLMModelsOptions = {},
 ): LLMModelCollection {
-  const storeRef = useRef(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const [models, setModels] = useState<LLMModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,9 +73,10 @@ export function useLLMModels(
     } finally {
       if (seq === requestSeq.current) setLoading(false);
     }
-  }, [includeInactive, provider]);
+  }, [includeInactive, provider, storeRef]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount/filter change; loading flips as the request starts (facebook/react#34743)
     void reload();
   }, [reload]);
 
@@ -109,7 +110,7 @@ export function useLLMModels(
         return false;
       }
     },
-    [confirm, deactivateConfirmMessage, notify, fail],
+    [confirm, deactivateConfirmMessage, storeRef, notify, fail],
   );
 
   const toggleActive = useCallback(
@@ -123,7 +124,7 @@ export function useLLMModels(
         fail(err, 'Error al cambiar el estado del modelo');
       }
     },
-    [replace, notify, fail],
+    [storeRef, replace, notify, fail],
   );
 
   return {

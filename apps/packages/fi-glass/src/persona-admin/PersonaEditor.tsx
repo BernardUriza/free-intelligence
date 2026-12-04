@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { Brain, FileText, List, Loader2, Save, Settings, Trash2, X, Zap, type LucideIcon } from 'lucide-react';
 import { AdminAlert, AdminButton } from '../admin-kit';
 import { mapFormToUpdateRequest, mapPersonaToFormValues } from './mappers';
@@ -17,6 +17,7 @@ import {
   type PersonaOption,
   type PersonaStore,
 } from './types';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export type PersonaEditorTab = 'config' | 'prompt' | 'examples' | 'test';
 
@@ -67,15 +68,22 @@ export function PersonaEditor({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<PersonaEditorTab>('config');
-  const storeRef = useRef(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
+
+  const loadKey = open && personaId ? personaId : null;
+  const [loadedKey, setLoadedKey] = useState(loadKey);
+  if (loadKey !== loadedKey) {
+    setLoadedKey(loadKey);
+    if (loadKey) {
+      setLoading(true);
+      setError(null);
+      setTab('config');
+    }
+  }
 
   useEffect(() => {
     if (!open || !personaId) return;
     let alive = true;
-    setLoading(true);
-    setError(null);
-    setTab('config');
     storeRef.current
       .get(personaId)
       .then((data) => alive && setPersona(data))
@@ -84,7 +92,7 @@ export function PersonaEditor({
     return () => {
       alive = false;
     };
-  }, [open, personaId]);
+  }, [open, personaId, storeRef]);
 
   const patch = useCallback((updates: Partial<Persona>) => {
     setPersona((prev) => (prev ? { ...prev, ...updates } : prev));
