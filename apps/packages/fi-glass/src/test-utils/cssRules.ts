@@ -1,4 +1,4 @@
-export interface FlatRule {
+interface FlatRule {
   condition: string | null;
   selector: string;
   style: CSSStyleDeclaration;
@@ -23,7 +23,7 @@ function flatten(rules: CSSRuleList, condition: string | null, acc: FlatRule[]):
 }
 
 /** Parses an injected `<style id>` through the browser's CSSOM, one entry per style rule. */
-export function rulesOf(styleId: string): FlatRule[] {
+function rulesOf(styleId: string): FlatRule[] {
   const el = document.getElementById(styleId) as HTMLStyleElement | null;
   if (!el?.sheet) throw new Error(`no stylesheet #${styleId} in the document`);
   return flatten(el.sheet.cssRules, null, []);

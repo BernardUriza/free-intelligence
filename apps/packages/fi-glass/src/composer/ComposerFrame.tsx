@@ -40,6 +40,7 @@ import { useId, useState, useInsertionEffect } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { ensureTouchTargetStyle, withTouchTarget } from '../shell/touchTarget';
 import { ensureDensityStyle } from '../agent/densityStyle';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 const COMPOSER_FRAME_STYLE_ID = 'fi-composer-frame-style';
 
@@ -155,12 +156,7 @@ export function ensureComposerFrameStyle(): void {
   ensureDensityStyle();
   ensureTouchTargetStyle();
 
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(COMPOSER_FRAME_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = COMPOSER_FRAME_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(COMPOSER_FRAME_STYLE_ID, CSS);
 }
 
 /** Ensure the composer-frame stylesheet is present for the lifetime of the component. */

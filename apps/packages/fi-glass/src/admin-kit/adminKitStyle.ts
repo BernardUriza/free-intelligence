@@ -6,6 +6,7 @@ import { useInsertionEffect } from 'react';
 import { FI_MOBILE_QUERY, FI_TOUCH_QUERY } from '../theme/breakpoints';
 import { glassTokens } from '../theme/glass-tokens.generated';
 import { ensureTouchTargetStyle } from '../shell/touchTarget';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 const STYLE_ID = 'fi-admin-kit-style';
 const ACCENT = `var(--fi-admin-accent, ${glassTokens.accent})`;
@@ -74,13 +75,8 @@ const CSS = `
 
 /** Inject the idempotent admin-kit stylesheet (no-op on the server / if already present). */
 export function ensureAdminKitStyle(): void {
-  if (typeof document === 'undefined') return;
   ensureTouchTargetStyle();
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(STYLE_ID, CSS);
 }
 
 export function useAdminKitStyle(): void {

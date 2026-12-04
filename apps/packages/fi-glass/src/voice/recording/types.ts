@@ -5,7 +5,6 @@
  * Used by: RecordingControls, VoiceMicButton, and future recording UIs.
  */
 
-import type { LucideIcon } from 'lucide-react';
 
 // =============================================================================
 // Recording State
@@ -114,22 +113,6 @@ export const COLOR_THEMES: Record<ColorTheme, StateColors> = {
     finalized: 'rec-theme-minimal-finalized',
   },
 };
-
-// =============================================================================
-// Icon Configuration
-// =============================================================================
-
-export interface StateIcons {
-  idle: LucideIcon;
-  starting: LucideIcon;
-  recording: LucideIcon;
-  pausing: LucideIcon;
-  paused: LucideIcon;
-  resuming: LucideIcon;
-  processing: LucideIcon;
-  stopping: LucideIcon;
-  finalized: LucideIcon;
-}
 
 // =============================================================================
 // Pulse/Animation Configuration

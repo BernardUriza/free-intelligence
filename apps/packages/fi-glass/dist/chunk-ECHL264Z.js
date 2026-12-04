@@ -13,8 +13,9 @@ import {
 } from "./chunk-Q3QMY3NK.js";
 import {
   FI_TOUCH_TARGET_CLASS,
+  ensureStyleSheet,
   useTouchTargetStyle
-} from "./chunk-SMPLGG7E.js";
+} from "./chunk-EDRUAHZV.js";
 import {
   FI_TOUCH_QUERY
 } from "./chunk-HJ2CVNCV.js";
@@ -762,11 +763,7 @@ import { useEffect as useEffect3, useInsertionEffect } from "react";
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 var SCRUBBER_STYLE_ID = "fi-audio-scrubber-style";
 function ensureAudioScrubberStyle() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(SCRUBBER_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = SCRUBBER_STYLE_ID;
-  el.textContent = `
+  ensureStyleSheet(SCRUBBER_STYLE_ID, `
     input[data-fi-audio-progress] {
       -webkit-appearance: none;
       appearance: none;
@@ -819,8 +816,7 @@ function ensureAudioScrubberStyle() {
         height: var(--fi-touch-target, 44px);
       }
     }
-  `;
-  document.head.appendChild(el);
+  `);
 }
 var ICON2 = "w-4 h-4";
 var BTN2 = "p-2 disabled:opacity-40";
@@ -3415,4 +3411,4 @@ export {
   createAudioCuePlayer,
   useResonanceCallLoop
 };
-//# sourceMappingURL=chunk-NKH57TOL.js.map
+//# sourceMappingURL=chunk-ECHL264Z.js.map

@@ -21,18 +21,22 @@
     "qa:console:fe": "BASE_URL=http://localhost:9000 node scripts/console_harvest_frontend.mjs",
     "version:check": "node scripts/sync-versions.js --check",
     "version:sync": "node scripts/sync-versions.js --fix",
-    "version:install-hook": "cp scripts/hooks/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit"
+    "version:install-hook": "cp scripts/hooks/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit",
+    "deadcode:ts": "knip --workspace apps/packages/free-intelligence-core --workspace apps/packages/fi-glass --workspace apps/og118/web"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.87.1",
     "@types/node": "24.10.0",
+    "knip": "^6.51.1",
     "playwright": "^1.56.1",
     "turbo": "^1.11.2",
     "typescript": "5.9.3"
   },
   "packageManager": "pnpm@10.20.0",
   "pnpm": {
-    "onlyBuiltDependencies": ["msw"]
+    "onlyBuiltDependencies": [
+      "msw"
+    ]
   },
   "engines": {
     "node": ">=18.0.0",
