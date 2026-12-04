@@ -10,6 +10,8 @@ paths = [
 exclude = [".venv/", "node_modules/", "build/", "dist/", "arbor-tts/", "dashboard/"]
 ignore_decorators = [
   "@router.*", "@app.*", "@mcp.tool", "@pytest.fixture", "@field_validator", "@model_validator",
+  # discord.py hooks registered on a task attribute (@loop.before_loop); vulture reads them as unused.
+  "@*.before_loop", "@*.after_loop", "@*.error",
 ]
 ignore_names = [
   "forward", "__getattr__", "model_config", "settings_customise_sources",
