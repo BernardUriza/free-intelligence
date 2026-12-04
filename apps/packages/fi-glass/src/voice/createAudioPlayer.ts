@@ -55,7 +55,7 @@ export interface AudioElementLike {
   removeEventListener(type: string, listener: () => void): void;
 }
 
-export interface AudioPlayerDeps {
+interface AudioPlayerDeps {
   /** Build the audio element. Default: `() => new Audio()` (browser only). */
   createElement?: () => AudioElementLike;
   /** Default: `URL.createObjectURL`. */

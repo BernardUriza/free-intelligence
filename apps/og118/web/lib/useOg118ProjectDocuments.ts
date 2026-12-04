@@ -16,13 +16,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { authHeaders } from './og118Token';
 import { proyectosActivos } from './og118Flags';
 
-export interface Og118ProjectDocument {
+interface Og118ProjectDocument {
   docId: string;
   chunks: number;
   status?: string;
 }
 
-export interface Og118ProjectCapacity {
+interface Og118ProjectCapacity {
   docs: number;
   chunks: number;
   bytes: number;

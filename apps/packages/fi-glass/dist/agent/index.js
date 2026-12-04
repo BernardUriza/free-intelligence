@@ -38,9 +38,9 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "../chunk-5S3D5UZQ.js";
+} from "../chunk-EAFM2VK4.js";
 import "../chunk-TZYRBKX6.js";
-import "../chunk-NKH57TOL.js";
+import "../chunk-2AFC6VTT.js";
 import {
   ensureDensityStyle,
   useDensityStyle

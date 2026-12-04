@@ -8,7 +8,7 @@ import {
   AudioVisualizer,
   ComposerMicSlot,
   useDictation
-} from "./chunk-NKH57TOL.js";
+} from "./chunk-2AFC6VTT.js";
 import {
   Composer,
   ComposerActions,
@@ -2236,4 +2236,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-5S3D5UZQ.js.map
+//# sourceMappingURL=chunk-EAFM2VK4.js.map
