@@ -2,6 +2,7 @@
 export * from './types';
 export * from './defaults';
 export * from './time';
+export * from './format';
 export * from './validation';
 export * from './week';
 export * from './intervals';

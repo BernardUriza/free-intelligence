@@ -2,9 +2,6 @@ import {
   PersonaSelector
 } from "./chunk-XA44CHD2.js";
 import {
-  glassTheme
-} from "./chunk-EBUEQEPO.js";
-import {
   CapacityMeter,
   DocCard,
   DocCardGrid,
@@ -60,6 +57,9 @@ import {
   useResourceStyle
 } from "./chunk-ERH7OSR3.js";
 import {
+  glassTheme
+} from "./chunk-EBUEQEPO.js";
+import {
   ChatFilePreview
 } from "./chunk-JK3NSWFZ.js";
 import {
@@ -102,7 +102,7 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-PH7Z5CI2.js";
+} from "./chunk-5S3D5UZQ.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
@@ -163,8 +163,6 @@ import {
   useResonanceCallLoop,
   useVoice
 } from "./chunk-NKH57TOL.js";
-import "./chunk-LO4SF24V.js";
-import "./chunk-SYOBLV7C.js";
 import {
   ActionMenu,
   AutoResizeTextarea,
@@ -189,6 +187,8 @@ import {
   useImagePicker,
   withComposerAction
 } from "./chunk-VR5XNHGN.js";
+import "./chunk-LO4SF24V.js";
+import "./chunk-SYOBLV7C.js";
 import {
   CollapsibleText,
   CopyButton,
