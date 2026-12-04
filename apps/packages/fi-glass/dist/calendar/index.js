@@ -147,8 +147,7 @@ function availabilityEvents({ weeklySchedule, overrides }, { from, days, availab
     const date = toCalendarDate(new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset));
     const day = hoursForDate({ weeklySchedule, overrides }, date);
     if (day.source === "override") {
-      const closing = day.overrides.find((override) => override.fullDayClosed);
-      if (closing) return [closedDayEvent(closing)];
+      if (day.closed) return [closedDayEvent(day.overrides.find((override) => override.fullDayClosed) ?? day.overrides[0])];
       return day.hours.map((hours, index) => block("override", date, index, hours, day.overrides[index].reason || overrideLabel));
     }
     if (day.closed) return [wholeDay("day-off", date)];
@@ -168,6 +167,7 @@ import {
   COMMON_EXCEPTION_REASONS,
   DEFAULT_WORK_END,
   DEFAULT_WORK_START,
+  calendarDateIn,
   toCalendarDate as toCalendarDate2
 } from "@free-intelligence/core/availability";
 
@@ -295,9 +295,9 @@ function OverrideCard({ override, isPast, form, disabled }) {
     error && /* @__PURE__ */ jsx3(ErrorNote, { children: error.message })
   ] });
 }
-function ExceptionsTab({ form, disabled }) {
+function ExceptionsTab({ form, disabled, zone }) {
   const [newDate, setNewDate] = useState("");
-  const today = toCalendarDate2(/* @__PURE__ */ new Date());
+  const today = zone ? calendarDateIn(zone) : toCalendarDate2(/* @__PURE__ */ new Date());
   const isTaken = form.overrides.some(({ date }) => date === newDate);
   const addException = () => {
     form.addOverride({ date: newDate, fullDayClosed: true, reason: "" });
@@ -339,13 +339,13 @@ var LEGEND = [
   { kind: "closed", label: "Cerrado" },
   { kind: "day-off", label: "D\xEDa libre" }
 ];
-function PreviewTab({ form }) {
+function PreviewTab({ form, zone }) {
   const { availability } = form;
   const { calendarRef, navigation } = useCalendarNavigation();
   const [from, setFrom] = useState2(() => /* @__PURE__ */ new Date());
   const dayCount = workingDays(availability).length;
   const events = useMemo3(() => availabilityEvents(availability, { from, days: DAYS_SHOWN }), [availability, from]);
-  const showWeek = ({ start }) => setFrom(start);
+  const showWeek = ({ start }) => setFrom(zone ? new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()) : start);
   return /* @__PURE__ */ jsxs3(Fragment2, { children: [
     /* @__PURE__ */ jsx4(TabHeading, { title: "Vista previa", children: `${weeklyHours(availability)} h por semana en ${dayCount} ${dayCount === 1 ? "d\xEDa" : "d\xEDas"}.` }),
     /* @__PURE__ */ jsxs3("div", { className: "fi-availability-row fi-availability-nav", children: [
@@ -359,6 +359,7 @@ function PreviewTab({ form }) {
         ref: calendarRef,
         className: "fi-availability-preview",
         theme: "inherit",
+        zone,
         events,
         datesSet: showWeek,
         headerToolbar: WEEK_TITLE,
@@ -589,7 +590,7 @@ var TABS = {
 };
 var ALL_TABS = Object.keys(TABS);
 var ARROW_STEP = { ArrowRight: 1, ArrowLeft: -1 };
-function AvailabilityEditor({ form, disabled, tabs = ALL_TABS, theme = "dark" }) {
+function AvailabilityEditor({ form, disabled, zone, tabs = ALL_TABS, theme = "dark" }) {
   const [active, setActive] = useState4(tabs[0]);
   const id = useId2();
   const tabId = (tab) => `${id}-${tab}`;
@@ -618,7 +619,7 @@ function AvailabilityEditor({ form, disabled, tabs = ALL_TABS, theme = "dark" })
       },
       tab
     )) }),
-    /* @__PURE__ */ jsx8("div", { id: `${id}-panel`, className: "fi-availability-panel", role: "tabpanel", "aria-labelledby": tabId(active), children: /* @__PURE__ */ jsx8(Panel, { form, disabled }) })
+    /* @__PURE__ */ jsx8("div", { id: `${id}-panel`, className: "fi-availability-panel", role: "tabpanel", "aria-labelledby": tabId(active), children: /* @__PURE__ */ jsx8(Panel, { form, disabled, zone }) })
   ] });
 }
 
