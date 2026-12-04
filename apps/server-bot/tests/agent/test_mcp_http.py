@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from fi_runner.mcp_http import PROTOCOL_VERSION
 
 from persona_runner.api import mcp_http
 from persona_runner.engine import aire_principal
@@ -49,7 +50,7 @@ def test_wrong_bearer_is_the_same_404(client):
 
 def test_initialize_and_tools_list_serve_the_ten_tools(client):
     r = _rpc(client, "initialize")
-    assert r.json()["result"]["protocolVersion"] == mcp_http.PROTOCOL_VERSION
+    assert r.json()["result"]["protocolVersion"] == PROTOCOL_VERSION
     tools = _rpc(client, "tools/list").json()["result"]["tools"]
     names = {t["name"] for t in tools}
     assert {"get_emotional_arc", "get_disclosure_log", "deep_memory", "search_messages", "get_recent_messages"} <= names

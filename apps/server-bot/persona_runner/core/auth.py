@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import hmac
-
-from fastapi import HTTPException
+from fi_runner.bearer import require_bearer
 
 from persona_runner.core import config
 
@@ -16,10 +14,8 @@ def check_auth(authorization: str | None) -> None:
     latency. An unconfigured runner refuses EVERY request rather than serving
     the SDK (and its OAuth Max credentials) to anyone who finds the FQDN.
     """
-    if not config.RUNNER_AUTH_TOKEN:
-        raise HTTPException(503, "Runner auth token not configured")
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(401, "Missing bearer token")
-    provided = authorization[len("Bearer ") :]
-    if not hmac.compare_digest(provided, config.RUNNER_AUTH_TOKEN):
-        raise HTTPException(401, "Invalid token")
+    require_bearer(
+        authorization,
+        [config.RUNNER_AUTH_TOKEN or ""],
+        unconfigured_detail="Runner auth token not configured",
+    )

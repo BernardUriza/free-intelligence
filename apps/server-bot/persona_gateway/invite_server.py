@@ -55,7 +55,6 @@ donde quedó. `uncertain` = murió entre "enviando" y "entregado".
 from __future__ import annotations
 
 import asyncio
-import hmac
 import time
 import uuid
 from collections.abc import Coroutine
@@ -65,6 +64,7 @@ from typing import TYPE_CHECKING, Any
 import structlog
 from fastapi import FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import JSONResponse
+from fi_runner.bearer import require_bearer
 from pydantic import BaseModel, Field
 
 from persona_core import tickets
@@ -271,12 +271,11 @@ def build_invite_app(
     def _check_bearer(authorization: str | None) -> None:
         if not expected_token:
             log.error("persona_gateway_invite_no_token_configured")
-            raise HTTPException(status_code=503, detail="Invite endpoint not configured (missing token).")
-        if not authorization or not authorization.startswith("Bearer "):
-            raise HTTPException(status_code=401, detail="Missing bearer token")
-        provided = authorization[len("Bearer ") :]
-        if not hmac.compare_digest(provided, expected_token):
-            raise HTTPException(status_code=401, detail="Invalid token")
+        require_bearer(
+            authorization,
+            [expected_token or ""],
+            unconfigured_detail="Invite endpoint not configured (missing token).",
+        )
 
     @app.get("/health")
     async def health() -> dict[str, object]:

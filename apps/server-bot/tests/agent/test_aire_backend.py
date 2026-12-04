@@ -56,7 +56,8 @@ class _FakeHTTP:
 
 
 def _sse(*events):
-    return [f"data: {json.dumps(ev)}" for ev in events]
+    # sse_starlette (AIRE's EventSourceResponse) ends every event with a blank line.
+    return [line for ev in events for line in (f"data: {json.dumps(ev)}", "")]
 
 
 _RESULT = {"type": "result", "result": {"text": "hola", "usage": {"input_tokens": 3}, "model": "claude-x"}}

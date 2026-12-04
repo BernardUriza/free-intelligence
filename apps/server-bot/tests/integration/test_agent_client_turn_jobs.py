@@ -61,8 +61,9 @@ class _ScriptedClient:
         _ScriptedClient.bodies.append(json or {})
         return await self._next("POST", url)
 
-    async def get(self, url, headers=None):
-        return await self._next("GET", url)
+    async def get(self, url, params=None, headers=None, timeout=None):
+        query = "&".join(f"{k}={v}" for k, v in (params or {}).items())
+        return await self._next("GET", f"{url}?{query}" if query else url)
 
 
 @pytest.fixture
