@@ -1,0 +1,21 @@
+[tool.vulture]
+paths = [
+  "apps/packages/fi-runner/fi_runner",
+  "apps/packages/fi-runner/tests",
+  "apps/packages/fi-core/fi_core",
+  "apps/packages/fi-core/tests",
+  "apps/og118/server",
+  "apps/server-bot",
+]
+exclude = [".venv/", "node_modules/", "build/", "dist/", "arbor-tts/", "dashboard/"]
+ignore_decorators = [
+  "@router.*", "@app.*", "@mcp.tool", "@pytest.fixture", "@field_validator", "@model_validator",
+  # discord.py hooks registered on a task attribute (@loop.before_loop); vulture reads them as unused.
+  "@*.before_loop", "@*.after_loop", "@*.error",
+]
+ignore_names = [
+  "forward", "__getattr__", "model_config", "settings_customise_sources",
+  "on_ready", "pre_tokenizer", "decoder",
+  "con_llave", "configured", "settings_cls", "method_name",
+]
+min_confidence = 60

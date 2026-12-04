@@ -148,13 +148,6 @@ class ExtractionLoop:
             missing_critical_fields=missing_critical_fields,
         )
 
-    def is_complete(self) -> bool:
-        """Whether extraction should stop (threshold met or cap reached)."""
-        return (
-            self.completeness >= COMPLETENESS_THRESHOLD
-            or self.iteration >= MAX_ITERATIONS
-        )
-
     def reset(self) -> None:
         """Return to the initial state (iteration 0, 0% completeness)."""
         self.iteration = 0

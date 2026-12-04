@@ -8,37 +8,11 @@ must be testable without a Node subprocess anywhere in sight.
 
 from __future__ import annotations
 
-from typing import Any
-
 from fi_core.prompts import load_prompt
 from fi_runner.conversation import sanitize_history
 
 from persona_core.prompts import SHARED_PROMPTS_DIR
 from persona_runner.core import config
-
-
-def query_input_for(text: str, attachments: list[dict] | None) -> Any:
-    """Return the SDK query input for a text turn with optional attachments.
-
-    With image/document attachments we build a multimodal streaming message and
-    hand the SDK an AsyncIterable. The SDK's `query(str)` branch wraps strings
-    into a text-only user message, which SILENTLY discards attachments — hence
-    the dual path. Shared by /v1/turn and /v1/judge.
-    """
-    if not attachments:
-        return text
-
-    content_blocks: list[dict] = [{"type": "text", "text": text}, *attachments]
-    streaming_msg = {
-        "type": "user",
-        "message": {"role": "user", "content": content_blocks},
-        "parent_tool_use_id": None,
-    }
-
-    async def _stream():
-        yield streaming_msg
-
-    return _stream()
 
 
 def fold_history(history: list[dict] | None) -> str:

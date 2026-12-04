@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from persona_core.memory.context import SELF_BOT_USER_NAME, build_context, format_relative_time
+from persona_core.memory.context import SELF_BOT_USER_NAME, build_context
 from persona_core.memory.repositories import MessagesRepository, ProfilesRepository
 from persona_core.style import UserStyleProfile
 
@@ -94,10 +94,6 @@ class ConversationFacade:
         return await self._profiles.update_profile(user_id, message)
 
     # -- Context building (pure functions delegated for backwards compat) --
-
-    @staticmethod
-    def _format_relative_time(timestamp: float) -> str:
-        return format_relative_time(timestamp)
 
     def build_context(self, recent: list[dict], *, self_name: str = SELF_BOT_USER_NAME) -> list[dict]:
         return build_context(recent, self_name=self_name)

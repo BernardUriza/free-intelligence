@@ -23,7 +23,7 @@ FI_RAG_PGVECTOR_TEST_DSN ?= postgresql://postgres:$(FI_RAG_PG_PASSWORD)@localhos
 
 .PHONY: help dev dev-server dev-web dev-kill test test-server test-web
 .PHONY: test-rag-smoke test-rag-smoke-down turbo-build turbo-lint turbo-clean
-.PHONY: clean clean-all print-%
+.PHONY: clean clean-all print-% deadcode-py
 
 .DEFAULT_GOAL := help
 
@@ -58,6 +58,9 @@ test-server: ## Run the og118 server suite with its .venv
 
 test-web: ## Run the og118 web suite (vitest)
 	pnpm --filter og118-web test
+
+deadcode-py: ## Report unused Python code across the monorepo (vulture.toml; 100% blocks, 60% is triage)
+	$(OG118_SERVER_DIR)/.venv/bin/python -m vulture --config vulture.toml
 
 # ============================================================================
 # fi-core RAG smoke

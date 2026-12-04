@@ -573,32 +573,6 @@ class Runner:
 
         return await probe_all(self._mcp_servers(), timeout=timeout)
 
-    def install_signal_handlers(
-        self,
-        *,
-        signals: tuple[_signal.Signals, ...] = (),
-    ) -> None:
-        """Register handlers (default SIGTERM, SIGINT) that run :meth:`aclose` on shutdown.
-
-        Must be called inside a running event loop. Idempotent. A signal the
-        platform cannot register (Windows) is skipped and reported as
-        ``runner_signal_install_skipped``.
-        """
-        if not signals:
-            signals = (_signal.SIGTERM, _signal.SIGINT)
-        loop = asyncio.get_running_loop()
-        for sig in signals:
-            try:
-                loop.add_signal_handler(
-                    sig,
-                    lambda s=sig: asyncio.create_task(self._on_signal(s)),
-                )
-            except NotImplementedError:
-                self._emit("runner_signal_install_skipped", {
-                    "signal": int(sig),
-                    "reason": "platform_unsupported",
-                })
-
     async def _on_signal(self, sig: _signal.Signals) -> None:
         """Announce the signal, then drain and close."""
         self._emit("runner_signal_received", {"signal": int(sig)})

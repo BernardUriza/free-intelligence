@@ -376,23 +376,3 @@ class ReduxEventAdapter:
             event.audit_hash = sha256_payload(payload)
         return event
 
-    def translate_batch(
-        self,
-        redux_actions: list[dict[str, Any]],
-        consultation_id: str,
-        user_id: str,
-        session_id: str | None = None,
-        *,
-        skip_unknown: bool = True,
-    ) -> list[DomainEvent]:
-        """Translate a batch (e.g. replaying Redux history). Skips unknowns by default."""
-        events: list[DomainEvent] = []
-        for action in redux_actions:
-            try:
-                events.append(
-                    self.translate_action(action, consultation_id, user_id, session_id)
-                )
-            except ValueError:
-                if not skip_unknown:
-                    raise
-        return events

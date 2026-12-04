@@ -137,18 +137,6 @@ class TTSConfig:
             default_voice=os.getenv("OG118_TTS_VOICE", DEFAULT_VOICE).strip() or DEFAULT_VOICE,
         )
 
-    def missing_keys(self) -> list[str]:  # pragma: no cover - introspection helper
-        return [
-            k
-            for k, v in (
-                ("OG118_TTS_ENDPOINT", self.endpoint),
-                ("OG118_TTS_API_KEY", self.api_key),
-                ("OG118_TTS_DEPLOYMENT", self.deployment),
-            )
-            if not v
-        ]
-
-
 # --- Provider Protocol + Azure OpenAI implementation --------------------------
 
 

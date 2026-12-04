@@ -126,10 +126,6 @@ class ConsultationStateMachine:
         """Triggers that can fire from the current state."""
         return [trig for (src, trig) in _TRANSITION_MAP if src == self.state]
 
-    def can(self, trigger: Trigger) -> bool:
-        """Whether ``trigger`` is valid from the current state."""
-        return (self.state, trigger) in _TRANSITION_MAP
-
     def fire(self, trigger: Trigger) -> ConsultationState:
         """Apply ``trigger``, advancing the state. Raises :class:`InvalidTransition`."""
         key = (self.state, trigger)
