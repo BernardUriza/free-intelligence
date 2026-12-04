@@ -63,6 +63,7 @@
   },
   "devDependencies": {
     "json-schema-to-typescript": "^15.0.4",
-    "tsup": "^8.5.1"
+    "tsup": "^8.5.1",
+    "vitest": "^4.0.16"
   }
 }

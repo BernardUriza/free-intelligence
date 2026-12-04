@@ -30,7 +30,7 @@ import { ComposerControls } from './ComposerControls';
 import { NewChatButton } from './NewChatButton';
 
 /** The orchestrator-owned state the composer region renders. */
-export interface SurfaceComposerState {
+interface SurfaceComposerState {
   input: string;
   setInput: (value: string) => void;
   onSend: () => void;

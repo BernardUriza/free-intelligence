@@ -37,7 +37,7 @@ export interface TurnNotice {
   message: string;
 }
 
-export function deferredNotice(author: MessageAuthor): TurnNotice {
+function deferredNotice(author: MessageAuthor): TurnNotice {
   return {
     kind: 'deferred',
     message: COPY.turnDeferredNotice(author.name),

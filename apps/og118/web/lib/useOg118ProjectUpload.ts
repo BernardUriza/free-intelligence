@@ -30,9 +30,9 @@ const TEXT_EXTENSIONS = ['txt', 'md', 'markdown'];
 const TEXT_MIME = ['text/plain', 'text/markdown', 'text/x-markdown'];
 
 /** Picker filter — only what the backend can ingest (UTF-8 text). */
-export const OG118_UPLOAD_ACCEPT = '.txt,.md,.markdown,text/plain,text/markdown';
+const OG118_UPLOAD_ACCEPT = '.txt,.md,.markdown,text/plain,text/markdown';
 
-export interface Og118UploadResult {
+interface Og118UploadResult {
   corpusId: string;
   docId: string;
   chunks: number;
