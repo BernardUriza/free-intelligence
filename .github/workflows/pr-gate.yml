@@ -92,9 +92,10 @@ jobs:
       - name: TypeScript (knip)
         run: pnpm deadcode:ts
 
+      # server-bot is Python 3.14 (PEP 758 except clauses); an older parser reports them as errors.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Python (vulture, only what is certain)
         run: |
