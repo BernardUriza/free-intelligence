@@ -12,6 +12,12 @@ Policy:
 
 Since 1.0.0 the policy above is a promise: a minor never breaks a consumer, so consumers pin `fi-core>=1.x,<2`.
 
+## [Unreleased]
+
+### Added
+
+- `fi_core.signed_token`: `sign(payload, key, expires_at=, purpose=, bind=)` and `verify(...)` seal a JSON payload as `<base64url(json)>.<hex hmac-sha256>`; `bind` ties a token to a value the verifier holds without carrying it. Held to `contracts/signed-token-vectors.json`, which fi-php's `SignedToken` shares. og118's background and file capsules now go through it, byte for byte the same.
+
 ## [1.0.0] — 2026-12-02
 
 ### Changed
