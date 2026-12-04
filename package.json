@@ -25,10 +25,12 @@
     "deadcode:ts": "knip --workspace apps/packages/free-intelligence-core --workspace apps/packages/fi-glass --workspace apps/og118/web"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@hey-api/openapi-ts": "^0.87.1",
     "@types/node": "24.10.0",
     "knip": "^6.51.1",
     "playwright": "^1.56.1",
+    "publint": "^0.3.25",
     "turbo": "^1.11.2",
     "typescript": "5.9.3"
   },
