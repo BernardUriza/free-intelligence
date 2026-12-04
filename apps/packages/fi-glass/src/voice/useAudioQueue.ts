@@ -57,6 +57,7 @@ export function useAudioQueue(opts: UseAudioQueueOptions): UseAudioQueueReturn {
   }, [store]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the awaited read, not synchronously (facebook/react#34743)
     loadFromStore();
   }, [loadFromStore]);
 

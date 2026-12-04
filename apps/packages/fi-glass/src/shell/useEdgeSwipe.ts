@@ -74,11 +74,11 @@ export function useEdgeSwipe({
 }: EdgeSwipeOptions): number | null {
   const [progress, setProgress] = useState<number | null>(null);
   const gestureRef = useRef<GestureState | null>(null);
+  if (!enabled && progress !== null) setProgress(null);
 
   useEffect(() => {
     if (!enabled) {
       gestureRef.current = null;
-      setProgress(null);
       return;
     }
     const node = containerRef.current;

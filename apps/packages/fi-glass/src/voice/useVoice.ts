@@ -31,6 +31,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { VoiceAdapter, AudioSource } from '@free-intelligence/core';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export interface UseVoiceOptions {
   /** Called when synthesis fails (app decides logging/reporting). */
@@ -93,9 +94,8 @@ export function useVoice(
   // Session LRU of synthesized clips (B3-VOICE-FIGLASS-7). Blobs only — see the
   // module docblock for why neither object URLs nor any persistent storage.
   const clipCache = useRef(new Map<string, Blob>());
-  const audioUrlRef = useRef(audioUrl);
-  audioUrlRef.current = audioUrl;
-  useEffect(() => () => revokeIfBlob(audioUrlRef.current), []);
+  const audioUrlRef = useLatestRef(audioUrl);
+  useEffect(() => () => revokeIfBlob(audioUrlRef.current), [audioUrlRef]);
 
   // Cache-aware synthesis: hit returns the cached Blob (refreshed as most
   // recent, NO provider call); miss bills the provider once and caches a
@@ -203,7 +203,7 @@ export function useVoice(
     setIsLoading(false);
     setCurrentText('');
     setIsUserMessage(false);
-  }, []);
+  }, [audioUrlRef]);
 
   const hasCachedAudio = useCallback(
     (text: string, voice: string = 'nova') =>

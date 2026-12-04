@@ -136,12 +136,15 @@ export interface ConversationLibraryState {
   dismissActionError: () => void;
 }
 
+const randomId = () => crypto.randomUUID();
+const isoNow = () => new Date().toISOString();
+
 export function useConversationLibrary(
   library: ConversationLibrary,
   options: UseConversationLibraryOptions = {},
 ): ConversationLibraryState {
-  const idFactory = options.idFactory ?? (() => crypto.randomUUID());
-  const nowFn = options.now ?? (() => new Date().toISOString());
+  const idFactory = options.idFactory ?? randomId;
+  const nowFn = options.now ?? isoNow;
   const { projectId } = options;
   const routed = options.initialActiveId !== undefined;
 

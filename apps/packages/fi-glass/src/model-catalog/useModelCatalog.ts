@@ -12,6 +12,7 @@ import {
   type ModelCatalogNotify,
   type ModelCatalogStore,
 } from './types';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export type CatalogFilter = CatalogSource | 'all' | 'installed';
 
@@ -54,10 +55,8 @@ export function useModelCatalog(
     removeConfirmMessage = defaultRemoveCatalogMessage,
   }: UseModelCatalogOptions,
 ) {
-  const storeRef = useRef(store);
-  storeRef.current = store;
-  const changedRef = useRef(onModelsChanged);
-  changedRef.current = onModelsChanged;
+  const storeRef = useLatestRef(store);
+  const changedRef = useLatestRef(onModelsChanged);
   const [sourceStates, setSourceStates] = useState(idleStates);
   const [filter, setFilter] = useState<CatalogFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -115,7 +114,7 @@ export function useModelCatalog(
         }));
       }
     },
-    [fetchQuery, maxSizeGb],
+    [fetchQuery, maxSizeGb, storeRef],
   );
 
   const reload = useCallback(() => {
@@ -205,7 +204,7 @@ export function useModelCatalog(
       }
       changedRef.current?.();
     },
-    [markInstalled, notify],
+    [changedRef, markInstalled, notify, storeRef],
   );
 
   const remove = useCallback(
@@ -224,7 +223,7 @@ export function useModelCatalog(
         return false;
       }
     },
-    [confirm, removeConfirmMessage, markInstalled, notify],
+    [confirm, removeConfirmMessage, storeRef, markInstalled, notify, changedRef],
   );
 
   const syncInstalled = useCallback(async () => {
@@ -255,7 +254,7 @@ export function useModelCatalog(
     } else {
       notify('error', `Error al sincronizar (${failed} errores)`);
     }
-  }, [allModels, notify]);
+  }, [allModels, changedRef, notify, storeRef]);
 
   return {
     sourceStates,

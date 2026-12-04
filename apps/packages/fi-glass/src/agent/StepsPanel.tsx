@@ -46,13 +46,13 @@ export function StepsPanel({
 
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    if (!live || !enableSlowBanner) {
-      setElapsed(0);
-      return;
-    }
+    if (!live || !enableSlowBanner) return;
     const start = Date.now();
     const t = setInterval(() => setElapsed(Date.now() - start), 500);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      setElapsed(0);
+    };
   }, [live, enableSlowBanner]);
   const showSlowBanner = live && enableSlowBanner && elapsed >= slowThresholdMs;
 

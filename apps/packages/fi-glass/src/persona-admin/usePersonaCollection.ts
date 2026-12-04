@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { defaultDeleteConfirmMessage } from './PersonaEditor';
 import { defaultPersonaConfirm, errorMessage, type Persona, type PersonaConfirm, type PersonaStore } from './types';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export interface UsePersonaCollectionOptions {
   confirm?: PersonaConfirm;
@@ -28,8 +29,7 @@ export function usePersonaCollection(
   store: Pick<PersonaStore, 'list' | 'remove'>,
   { confirm = defaultPersonaConfirm, deleteConfirmMessage = defaultDeleteConfirmMessage }: UsePersonaCollectionOptions = {},
 ): PersonaCollection {
-  const storeRef = useRef(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,9 +45,10 @@ export function usePersonaCollection(
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [storeRef]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount/filter change; loading flips as the request starts (facebook/react#34743)
     void reload();
   }, [reload]);
 
@@ -74,7 +75,7 @@ export function usePersonaCollection(
         return false;
       }
     },
-    [confirm, deleteConfirmMessage, forget],
+    [confirm, deleteConfirmMessage, forget, storeRef],
   );
 
   return {

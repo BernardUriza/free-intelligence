@@ -121,6 +121,7 @@ export function AgentConversationSurface(props: AgentConversationSurfaceProps) {
   // missing — the user re-sends and the attachment never existed.
   useEffect(() => {
     if (!unsentText && !unsentImages) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- drains a one-shot outbox; clearUnsent must run after commit
     if (unsentText) setInput((current) => (current.trim() ? current : unsentText));
     if (imageAttachments && unsentImages && unsentImages.length > 0) {
       restoreImages(unsentImages);

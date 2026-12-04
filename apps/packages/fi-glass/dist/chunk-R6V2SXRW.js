@@ -1,6 +1,9 @@
 'use client';
 
 import {
+  useLatestRef
+} from "./chunk-C2ZG6GEV.js";
+import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
   useTouchTargetStyle,
@@ -564,10 +567,8 @@ var nextDraftId = 0;
 function useComposerImages(options = {}) {
   const { maxImages = DEFAULT_MAX_IMAGES, onError } = options;
   const [drafts, setDrafts] = useState3([]);
-  const draftsRef = useRef2(drafts);
-  draftsRef.current = drafts;
-  const onErrorRef = useRef2(onError);
-  onErrorRef.current = onError;
+  const draftsRef = useLatestRef(drafts);
+  const onErrorRef = useLatestRef(onError);
   const [pendingEncodes, setPendingEncodes] = useState3(0);
   const generation = useRef2(0);
   const addFiles = useCallback(
@@ -628,7 +629,7 @@ function useComposerImages(options = {}) {
         setPendingEncodes((n) => n - 1);
       }
     },
-    [maxImages]
+    [draftsRef, maxImages, onErrorRef]
   );
   const remove = useCallback((id) => {
     setDrafts((prev) => prev.filter((d) => d.id !== id));
@@ -654,7 +655,7 @@ function useComposerImages(options = {}) {
   );
   const toMessageImages = useCallback(
     () => draftsRef.current.map((d) => ({ mediaType: d.mediaType, data: d.data })),
-    []
+    [draftsRef]
   );
   const handlePaste = useCallback(
     (event) => {
@@ -1002,4 +1003,4 @@ export {
   ActionMenu,
   ComposerActions
 };
-//# sourceMappingURL=chunk-JXD6C5CO.js.map
+//# sourceMappingURL=chunk-R6V2SXRW.js.map

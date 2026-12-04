@@ -73,6 +73,7 @@ import {
   foldAssistantTurn,
 } from '@free-intelligence/core';
 import type { TurnNotice } from '@free-intelligence/core';
+import { useLatestRef } from '../shell/useLatestRef';
 
 /** The speaker on the user's side when the app names no other. */
 export const DEFAULT_USER_AUTHOR: MessageAuthor = { id: 'user', name: 'Tú', symbol: 'Tú' };
@@ -324,28 +325,22 @@ export function useAgentConversation(
   // because the effects read-then-write them inside one tick; a bare reducer
   // would make those reads a render behind. The mirror keeps the old timing
   // exactly while the transitions themselves become pure.
-  const convoRef = useRef(convo);
-  convoRef.current = convo;
+  const convoRef = useLatestRef(convo);
   const messages = convo.messages;
   const turnError = convo.failure;
   const turnNotice = convo.notice;
   const timedOut = convo.timedOut;
   // Read the latest controlled flag inside effects without re-arming them on it.
-  const controlledRef = useRef(controlled);
+  const controlledRef = useLatestRef(controlled);
   // Set by stop(): an empty settle after a user stop is a choice, not an empty answer.
   const stoppedRef = useRef(false);
-  controlledRef.current = controlled;
   // The fold runs from an effect whose deps must not include the author (a new
   // object literal every render would re-fire it). Refs keep both identities
   // current for the stable send/fold closures — same pattern as controlledRef.
-  const authorRef = useRef(author);
-  authorRef.current = author;
-  const userAuthorRef = useRef(userAuthor);
-  userAuthorRef.current = userAuthor;
-  const onMessagesChangeRef = useRef(onMessagesChange);
-  onMessagesChangeRef.current = onMessagesChange;
-  const onTurnStartRef = useRef(onTurnStart);
-  onTurnStartRef.current = onTurnStart;
+  const authorRef = useLatestRef(author);
+  const userAuthorRef = useLatestRef(userAuthor);
+  const onMessagesChangeRef = useLatestRef(onMessagesChange);
+  const onTurnStartRef = useLatestRef(onTurnStart);
   const [persistError, setPersistError] = useState<PersistError | null>(null);
   // The thread whose save failed and the conversation it belongs to, kept so
   // retryPersist re-attempts exactly it (not whatever the thread has become since).
@@ -366,7 +361,7 @@ export function useAgentConversation(
         cause,
       });
     }
-  }, []);
+  }, [onMessagesChangeRef]);
 
   const retryPersist = useCallback(() => {
     const failed = unsaved.current;
@@ -381,20 +376,16 @@ export function useAgentConversation(
   // Latest visible thread, read inside the stable `send` closure WITHOUT adding
   // `messages` to its deps (which would rebuild send every keystroke-fold). Used
   // to hand the transport the confirmed history for storeless-backend continuity.
-  const messagesRef = useRef(messages);
-  messagesRef.current = externalMessages ?? messages;
+  const messagesRef = useLatestRef(externalMessages ?? messages);
   // Latest agent, read inside timers/effects WITHOUT depending on its identity —
   // transport hooks often return a fresh object each render, which would re-arm
   // the idle watchdog every render instead of on real turn progress.
-  const agentRef = useRef(agent);
-  agentRef.current = agent;
+  const agentRef = useLatestRef(agent);
   // Latest app-handled-error predicate, read without depending on its identity
   // (apps often pass a fresh arrow each render).
-  const appHandledRef = useRef(isAppHandledError);
-  appHandledRef.current = isAppHandledError;
+  const appHandledRef = useLatestRef(isAppHandledError);
   // Latest seed, read without retriggering the hydration effect on array identity.
-  const initialRef = useRef(initialMessages);
-  initialRef.current = initialMessages;
+  const initialRef = useLatestRef(initialMessages);
   // Skip the conversationId effect on mount (useState already seeded the thread).
   const mounted = useRef(false);
   // Tells an identity switch apart from a seed-version bump on the same thread:
@@ -436,7 +427,7 @@ export function useAgentConversation(
       void agent.send(t, { history: messagesRef.current, ...(imgs ? { images: imgs } : {}) });
       return true;
     },
-    [agent, controlled],
+    [agent, controlled, messagesRef, onTurnStartRef, userAuthorRef],
   );
 
   // Promise-returning twin of send(): same single internal path (optimistic user
@@ -460,12 +451,12 @@ export function useAgentConversation(
     if (!agentRef.current.isStreaming) return;
     stoppedRef.current = true;
     agentRef.current.abort?.();
-  }, []);
+  }, [agentRef]);
 
   const retry = useCallback(() => {
     const last = convoRef.current.lastSent;
     if (last) send(last.text, last.images);
-  }, [send]);
+  }, [convoRef, send]);
 
   const dismissError = useCallback(() => dispatch({ type: 'dismiss_failure' }), []);
   const dismissNotice = useCallback(() => dispatch({ type: 'dismiss_notice' }), []);
@@ -503,7 +494,7 @@ export function useAgentConversation(
     const resolver = awaitResolver.current;
     awaitResolver.current = null;
     resolver?.resolve(finalText);
-  }, [agent.isStreaming, agent.turn]);
+  }, [agent.isStreaming, agent.turn, appHandledRef, authorRef, controlledRef, convoRef]);
 
   // Idle watchdog: while a pushed turn is streaming, arm a timer that re-arms on
   // every turn-state change (so an active turn never trips). If it fires, the
@@ -523,8 +514,7 @@ export function useAgentConversation(
     // Re-arm on real turn progress (agent.turn is immutable, changes only on
     // events) — NOT on agent identity, so a fresh agent object per render does
     // not reset the watchdog. That makes this a true idle watchdog.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [agent.isStreaming, agent.turn, timedOut, turnTimeoutMs]);
+  }, [agent.isStreaming, agent.turn, agentRef, controlledRef, convoRef, timedOut, turnTimeoutMs]);
 
   // Re-hydrate when the active conversation changes: load the new seed, drop any
   // pending fold/error, and reset the live turn so the start screen shows correctly.
@@ -562,10 +552,19 @@ export function useAgentConversation(
       void runPersist(thread, origin ?? undefined);
     }
     dispatch({ type: 'hydrate', messages: seed });
-    if (switched) agent.reset?.();
+    if (switched) agentRef.current.reset?.();
     // Re-hydrate on identity change or seed version, not on every seed-array change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, seedVersion]);
+  }, [
+    conversationId,
+    seedVersion,
+    abandonAwaited,
+    agentRef,
+    authorRef,
+    controlledRef,
+    convoRef,
+    initialRef,
+    runPersist,
+  ]);
 
   // Notify on confirmed message changes; skip the seed/hydration/optimistic emits.
   // Controlled mode never persists via this hook — the consumer owns persistence.
@@ -577,8 +576,7 @@ export function useAgentConversation(
     }
     void runPersist(messages, hydratedFor.current ?? undefined);
     // onMessagesChange is read via latest closure; depend only on messages.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages]);
+  }, [messages, controlledRef, convoRef, runPersist]);
 
   const newConversation = useCallback(() => {
     // Controlled mode: the consumer owns the thread, so clearing the internal
@@ -586,7 +584,7 @@ export function useAgentConversation(
     abandonAwaited('a new conversation was started');
     dispatch({ type: 'hydrate', messages: [] });
     agent.reset?.();
-  }, [agent, controlled, abandonAwaited]);
+  }, [agent, abandonAwaited]);
 
   return {
     messages: externalMessages ?? messages,

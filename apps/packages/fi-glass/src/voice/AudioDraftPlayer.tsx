@@ -97,10 +97,7 @@ export function AudioDraftPlayer({
   // artifact changes (the player engine releases its element on source swap).
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (!onGetPlaybackUrl || !hasBlob) {
-      setPlaybackUrl(null);
-      return;
-    }
+    if (!onGetPlaybackUrl || !hasBlob) return;
     let cancelled = false;
     let url: string | null = null;
     void onGetPlaybackUrl(artifact.id).then((resolved) => {
