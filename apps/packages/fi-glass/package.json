@@ -26,6 +26,7 @@
     "./theme.css": "./src/theme/index.css",
     "./glass-chat.css": "./src/theme/glass-chat.css",
     "./tailwind": {
+      "types": "./tailwind.d.cts",
       "require": "./tailwind.cjs",
       "default": "./tailwind.cjs"
     },
@@ -87,7 +88,8 @@
     "dist",
     "src/theme",
     "src/calendar/calendar.css",
-    "tailwind.cjs"
+    "tailwind.cjs",
+    "tailwind.d.cts"
   ],
   "dependencies": {
     "@free-intelligence/core": "workspace:*",

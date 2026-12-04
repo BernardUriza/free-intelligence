@@ -102,6 +102,9 @@ jobs:
           # tsup's DTS worker ran out of heap on a runner (PR #750); og118-web-staging.yml builds with the same ceiling.
           NODE_OPTIONS: --max-old-space-size=6144
 
+      - name: The published packages resolve (publint + arethetypeswrong on the packed tarballs)
+        run: bash scripts/check-packages.sh
+
   # ============================================================
   # iOS: the native consumer of the same contracts. Nothing compiled Swift in
   # CI, so a regenerated enum case (`deferred`, 2026-10) broke the app on main
