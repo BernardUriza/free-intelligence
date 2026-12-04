@@ -26,7 +26,7 @@ describe('useOg118ConversationSync', () => {
   it('pide reloadActive en cada tick del intervalo con la pestaña visible', async () => {
     const reloadActive = vi.fn(async () => {});
     renderHook(() =>
-      useOg118ConversationSync({ enabled: true, streaming: false, reloadActive, intervalMs: 1000 }),
+      useOg118ConversationSync({ enabled: true, streaming: false, empty: false, reloadActive, intervalMs: 1000 }),
     );
     expect(reloadActive).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1000);
@@ -39,7 +39,7 @@ describe('useOg118ConversationSync', () => {
     const reloadActive = vi.fn(async () => {});
     setHidden(true);
     renderHook(() =>
-      useOg118ConversationSync({ enabled: true, streaming: false, reloadActive, intervalMs: 1000 }),
+      useOg118ConversationSync({ enabled: true, streaming: false, empty: false, reloadActive, intervalMs: 1000 }),
     );
     await vi.advanceTimersByTimeAsync(3000);
     expect(reloadActive).not.toHaveBeenCalled();
@@ -52,7 +52,7 @@ describe('useOg118ConversationSync', () => {
   it('el foco de la ventana dispara un pull', () => {
     const reloadActive = vi.fn(async () => {});
     renderHook(() =>
-      useOg118ConversationSync({ enabled: true, streaming: false, reloadActive, intervalMs: 1000 }),
+      useOg118ConversationSync({ enabled: true, streaming: false, empty: false, reloadActive, intervalMs: 1000 }),
     );
     window.dispatchEvent(new Event('focus'));
     expect(reloadActive).toHaveBeenCalledTimes(1);
@@ -62,7 +62,7 @@ describe('useOg118ConversationSync', () => {
     const reloadActive = vi.fn(async () => {});
     const { rerender } = renderHook(
       ({ streaming }: { streaming: boolean }) =>
-        useOg118ConversationSync({ enabled: true, streaming, reloadActive, intervalMs: 1000 }),
+        useOg118ConversationSync({ enabled: true, streaming, empty: false, reloadActive, intervalMs: 1000 }),
       { initialProps: { streaming: true } },
     );
     await vi.advanceTimersByTimeAsync(3000);
@@ -74,10 +74,27 @@ describe('useOg118ConversationSync', () => {
     expect(reloadActive).toHaveBeenCalledTimes(1);
   });
 
+  it('never asks for a thread with no message, and starts once the first one lands', async () => {
+    const reloadActive = vi.fn(async () => {});
+    const { rerender } = renderHook(
+      ({ empty }: { empty: boolean }) =>
+        useOg118ConversationSync({ enabled: true, streaming: false, empty, reloadActive, intervalMs: 1000 }),
+      { initialProps: { empty: true } },
+    );
+    await vi.advanceTimersByTimeAsync(3000);
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(reloadActive).not.toHaveBeenCalled();
+
+    rerender({ empty: false });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(reloadActive).toHaveBeenCalledTimes(1);
+  });
+
   it('en modo local (IndexedDB) no hay otro escritor: nunca pollea', async () => {
     const reloadActive = vi.fn(async () => {});
     renderHook(() =>
-      useOg118ConversationSync({ enabled: false, streaming: false, reloadActive, intervalMs: 1000 }),
+      useOg118ConversationSync({ enabled: false, streaming: false, empty: false, reloadActive, intervalMs: 1000 }),
     );
     await vi.advanceTimersByTimeAsync(3000);
     window.dispatchEvent(new Event('focus'));
@@ -93,7 +110,7 @@ describe('useOg118ConversationSync', () => {
       .mockImplementation(async () => {});
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     renderHook(() =>
-      useOg118ConversationSync({ enabled: true, streaming: false, reloadActive, intervalMs: 1000 }),
+      useOg118ConversationSync({ enabled: true, streaming: false, empty: false, reloadActive, intervalMs: 1000 }),
     );
     await vi.advanceTimersByTimeAsync(2000);
     expect(reloadActive).toHaveBeenCalledTimes(1);

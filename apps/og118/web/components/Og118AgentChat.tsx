@@ -158,6 +158,7 @@ export function Og118AgentChat() {
   useOg118ConversationSync({
     enabled: conversationsCloud,
     streaming: conversation.isStreaming,
+    empty: conversation.messages.length === 0,
     reloadActive: lib.reloadActive,
   });
   const [tokenInput, setTokenInput] = useState(() => getToken() ?? '');

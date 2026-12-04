@@ -38,13 +38,13 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "../chunk-M6ISSL4Q.js";
+} from "../chunk-7ISNOEKS.js";
 import "../chunk-TZYRBKX6.js";
 import "../chunk-ECHL264Z.js";
 import {
   ensureDensityStyle,
   useDensityStyle
-} from "../chunk-JXD6C5CO.js";
+} from "../chunk-EJOQSHV6.js";
 import "../chunk-LO4SF24V.js";
 import "../chunk-SYOBLV7C.js";
 import "../chunk-4ZTFLRJI.js";
