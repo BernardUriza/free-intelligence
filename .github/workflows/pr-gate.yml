@@ -92,6 +92,18 @@ jobs:
       - name: Unit tests of the chat and calendar framework
         run: pnpm --filter fi-glass test
 
+      - name: The committed dist is the build of src (fi-glass and core)
+        # Consumers without their own build read the committed dist; one that drifted from src ships stale code.
+        run: |
+          pnpm --filter @free-intelligence/core build
+          pnpm --filter fi-glass build
+          drift=$(git status --porcelain -- apps/packages/fi-glass/dist apps/packages/free-intelligence-core/dist)
+          if [ -n "$drift" ]; then
+            echo "::error::dist does not match src. Run the package build and commit its dist:"
+            echo "$drift"
+            exit 1
+          fi
+
   # ============================================================
   # iOS: the native consumer of the same contracts. Nothing compiled Swift in
   # CI, so a regenerated enum case (`deferred`, 2026-10) broke the app on main
