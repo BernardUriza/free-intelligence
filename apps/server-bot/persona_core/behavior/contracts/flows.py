@@ -140,16 +140,3 @@ class FlowAnalysis:
     awareness: AwarenessAnalysis
     agreement_streak: int = 0
     timestamp: float = field(default_factory=time.time)
-
-    @property
-    def any_active(self) -> bool:
-        """True if any flow produced a non-default signal.
-
-        Used by callers that only want to inject flow guidance when
-        something interesting was detected (a default-abrasive, neutral-
-        state, no-pattern turn adds no useful prompt overhead)."""
-        return (
-            self.epistemic.recommended_move != EpistemicMove.NONE
-            or self.pressure.detected_state != UserState.NEUTRAL
-            or self.awareness.detected_pattern != ConversationPattern.NONE
-        )

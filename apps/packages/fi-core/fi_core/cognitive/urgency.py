@@ -364,18 +364,6 @@ def scan_terms(
     return _stable(found), _stable(denied)
 
 
-def find_terms(text: str, vocab: frozenset[str], protected: tuple[str, ...] = ()) -> tuple[str, ...]:
-    """Vocabulary entries present in free text, in their ORIGINAL spelling.
-
-    The consumer-side twin of :func:`_matches`: the classifier scores symptoms
-    someone already identified, this finds them in what a person actually wrote.
-    Same folding (so 'ideacion suicida' finds 'ideación suicida'), same two-tier
-    negation (so 'niega ideación suicida' and 'no tengo ideación suicida' find
-    nothing, 'mejor sin mi' finds 'mejor sin mí'). The ``found`` half of
-    :func:`scan_terms`."""
-    return scan_terms(text, vocab, protected)[0]
-
-
 def band_for_gravity(gravity: float) -> UrgencyBand:
     """Map a (possibly fractional) gravity to a band.
 

@@ -256,7 +256,7 @@ describe('PersonaCard and usePersonaCollection', () => {
     }
     render(<Probe />);
     const list = await screen.findByRole('list');
-    expect(within(list).getByText('SOAP Editor')).toBeTruthy();
+    expect(await within(list).findByText('SOAP Editor')).toBeTruthy();
     let removed: boolean | undefined;
     await act(async () => {
       removed = await api!.remove(persona);

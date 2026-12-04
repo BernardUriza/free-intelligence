@@ -9,7 +9,7 @@ ends is delivered rather than dropped.
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterable, Iterable, Iterator
+from collections.abc import AsyncIterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -55,16 +55,6 @@ class _Builder:
         )
         self.data, self.event, self.id = [], None, None
         return frame
-
-
-def iter_frames(lines: Iterable[str]) -> Iterator[SseFrame]:
-    """Frames from lines without their terminators, the way ``str.splitlines`` gives them."""
-    builder = _Builder()
-    for line in lines:
-        if frame := builder.feed(line):
-            yield frame
-    if frame := builder.flush():
-        yield frame
 
 
 async def aiter_frames(lines: AsyncIterable[str]):
