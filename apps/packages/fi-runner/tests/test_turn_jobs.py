@@ -66,7 +66,9 @@ def test_404_means_the_runner_lost_the_turn():
 
 
 def test_another_status_is_refused_with_its_code():
-    assert _poll(_answers(httpx.Response(503))) == JobPoll("refused", http_status=503)
+    assert _poll(_answers(httpx.Response(503, text="busy"))) == JobPoll(
+        "refused", http_status=503, detail="busy"
+    )
 
 
 def test_a_non_json_or_non_object_body_is_invalid():

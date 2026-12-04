@@ -72,7 +72,9 @@ async def poll_turn_job(
         if resp.status_code == 404:
             return JobPoll("vanished", http_status=404)
         if resp.status_code != 200:
-            return JobPoll("refused", http_status=resp.status_code)
+            return JobPoll(
+                "refused", http_status=resp.status_code, detail=resp.text[:200]
+            )
         try:
             body = resp.json()
         except ValueError:
