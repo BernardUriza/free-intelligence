@@ -26,13 +26,14 @@ ContextVar de principal) — cero forks de lógica entre la ruta local y la remo
 
 from __future__ import annotations
 
-import hmac
 import os
 from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 import structlog
 from fastapi import APIRouter, Request, Response
+from fi_runner.bearer import bearer_matches
+from fi_runner.mcp_http import serve_mcp, text_result
 
 from persona_runner.engine import aire_principal
 from persona_runner.mcp_tools import PERSONA_MEMORY_SERVER_NAME, PERSONA_MEMORY_TOOLS, TOOL_PACKS
@@ -41,7 +42,7 @@ from persona_runner.mcp_tools.turn_context import bind_turn_principal, reset_tur
 log = structlog.get_logger()
 router = APIRouter()
 
-PROTOCOL_VERSION = "2025-06-18"
+SERVER_VERSION = "2.0.0"
 _TOOLS = {t.name: t for t in PERSONA_MEMORY_TOOLS}
 
 
@@ -50,43 +51,28 @@ def _token() -> str:
 
 
 def _authorized(request: Request) -> bool:
-    expected = _token()
-    got = request.headers.get("authorization", "")
-    return bool(expected) and hmac.compare_digest(got, f"Bearer {expected}")
+    return bearer_matches(request.headers.get("authorization"), [_token()])
 
 
-def _rpc_result(id_: Any, result: dict[str, Any]) -> dict[str, Any]:
-    return {"jsonrpc": "2.0", "id": id_, "result": result}
-
-
-def _rpc_error(id_: Any, code: int, message: str) -> dict[str, Any]:
-    return {"jsonrpc": "2.0", "id": id_, "error": {"code": code, "message": message}}
-
-
-def _tools_list(tools: Iterable[Any]) -> dict[str, Any]:
+def _tools_list(tools: Iterable[Any]) -> list[dict[str, Any]]:
     from persona_runner.mcp_tools.tooldef import build_input_schema
 
-    return {
-        "tools": [{"name": t.name, "description": t.description, "inputSchema": build_input_schema(t)} for t in tools]
-    }
+    return [{"name": t.name, "description": t.description, "inputSchema": build_input_schema(t)} for t in tools]
 
 
 async def _tools_call(casita: str, params: dict[str, Any]) -> dict[str, Any]:
     tool = _TOOLS.get(str(params.get("name")))
     if tool is None:
-        return {"content": [{"type": "text", "text": f"unknown tool {params.get('name')!r}"}], "isError": True}
+        return text_result(f"unknown tool {params.get('name')!r}", error=True)
     principal = await aire_principal.lookup(casita)
     if principal is None:
-        return {
-            "content": [{"type": "text", "text": "no live turn principal for this casita — the turn window is closed"}],
-            "isError": True,
-        }
+        return text_result("no live turn principal for this casita — the turn window is closed", error=True)
     token = bind_turn_principal(user_id=principal.user_id, channel_id=principal.channel_id, agent_id=principal.agent_id)
     try:
         out = await tool.handler(dict(params.get("arguments") or {}))
     except Exception:
         log.exception("mcp_http_tool_failed", casita=casita, tool=tool.name)
-        return {"content": [{"type": "text", "text": f"{tool.name} failed server-side"}], "isError": True}
+        return text_result(f"{tool.name} failed server-side", error=True)
     finally:
         reset_turn_principal(token)
     return {"content": out.get("content", []), "isError": bool(out.get("is_error"))}
@@ -96,12 +82,12 @@ async def _pack_call(pack: str, params: dict[str, Any]) -> dict[str, Any]:
     """A pack tool reads public data: no principal to bind, nothing to leak."""
     tool = next((t for t in TOOL_PACKS[pack] if t.name == params.get("name")), None)
     if tool is None:
-        return {"content": [{"type": "text", "text": f"unknown tool {params.get('name')!r}"}], "isError": True}
+        return text_result(f"unknown tool {params.get('name')!r}", error=True)
     try:
         out = await tool.handler(dict(params.get("arguments") or {}))
     except Exception:
         log.exception("mcp_http_tool_failed", pack=pack, tool=tool.name)
-        return {"content": [{"type": "text", "text": f"{tool.name} failed server-side"}], "isError": True}
+        return text_result(f"{tool.name} failed server-side", error=True)
     return {"content": out.get("content", []), "isError": bool(out.get("is_error"))}
 
 
@@ -129,28 +115,6 @@ async def _serve(
         # 404 on purpose: an unauthenticated caller learns nothing about the
         # surface, and an unset token means the whole door does not exist.
         return Response(status_code=404)
-    body = await request.json()
-    method, id_ = body.get("method"), body.get("id")
-    if id_ is None:  # a notification (e.g. notifications/initialized) — ack, no body
-        return Response(status_code=202)
-    if method == "initialize":
-        result = {
-            "protocolVersion": PROTOCOL_VERSION,
-            "capabilities": {"tools": {}},
-            "serverInfo": {"name": server, "version": "2.0.0"},
-        }
-    elif method == "tools/list":
-        result = _tools_list(tools)
-    elif method == "tools/call":
-        result = await call(dict(body.get("params") or {}))
-    elif method == "ping":
-        result = {}
-    else:
-        return _json(_rpc_error(id_, -32601, f"method {method!r} not supported"))
-    return _json(_rpc_result(id_, result))
-
-
-def _json(payload: dict[str, Any]) -> Response:
-    import json
-
-    return Response(content=json.dumps(payload), media_type="application/json")
+    return await serve_mcp(
+        request, server_name=server, tools=_tools_list(tools), call=call, server_version=SERVER_VERSION
+    )

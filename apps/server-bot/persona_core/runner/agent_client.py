@@ -60,6 +60,7 @@ from typing import Any
 
 import httpx
 import structlog
+from fi_runner.turn_jobs import poll_turn_job
 
 from persona_core.llm.types import LLMResponse
 from persona_core.turn.framing import compose_user_text
@@ -597,73 +598,62 @@ class AgentRunnerClient:
             raise PersonaTurnError("runner accepted the turn without a job_id")
 
         url = f"{self._runner_url}/v1/turn/jobs/{job_id}"
-        deadline = start + budget_s
         timeout = httpx.Timeout(JOB_POLL_READ_TIMEOUT_S, connect=self._connect_timeout_s)
-        polls = 0
-        while True:
-            left = deadline - time.monotonic()
-            if left <= 0:
-                if on_timeout and not timed_out_once:
-                    timed_out_once = True
-                    try:
-                        maybe = on_timeout()
-                        if hasattr(maybe, "__await__"):
-                            await maybe
-                    except Exception:
-                        log.exception("agent_runner_on_timeout_callback_failed")
-                log.warning(
-                    "agent_runner_client_job_budget_exhausted",
-                    job_id=job_id,
-                    polls=polls,
-                    budget_s=budget_s,
-                    elapsed_ms=int((time.monotonic() - start) * 1000),
-                    user_id=user_id,
-                    channel_id=channel_id,
-                )
-                raise RunnerDownError(f"turn job {job_id} unfinished after {budget_s}s")
-            wait_s = max(1.0, min(JOB_POLL_WAIT_S, left))
-            polls += 1
-            try:
-                async with httpx.AsyncClient(timeout=timeout) as client:
-                    resp = await client.get(f"{url}?wait_s={wait_s:.0f}", headers=headers)
-            except (httpx.ReadTimeout, httpx.ConnectTimeout, httpx.ConnectError) as e:
-                # El poll se cayó, no el turno: el runner sigue generando del
-                # otro lado. Se vuelve a preguntar mientras quede reloj — un
-                # blip de red no debe costar una respuesta ya pagada.
-                log.warning(
-                    "agent_runner_client_job_poll_retry",
-                    job_id=job_id,
-                    polls=polls,
-                    error_type=type(e).__name__,
-                    elapsed_ms=int((time.monotonic() - start) * 1000),
-                )
-                await asyncio.sleep(min(self._transient_retry_cap_s, 1.0))
-                continue
-            except httpx.HTTPError as e:
-                raise RunnerDownError(f"turn job poll failed: {type(e).__name__}: {e}") from e
+        retries = 0
 
-            if resp.status_code == 404:
-                log.error(
-                    "agent_runner_client_job_vanished",
-                    job_id=job_id,
-                    polls=polls,
-                    elapsed_ms=int((time.monotonic() - start) * 1000),
-                )
-                raise RunnerDownError(f"turn job {job_id} vanished (runner restarted mid-turn)")
-            if resp.status_code != 200:
-                return resp
+        def _retry(exc: BaseException) -> None:
+            # El poll se cayó, no el turno: se vuelve a preguntar mientras quede reloj.
+            nonlocal retries
+            retries += 1
+            log.warning(
+                "agent_runner_client_job_poll_retry",
+                job_id=job_id,
+                retries=retries,
+                error_type=type(exc).__name__,
+                elapsed_ms=int((time.monotonic() - start) * 1000),
+            )
+
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            got = await poll_turn_job(
+                client,
+                url,
+                headers,
+                deadline=start + budget_s,
+                wait_s=JOB_POLL_WAIT_S,
+                max_transient=None,
+                is_transient=lambda exc: isinstance(exc, (httpx.ReadTimeout, httpx.ConnectTimeout, httpx.ConnectError)),
+                retry_delay_s=min(self._transient_retry_cap_s, 1.0),
+                on_retry=_retry,
+            )
+        elapsed_ms = int((time.monotonic() - start) * 1000)
+        if got.status == "done":
+            log.info("agent_runner_client_job_done", job_id=job_id, retries=retries, elapsed_ms=elapsed_ms)
+            return httpx.Response(200, json=got.body)
+        if got.status == "refused":
+            return httpx.Response(got.http_status or 500, text=got.detail)
+        if got.status == "invalid":
+            raise PersonaTurnError("runner returned invalid JSON polling the turn")
+        if got.status == "vanished":
+            log.error("agent_runner_client_job_vanished", job_id=job_id, elapsed_ms=elapsed_ms)
+            raise RunnerDownError(f"turn job {job_id} vanished (runner restarted mid-turn)")
+        if got.status == "unreachable":
+            raise RunnerDownError(f"turn job poll failed: {got.detail}")
+        if on_timeout and not timed_out_once:
             try:
-                body = resp.json()
-            except ValueError as e:
-                raise PersonaTurnError("runner returned invalid JSON polling the turn") from e
-            if body.get("status") == "done":
-                log.info(
-                    "agent_runner_client_job_done",
-                    job_id=job_id,
-                    polls=polls,
-                    elapsed_ms=int((time.monotonic() - start) * 1000),
-                )
-                return resp
+                maybe = on_timeout()
+                if hasattr(maybe, "__await__"):
+                    await maybe
+            except Exception:
+                log.exception("agent_runner_on_timeout_callback_failed")
+        log.warning(
+            "agent_runner_client_job_budget_exhausted",
+            job_id=job_id,
+            budget_s=budget_s,
+            elapsed_ms=elapsed_ms,
+            user_id=user_id,
+            channel_id=channel_id,
+        )
+        raise RunnerDownError(f"turn job {job_id} unfinished after {budget_s}s")
 
     async def health(self) -> dict[str, Any]:
         """Probe the runner's /health endpoint."""
