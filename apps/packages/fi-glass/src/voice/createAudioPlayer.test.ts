@@ -15,6 +15,7 @@ import {
   clampSeekTarget,
   type AudioElementLike,
 } from './createAudioPlayer';
+import { at } from '../test-utils/at';
 
 class FakeAudioElement implements AudioElementLike {
   src = '';
@@ -194,13 +195,13 @@ describe('createAudioPlayer', () => {
     player.dispose();
     player.load(fakeBlob());
     expect(els).toHaveLength(2);
-    expect(els[1].listenerCount('loadedmetadata')).toBe(1);
+    expect(at(els, 1).listenerCount('loadedmetadata')).toBe(1);
     expect(player.getState()).toMatchObject({
       status: 'loading',
       currentSrc: 'blob:fake-2',
     });
-    els[1].duration = 7;
-    els[1].emit('loadedmetadata');
+    at(els, 1).duration = 7;
+    at(els, 1).emit('loadedmetadata');
     expect(player.getState()).toMatchObject({ isLoading: false, duration: 7 });
   });
 

@@ -14,6 +14,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useComposerImages } from './useComposerImages';
+import { at } from '../test-utils/at';
 
 const PNG_BYTES = Uint8Array.from([0x89, 0x50, 0x4e, 0x47]);
 
@@ -26,7 +27,7 @@ describe('useComposerImages', () => {
     const { result } = renderHook(() => useComposerImages());
     await act(() => result.current.addFiles([pngFile()]));
     await waitFor(() => expect(result.current.drafts).toHaveLength(1));
-    const draft = result.current.drafts[0];
+    const draft = at(result.current.drafts, 0);
     expect(draft.mediaType).toBe('image/png');
     expect(draft.name).toBe('foto.png');
     expect(draft.dataUrl).toBe(`data:image/png;base64,${draft.data}`);
@@ -59,7 +60,7 @@ describe('useComposerImages', () => {
     const { result } = renderHook(() => useComposerImages());
     await act(() => result.current.addFiles([pngFile('a.png'), pngFile('b.png')]));
     await waitFor(() => expect(result.current.drafts).toHaveLength(2));
-    act(() => result.current.remove(result.current.drafts[0].id));
+    act(() => result.current.remove(at(result.current.drafts, 0).id));
     expect(result.current.drafts.map((d) => d.name)).toEqual(['b.png']);
     act(() => result.current.clear());
     expect(result.current.drafts).toHaveLength(0);
@@ -97,7 +98,7 @@ describe('useComposerImages — an encode in flight (FIGLASS-STATE-RESIDUALS-1 #
     const release: Array<() => void> = [];
     const Real = globalThis.FileReader;
     class SlowReader extends Real {
-      readAsDataURL(blob: Blob) {
+      override readAsDataURL(blob: Blob) {
         release.push(() => super.readAsDataURL(blob));
       }
     }

@@ -27,16 +27,16 @@ export interface AvailabilityEditorProps extends AvailabilityTabProps {
 }
 
 export function AvailabilityEditor({ form, disabled, zone, tabs = ALL_TABS, theme = 'dark' }: AvailabilityEditorProps) {
-  const [active, setActive] = useState(tabs[0]);
+  const [active, setActive] = useState<AvailabilityTab>(tabs[0] ?? 'weekly');
   const id = useId();
   const tabId = (tab: AvailabilityTab) => `${id}-${tab}`;
   const { Panel } = TABS[active];
 
   const moveWithArrows = (event: KeyboardEvent) => {
     const step = ARROW_STEP[event.key];
-    if (!step) return;
+    const next = step ? tabs[(tabs.indexOf(active) + step + tabs.length) % tabs.length] : undefined;
+    if (!next) return;
     event.preventDefault();
-    const next = tabs[(tabs.indexOf(active) + step + tabs.length) % tabs.length];
     setActive(next);
     document.getElementById(tabId(next))?.focus();
   };

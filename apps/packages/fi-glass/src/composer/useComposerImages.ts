@@ -99,8 +99,8 @@ function readAsDataUrl(file: Blob): Promise<string> {
 }
 
 function splitDataUrl(dataUrl: string): { mediaType: string; data: string } | null {
-  const match = /^data:([^;,]+);base64,(.+)$/.exec(dataUrl);
-  return match ? { mediaType: match[1], data: match[2] } : null;
+  const [, mediaType, data] = /^data:([^;,]+);base64,(.+)$/.exec(dataUrl) ?? [];
+  return mediaType && data ? { mediaType, data } : null;
 }
 
 /**

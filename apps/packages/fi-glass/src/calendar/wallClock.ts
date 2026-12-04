@@ -31,7 +31,7 @@ function readingAsUtc(wall: string | Date): number {
   if (wall instanceof Date) return wall.getTime();
   const match = WALL_READING.exec(wall);
   if (!match) throw new RangeError(`Not a wall-clock reading: ${wall}`);
-  const [, year, month, day, hour, minute, second = '0'] = match;
+  const [, year = '', month = '', day = '', hour = '', minute = '', second = '0'] = match;
   return Date.UTC(+year, +month - 1, +day, +hour, +minute, +second);
 }
 

@@ -95,8 +95,8 @@ export function useEdgeSwipe({
     };
 
     const handleStart = (event: TouchEvent): void => {
-      if (gestureRef.current || event.touches.length !== 1) return;
       const touch = event.touches[0];
+      if (gestureRef.current || event.touches.length !== 1 || !touch) return;
       if (!isOpen && touch.clientX > edgeSize) return;
       gestureRef.current = {
         id: touch.identifier,

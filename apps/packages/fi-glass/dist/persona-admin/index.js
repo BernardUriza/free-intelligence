@@ -5,7 +5,7 @@ import {
   AdminButton,
   AdminSheet,
   ensureAdminKitStyle
-} from "../chunk-XOPBL7MH.js";
+} from "../chunk-54S6GFSO.js";
 import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
@@ -520,8 +520,9 @@ function PersonaSheet({ header, footer, ...rest }) {
 import { Fragment, jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 function startingValues(initialValues, modelOptions, voiceOptions) {
   const values = { ...DEFAULT_PERSONA_VALUES, ...initialValues };
-  if (!initialValues?.model && modelOptions.length && !modelOptions.some((o) => o.value === values.model)) {
-    values.model = modelOptions[0].value;
+  const firstModel = modelOptions[0];
+  if (!initialValues?.model && firstModel && !modelOptions.some((o) => o.value === values.model)) {
+    values.model = firstModel.value;
   }
   if (initialValues?.voice === void 0 && !voiceOptions.some((o) => o.value === values.voice)) {
     values.voice = null;

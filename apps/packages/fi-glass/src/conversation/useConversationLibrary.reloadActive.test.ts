@@ -16,6 +16,7 @@ import type {
 } from '@free-intelligence/core';
 import { summarizeConversation } from '@free-intelligence/core';
 import { useConversationLibrary } from './useConversationLibrary';
+import { at } from '../test-utils/at';
 
 const ID = 'conv-1';
 const T0 = '2026-09-12T00:00:00.000Z';
@@ -108,7 +109,7 @@ describe('useConversationLibrary — reloadActive', () => {
     expect(result.current.activeMessages[1]).toEqual(appended);
     expect(result.current.activeRecord?.updatedAt).toBe(T1);
     expect(list.mock.calls.length).toBe(listCalls + 1);
-    expect(result.current.conversations[0].preview).toBe(appended.content);
+    expect(at(result.current.conversations, 0).preview).toBe(appended.content);
   });
 
   it('a stored record that vanished refreshes the list and throws like switchConversation', async () => {

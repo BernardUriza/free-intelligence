@@ -217,7 +217,7 @@ interface ModelTestStage {
     /** Milliseconds after the test starts at which this stage is shown. */
     delay: number;
 }
-declare function modelTestStages(model: LLMModel): ModelTestStage[];
+declare function modelTestStages(model: LLMModel): [ModelTestStage, ...ModelTestStage[]];
 interface ModelTestState {
     model: LLMModel | null;
     running: boolean;

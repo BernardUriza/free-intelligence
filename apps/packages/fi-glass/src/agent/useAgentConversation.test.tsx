@@ -20,6 +20,7 @@ import { act, render, cleanup } from '@testing-library/react';
 import { useEffect, useState } from 'react';
 import type { AgentHook, AgentSendMeta, AgentTurnState, ChatMessage } from '@free-intelligence/core';
 import { useAgentConversation, type AgentConversation } from './useAgentConversation';
+import { at } from '../test-utils/at';
 
 const AGENT_AUTHOR = { id: 'og118', name: 'og118', symbol: 'og' };
 
@@ -563,7 +564,7 @@ describe('useAgentConversation — client-supplied history for storeless continu
     act(() => ref.current!.send('han ganado otro!'));
 
     expect(send).toHaveBeenCalledWith('han ganado otro!', { history: seed });
-    const meta = send.mock.calls[0][1] as { history: ChatMessage[] };
+    const meta = at(send.mock.calls, 0)[1] as { history: ChatMessage[] };
     expect(meta.history.some((m) => m.content === 'han ganado otro!')).toBe(false);
   });
 
@@ -636,7 +637,7 @@ describe('persist failure — a save that fails may NOT fail in silence', () => 
     });
 
     // It retried the whole confirmed thread (user + assistant), not a fragment.
-    const lastCall = onMessagesChange.mock.calls[onMessagesChange.mock.calls.length - 1];
+    const lastCall = at(onMessagesChange.mock.calls, -1);
     expect(lastCall[0]).toHaveLength(2);
     expect(ref.current!.persistError).toBeNull();
   });

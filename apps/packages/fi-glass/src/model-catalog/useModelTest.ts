@@ -12,7 +12,7 @@ export interface ModelTestStage {
   delay: number;
 }
 
-export function modelTestStages(model: LLMModel): ModelTestStage[] {
+export function modelTestStages(model: LLMModel): [ModelTestStage, ...ModelTestStage[]] {
   if (isLocalProvider(model.provider)) {
     return [
       { title: `Probando ${model.label}...`, text: 'Iniciando conexión con Ollama', delay: 0 },

@@ -85,7 +85,6 @@ describe('reducer + effects integration (barge-in cuts TTS)', () => {
   });
 
   it('full happy turn fires transcribe -> agent -> speak in order', () => {
-    const driver = mockDriver();
     const order: string[] = [];
     const d: ResonanceDriver = {
       ...mockDriver(),

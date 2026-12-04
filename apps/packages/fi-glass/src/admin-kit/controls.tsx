@@ -63,12 +63,12 @@ const FOCUSABLE =
 function trapTab(e: ReactKeyboardEvent<HTMLDivElement>) {
   if (e.key !== 'Tab' || (e.target as HTMLElement).closest('[role="dialog"]') !== e.currentTarget) return;
   const items = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
-  if (items.length === 0) {
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) {
     e.preventDefault();
     return;
   }
-  const first = items[0];
-  const last = items[items.length - 1];
   const active = document.activeElement;
   if (e.shiftKey && (active === first || active === e.currentTarget)) {
     e.preventDefault();

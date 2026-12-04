@@ -534,8 +534,8 @@ function readAsDataUrl(file) {
   });
 }
 function splitDataUrl(dataUrl) {
-  const match = /^data:([^;,]+);base64,(.+)$/.exec(dataUrl);
-  return match ? { mediaType: match[1], data: match[2] } : null;
+  const [, mediaType, data] = /^data:([^;,]+);base64,(.+)$/.exec(dataUrl) ?? [];
+  return mediaType && data ? { mediaType, data } : null;
 }
 async function downscale(file) {
   if (typeof document === "undefined" || typeof createImageBitmap !== "function") return null;
@@ -1000,4 +1000,4 @@ export {
   ActionMenu,
   ComposerActions
 };
-//# sourceMappingURL=chunk-3JKDLBMF.js.map
+//# sourceMappingURL=chunk-RHPNBMPV.js.map

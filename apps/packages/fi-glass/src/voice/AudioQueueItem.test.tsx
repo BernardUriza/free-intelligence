@@ -8,6 +8,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { AudioQueueItem } from './AudioQueueItem';
 import type { AudioArtifact } from './audioArtifact';
+import { at } from '../test-utils/at';
 
 const artifact: AudioArtifact = {
   id: 'a1',
@@ -48,7 +49,7 @@ describe('<AudioQueueItem> playback cleanup', () => {
     expect(FakeAudio.made).toHaveLength(1);
 
     unmount();
-    expect(FakeAudio.made[0].pause).toHaveBeenCalled();
+    expect(at(FakeAudio.made, 0).pause).toHaveBeenCalled();
     expect(revoke).toHaveBeenCalledWith('blob:clip-1');
     revoke.mockRestore();
   });

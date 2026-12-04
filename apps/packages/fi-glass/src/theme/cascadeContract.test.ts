@@ -7,11 +7,12 @@ import { join } from 'node:path';
 import { ensureTouchTargetStyle } from '../shell/touchTarget';
 import { ensureResourceStyle } from '../resource/resourceStyle';
 import { ensureComposerActionStyle } from '../composer/composerActionStyle';
+import { at } from '../test-utils/at';
 
 const glassChatCss = readFileSync(join(__dirname, 'glass-chat.css'), 'utf8');
 const injected = (id: string) => document.getElementById(id)?.textContent ?? '';
 const ruleOf = (css: string, declaration: string) =>
-  css.split(declaration)[0].split('\n').reverse().find((line) => line.includes('{')) ?? '';
+  at(css.split(declaration), 0).split('\n').reverse().find((line) => line.includes('{')) ?? '';
 
 beforeAll(() => {
   ensureTouchTargetStyle();

@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import { clearMediaQueryCache } from '../shell/useMediaQuery';
 import { AgentWorkspaceShell } from './AgentWorkspaceShell';
+import { at } from '../test-utils/at';
 
 const PANEL_WIDTH = 280;
 
@@ -79,14 +80,14 @@ function drag(
   { elapsedMs = 600 }: { elapsedMs?: number } = {},
 ) {
   const node = root(container);
-  const [[x0, y0]] = path;
+  const [x0, y0] = at(path, 0);
   const t0 = Date.now();
   const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(t0);
   fireEvent.touchStart(node, { touches: [touch(x0, y0)] });
   for (const [x, y] of path.slice(1)) {
     fireEvent.touchMove(node, { touches: [touch(x, y)] });
   }
-  const [xEnd, yEnd] = path[path.length - 1];
+  const [xEnd, yEnd] = at(path, -1);
   nowSpy.mockReturnValue(t0 + elapsedMs);
   fireEvent.touchEnd(node, { changedTouches: [touch(xEnd, yEnd)] });
   nowSpy.mockRestore();

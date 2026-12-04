@@ -5,7 +5,7 @@ import {
   AdminButton,
   AdminSheet,
   ensureAdminKitStyle
-} from "../chunk-XOPBL7MH.js";
+} from "../chunk-54S6GFSO.js";
 import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
@@ -948,12 +948,11 @@ function useCatalogKeyboardNavigation({ open, models, installing, onInstall }) {
       if (!ownsKey(e.target)) return;
       const total = models.length;
       if (total === 0) return;
-      if (e.key === "ArrowDown") {
+      const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      const target = step === 0 ? void 0 : models[(selectedIndex + step + total) % total];
+      if (target) {
         e.preventDefault();
-        setSelectedId(models[(selectedIndex + 1) % total].id);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedId(models[(selectedIndex - 1 + total) % total].id);
+        setSelectedId(target.id);
       } else if (e.key === "Enter" && selectedIndex >= 0) {
         const model = models[selectedIndex];
         if (model && !model.is_installed && !(model.id in installing)) {

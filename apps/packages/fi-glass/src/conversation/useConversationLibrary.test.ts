@@ -16,6 +16,7 @@ import type {
 } from '@free-intelligence/core';
 import { summarizeConversation } from '@free-intelligence/core';
 import { useConversationLibrary } from './useConversationLibrary';
+import { at } from '../test-utils/at';
 
 function makeFakeLibrary(): ConversationLibrary {
   const mem = new Map<string, ConversationRecord>();
@@ -62,14 +63,14 @@ describe('useConversationLibrary — renameConversation', () => {
     await act(async () => {
       await result.current.persist([msg('what is the capital of mexico')]);
     });
-    expect(result.current.conversations[0].title).toBe(
+    expect(at(result.current.conversations, 0).title).toBe(
       'what is the capital of mexico',
     );
 
     await act(async () => {
       await result.current.renameConversation(ID, 'Geography qs');
     });
-    expect(result.current.conversations[0].title).toBe('Geography qs');
+    expect(at(result.current.conversations, 0).title).toBe('Geography qs');
     expect(result.current.activeRecord?.titleCustom).toBe(true);
   });
 
@@ -89,7 +90,7 @@ describe('useConversationLibrary — renameConversation', () => {
       await result.current.persist([msg('first message'), msg('second')]);
     });
     expect(result.current.activeRecord?.title).toBe('Pinned Name');
-    expect(result.current.conversations[0].title).toBe('Pinned Name');
+    expect(at(result.current.conversations, 0).title).toBe('Pinned Name');
   });
 
   it('reverts to the derived title on an empty rename', async () => {
@@ -133,21 +134,21 @@ describe('useConversationLibrary — pin & archive (CONV-ORGANIZE-1)', () => {
     await act(async () => {
       await result.current.pinConversation(ID, true);
     });
-    expect(result.current.conversations[0].pinnedAt).toBe(
+    expect(at(result.current.conversations, 0).pinnedAt).toBe(
       '2026-06-24T00:00:00.000Z',
     );
     // A new turn persists — organization flags must NOT be silently dropped.
     await act(async () => {
       await result.current.persist([msg('first'), msg('second')]);
     });
-    expect(result.current.conversations[0].pinnedAt).toBe(
+    expect(at(result.current.conversations, 0).pinnedAt).toBe(
       '2026-06-24T00:00:00.000Z',
     );
 
     await act(async () => {
       await result.current.pinConversation(ID, false);
     });
-    expect('pinnedAt' in result.current.conversations[0]).toBe(false);
+    expect('pinnedAt' in at(result.current.conversations, 0)).toBe(false);
   });
 
   it('archives (clearing any pin) and unarchives', async () => {
@@ -164,14 +165,14 @@ describe('useConversationLibrary — pin & archive (CONV-ORGANIZE-1)', () => {
     await act(async () => {
       await result.current.archiveConversation(ID, true);
     });
-    const archived = result.current.conversations[0];
+    const archived = at(result.current.conversations, 0);
     expect(archived.archivedAt).toBe('2026-06-24T00:00:00.000Z');
     expect('pinnedAt' in archived).toBe(false);
 
     await act(async () => {
       await result.current.archiveConversation(ID, false);
     });
-    expect('archivedAt' in result.current.conversations[0]).toBe(false);
+    expect('archivedAt' in at(result.current.conversations, 0)).toBe(false);
   });
 
   it('throws clearly when pinning a missing conversation', async () => {
