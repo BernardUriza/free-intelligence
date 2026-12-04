@@ -13,6 +13,11 @@ It's the PHP corner of Free Intelligence: the things a server-rendered site keep
 | `FreeIntelligence\Csv` | CSV rows that a spreadsheet won't run as formulas |
 | `FreeIntelligence\Mail` | A `Reply-To` mailbox from a name a stranger typed, safe against header forging |
 | `FreeIntelligence\Persistence` | One database seam, table gateways, a transactional mutex and a schema migrator, with explicit SQL |
+| `FreeIntelligence\Availability` | A doctor's weekly hours, exceptions and bookable slots, held to the same vectors as `@free-intelligence/core` |
+| `FreeIntelligence\Membership` | Membership terms: renewals that chain, days left, status |
+| `FreeIntelligence\Appointment` | An appointment's status and the moves the front desk may make |
+| `FreeIntelligence\Security` | Signed tokens, byte-compatible with Python's `fi_core.signed_token` |
+| `FreeIntelligence\RateLimit` | A per-key counter over a time window, on WordPress transients or in memory |
 
 ## Why one schema
 
@@ -277,6 +282,64 @@ A queued answer is typed the way a real driver's is: every value of a row comes 
 
 `FixedClock`, `MemoryVersionStore` and `Testing\MemoryMutex` are its companions for time, schema versions and locks. `SystemClock` and `FixedClock::at()` read in UTC unless you hand them a zone.
 
+## Availability, memberships and appointments
+
+These are ports, not designs. The TypeScript package `@free-intelligence/core` owns the rules; each class here is one of its files and each static method carries its function's name, with arrays where core has objects. The vectors in `free-intelligence-core/contracts/` run against both, so the PHP can't drift from the source:
+
+```php
+use FreeIntelligence\Availability\{Slots, Validation};
+use FreeIntelligence\Membership\Term;
+use FreeIntelligence\Appointment\Status;
+
+$errors = Validation::validateAvailability($availability);   // same errors, same Spanish messages as core
+if (!Validation::hasBlockingErrors($errors)) {
+    $slots = Slots::generateSlots($availability, ['from' => '2026-12-07', 'to' => '2026-12-13', 'appointments' => $taken]);
+}
+
+Term::membershipTerm(12, $today, $currentEnd);   // ['start' => ..., 'end' => ...], chained to the current end
+Status::from($row['status'])->canTransition(Status::Completed);
+```
+
+| Class | Core file |
+|---|---|
+| `Availability\Time` | `availability/time.ts`: `timeToMinutes`, `isValidDate`, `addDays`, `daysBetween`, `dayOfWeek`… |
+| `Availability\Intervals` | `availability/intervals.ts`: `mergeIntervals`, `subtractInterval`, `complementIntervals`, `findConflict`… |
+| `Availability\Validation` | `availability/validation.ts`: `validateAvailability`, `hasBlockingErrors`, `findGaps`, `slotsOverlap` |
+| `Availability\Day` | `availability/day.ts`: `hoursForDate`, `resolveDayWindows`, `resolveDay`, `applyBreak`, `isSchedulable` |
+| `Availability\Slots` | `availability/slots.ts`: `generateSlots`, `toLocalMinutes`, `fromLocalMinutes`, `slotDuration`… |
+| `Membership\Term` | `membership/term.ts`: `addMonths`, `membershipTerm`, `daysRemaining`, `membershipStatus`, `isRenewalNoticeDue` |
+| `Appointment\Status` | `appointment/index.ts`: `canTransition`, `deskTransitions` |
+
+Where core throws a `RangeError`, PHP throws a `RangeException` with the same message. Slot times are local minutes, as in core: converting instants to and from the clinic's zone is the caller's job.
+
+## Signed tokens
+
+A JSON payload with its expiry and purpose, sealed with HMAC-SHA256. A token signed here verifies in Python's `fi_core.signed_token` and the other way round; fi-core's `contracts/signed-token-vectors.json` holds both to the same bytes.
+
+```php
+use FreeIntelligence\Security\SignedToken;
+
+$token   = SignedToken::sign(['id' => 42], $key, time() + 86400, 'confirmar', $appointmentStart);
+$payload = SignedToken::verify($token, $key, 'confirmar', $appointmentStart);   // the payload, or null
+```
+
+`bind` goes into the MAC without travelling, so the token dies when the value it was bound to moves. A wrong purpose, an expired token or a broken seal all give `null`. `now: 0` checks the seal alone.
+
+## Rate limits
+
+`WindowCounter` allows a key `$max` uses per window. Every allowed use restarts the window; a denied one writes nothing.
+
+```php
+use FreeIntelligence\RateLimit\{ClientIp, TransientCounterStore, WindowCounter};
+
+$limit = new WindowCounter(new TransientCounterStore('shop_rl_'));
+if (!$limit->allows('otp|' . ClientIp::fromServer($_SERVER), 5, 15 * 60)) {
+    return new WP_Error('too_many', 'Demasiados intentos.', ['status' => 429]);
+}
+```
+
+`TransientCounterStore` names each transient `prefix . md5(key)`, so any key fits WordPress's name limit. `MemoryCounterStore` takes a `Clock` and is for tests. `ClientIp` reads `REMOTE_ADDR` only, and answers `unknown` when it isn't an address: forwarded headers are whatever the client says they are.
+
 ## Install
 
 Releases are published to a read-only mirror, so point Composer at it and pin a version:
@@ -284,7 +347,7 @@ Releases are published to a read-only mirror, so point Composer at it and pin a 
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/BernardUriza/fi-php" }],
-    "require": { "free-intelligence/fi-php": "0.5.0" }
+    "require": { "free-intelligence/fi-php": "0.6.0" }
 }
 ```
 

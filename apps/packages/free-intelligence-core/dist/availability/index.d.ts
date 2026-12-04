@@ -66,6 +66,31 @@ declare function daysBetween(from: CalendarDate, to: CalendarDate): number;
 /** As JavaScript counts it: 0 is Sunday. */
 declare function dayOfWeek(date: CalendarDate): number;
 
+/** The zone a clinic keeps when it names none. */
+declare const DEFAULT_CLINIC_ZONE = "America/Mexico_City";
+/**
+ * The clinic's IANA zone: the default when none is given, the value itself when it is a zone.
+ *
+ * @throws RangeError when `value` is not an IANA zone, so a typo in configuration fails loudly
+ */
+declare function clinicZone(value?: string | null): string;
+/** How a calendar day reads: `long` "Martes, 15 de diciembre", `short` "Mar, 15 de dic de 2026", `plain` "15 de diciembre de 2026", `month` "Diciembre de 2026". */
+type CalendarDateStyle = 'long' | 'short' | 'plain' | 'month';
+/**
+ * A calendar day in Mexican Spanish, capitalized. The day is a wall date, so no zone moves it.
+ *
+ * @param date `YYYY-MM-DD`
+ * @param style see {@link CalendarDateStyle}
+ */
+declare function formatCalendarDate(date: CalendarDate, style: CalendarDateStyle): string;
+/**
+ * An instant as the clinic's clock reads it: "mar 15 de dic, 10:30 a.m.".
+ *
+ * @param instant an ISO string or a Date
+ * @param zone the clinic's IANA zone, see {@link clinicZone}
+ */
+declare function formatClinicDateTime(instant: string | Date, zone: string): string;
+
 declare function slotsOverlap(a: WeeklySlot, b: WeeklySlot): boolean;
 declare function validateAvailability(availability: DoctorAvailability): AvailabilityError[];
 declare function hasBlockingErrors(errors: AvailabilityError[]): boolean;
@@ -176,4 +201,4 @@ declare function hourlyCapacity(rules: SchedulingRules): number | null;
  */
 declare function generateSlots(availability: DoctorAvailability, query: SlotQuery): BookableSlot[];
 
-export { AVAILABILITY_TEMPLATES, AVAILABILITY_VERSION, AvailabilityError, AvailabilityTemplate, type BookableSlot, COMMON_EXCEPTION_REASONS, CalendarDate, DAYS_OF_WEEK, DEFAULT_BREAK_END, DEFAULT_BREAK_START, DEFAULT_RULES, DEFAULT_WORK_END, DEFAULT_WORK_START, type DateHours, DateOverride, type DayHours, type DayResolution, type DayWindow, type DayWindowSource, type DayWindows, DoctorAvailability, type Interval, MINUTES_PER_DAY, SLOT_DURATION_CHOICES, type ScheduleGap, SchedulingRules, type SlotQuery, TimeOfDay, WEEKDAYS, WEEKEND, WeekSchedule, WeeklySlot, addDays, applyBreak, availabilityFromWeek, calendarDateIn, complementIntervals, dayOfWeek, daysBetween, emptyAvailability, findConflict, findGaps, fromLocalMinutes, generateSlots, groupByDay, hasBlockingErrors, hourlyCapacity, hoursForDate, intervalsOverlap, isEndAfterStart, isSchedulable, isValidDate, isValidTime, mergeIntervals, minutesToTime, resolveDay, resolveDayWindows, slotBuffer, slotDuration, slotsOverlap, subtractInterval, suggestNextSlot, timeToMinutes, toCalendarDate, toLocalMinutes, validateAvailability, weeklyHours, workingDays };
+export { AVAILABILITY_TEMPLATES, AVAILABILITY_VERSION, AvailabilityError, AvailabilityTemplate, type BookableSlot, COMMON_EXCEPTION_REASONS, CalendarDate, type CalendarDateStyle, DAYS_OF_WEEK, DEFAULT_BREAK_END, DEFAULT_BREAK_START, DEFAULT_CLINIC_ZONE, DEFAULT_RULES, DEFAULT_WORK_END, DEFAULT_WORK_START, type DateHours, DateOverride, type DayHours, type DayResolution, type DayWindow, type DayWindowSource, type DayWindows, DoctorAvailability, type Interval, MINUTES_PER_DAY, SLOT_DURATION_CHOICES, type ScheduleGap, SchedulingRules, type SlotQuery, TimeOfDay, WEEKDAYS, WEEKEND, WeekSchedule, WeeklySlot, addDays, applyBreak, availabilityFromWeek, calendarDateIn, clinicZone, complementIntervals, dayOfWeek, daysBetween, emptyAvailability, findConflict, findGaps, formatCalendarDate, formatClinicDateTime, fromLocalMinutes, generateSlots, groupByDay, hasBlockingErrors, hourlyCapacity, hoursForDate, intervalsOverlap, isEndAfterStart, isSchedulable, isValidDate, isValidTime, mergeIntervals, minutesToTime, resolveDay, resolveDayWindows, slotBuffer, slotDuration, slotsOverlap, subtractInterval, suggestNextSlot, timeToMinutes, toCalendarDate, toLocalMinutes, validateAvailability, weeklyHours, workingDays };

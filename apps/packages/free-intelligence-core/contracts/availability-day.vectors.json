@@ -1,0 +1,3119 @@
+{
+ "description": "each case calls the named availability function with args; expected holds its result or the RangeError it throws",
+ "cases": [
+  {
+   "name": "add-days-across-year",
+   "operation": "addDays",
+   "args": [
+    "2024-12-30",
+    3
+   ],
+   "expected": {
+    "result": "2025-01-02"
+   }
+  },
+  {
+   "name": "add-days-back-leap",
+   "operation": "addDays",
+   "args": [
+    "2024-03-01",
+    -1
+   ],
+   "expected": {
+    "result": "2024-02-29"
+   }
+  },
+  {
+   "name": "add-days-invalid-date",
+   "operation": "addDays",
+   "args": [
+    "2025-02-30",
+    1
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "Invalid calendar date: 2025-02-30"
+    }
+   }
+  },
+  {
+   "name": "days-between-forward",
+   "operation": "daysBetween",
+   "args": [
+    "2025-01-01",
+    "2025-03-01"
+   ],
+   "expected": {
+    "result": 59
+   }
+  },
+  {
+   "name": "days-between-backward",
+   "operation": "daysBetween",
+   "args": [
+    "2025-03-01",
+    "2025-01-01"
+   ],
+   "expected": {
+    "result": -59
+   }
+  },
+  {
+   "name": "day-of-week-monday",
+   "operation": "dayOfWeek",
+   "args": [
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "name": "day-of-week-sunday",
+   "operation": "dayOfWeek",
+   "args": [
+    "2025-01-05"
+   ],
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "name": "to-local-minutes",
+   "operation": "toLocalMinutes",
+   "args": [
+    "1970-01-02",
+    30
+   ],
+   "expected": {
+    "result": 1470
+   }
+  },
+  {
+   "name": "to-local-minutes-default",
+   "operation": "toLocalMinutes",
+   "args": [
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": 28935360
+   }
+  },
+  {
+   "name": "from-local-minutes",
+   "operation": "fromLocalMinutes",
+   "args": [
+    28935930
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-06",
+     "minute": 570
+    }
+   }
+  },
+  {
+   "name": "from-local-minutes-midnight",
+   "operation": "fromLocalMinutes",
+   "args": [
+    28935360
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-06",
+     "minute": 0
+    }
+   }
+  },
+  {
+   "name": "overlap-shared",
+   "operation": "intervalsOverlap",
+   "args": [
+    {
+     "start": 0,
+     "end": 10
+    },
+    {
+     "start": 5,
+     "end": 15
+    }
+   ],
+   "expected": {
+    "result": true
+   }
+  },
+  {
+   "name": "overlap-touching",
+   "operation": "intervalsOverlap",
+   "args": [
+    {
+     "start": 0,
+     "end": 10
+    },
+    {
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expected": {
+    "result": false
+   }
+  },
+  {
+   "name": "merge-overlap-touch-order",
+   "operation": "mergeIntervals",
+   "args": [
+    [
+     {
+      "start": 600,
+      "end": 700,
+      "source": "weekly"
+     },
+     {
+      "start": 100,
+      "end": 200,
+      "source": "weekly"
+     },
+     {
+      "start": 200,
+      "end": 300,
+      "source": "spillover"
+     },
+     {
+      "start": 650,
+      "end": 660,
+      "source": "override"
+     }
+    ]
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 100,
+      "end": 300,
+      "source": "weekly"
+     },
+     {
+      "start": 600,
+      "end": 700,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "subtract-middle",
+   "operation": "subtractInterval",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ],
+    {
+     "start": 780,
+     "end": 840
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 540,
+      "end": 780,
+      "source": "weekly"
+     },
+     {
+      "start": 840,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "subtract-edge-and-miss",
+   "operation": "subtractInterval",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 600
+     },
+     {
+      "start": 700,
+      "end": 800
+     }
+    ],
+    {
+     "start": 500,
+     "end": 560
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 560,
+      "end": 600
+     },
+     {
+      "start": 700,
+      "end": 800
+     }
+    ]
+   }
+  },
+  {
+   "name": "subtract-whole",
+   "operation": "subtractInterval",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 600
+     }
+    ],
+    {
+     "start": 500,
+     "end": 700
+    }
+   ],
+   "expected": {
+    "result": []
+   }
+  },
+  {
+   "name": "complement-inside-bounds",
+   "operation": "complementIntervals",
+   "args": [
+    [
+     {
+      "start": 60,
+      "end": 120
+     },
+     {
+      "start": 100,
+      "end": 200
+     },
+     {
+      "start": 1400,
+      "end": 1500
+     }
+    ],
+    {
+     "start": 0,
+     "end": 1440
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 0,
+      "end": 60
+     },
+     {
+      "start": 200,
+      "end": 1400
+     }
+    ]
+   }
+  },
+  {
+   "name": "complement-empty",
+   "operation": "complementIntervals",
+   "args": [
+    [],
+    {
+     "start": 0,
+     "end": 1440
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 0,
+      "end": 1440
+     }
+    ]
+   }
+  },
+  {
+   "name": "conflict-first",
+   "operation": "findConflict",
+   "args": [
+    [
+     {
+      "start": 0,
+      "end": 30,
+      "id": 1
+     },
+     {
+      "start": 60,
+      "end": 90,
+      "id": 2
+     }
+    ],
+    {
+     "start": 75,
+     "end": 80
+    }
+   ],
+   "expected": {
+    "result": {
+     "start": 60,
+     "end": 90,
+     "id": 2
+    }
+   }
+  },
+  {
+   "name": "conflict-none",
+   "operation": "findConflict",
+   "args": [
+    [
+     {
+      "start": 0,
+      "end": 30,
+      "id": 1
+     }
+    ],
+    {
+     "start": 30,
+     "end": 60
+    }
+   ],
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "name": "conflict-not-advancing",
+   "operation": "findConflict",
+   "args": [
+    [],
+    {
+     "start": 30,
+     "end": 30
+    }
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "An interval must end after it starts"
+    }
+   }
+  },
+  {
+   "name": "conflict-inverted",
+   "operation": "findConflict",
+   "args": [
+    [],
+    {
+     "start": 30,
+     "end": 0
+    }
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "An interval must end after it starts"
+    }
+   }
+  },
+  {
+   "name": "hours-weekly",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-06",
+     "source": "weekly",
+     "closed": false,
+     "hours": [
+      {
+       "start": "09:00",
+       "end": "13:00"
+      },
+      {
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [],
+     "slots": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "hours-weekday-without-slots",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-07"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-07",
+     "source": "weekly",
+     "closed": true,
+     "hours": [],
+     "overrides": [],
+     "slots": []
+    }
+   }
+  },
+  {
+   "name": "hours-override-closed",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-13"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-13",
+     "source": "override",
+     "closed": true,
+     "hours": [],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      }
+     ],
+     "slots": []
+    }
+   }
+  },
+  {
+   "name": "hours-override-open",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-20"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-20",
+     "source": "override",
+     "closed": false,
+     "hours": [
+      {
+       "start": "10:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      }
+     ],
+     "slots": []
+    }
+   }
+  },
+  {
+   "name": "hours-override-blank-is-closed",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-27"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-27",
+     "source": "override",
+     "closed": true,
+     "hours": [],
+     "overrides": [
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      }
+     ],
+     "slots": []
+    }
+   }
+  },
+  {
+   "name": "hours-two-overrides-same-date",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-02-03"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-02-03",
+     "source": "override",
+     "closed": false,
+     "hours": [
+      {
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "start": "12:00",
+       "end": "13:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      }
+     ],
+     "slots": []
+    }
+   }
+  },
+  {
+   "name": "hours-one-closing-override-closes-the-date",
+   "operation": "hoursForDate",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00",
+       "label": "Mañana"
+      },
+      {
+       "day": 1,
+       "start": "16:00",
+       "end": "20:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Congreso"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      },
+      {
+       "date": "2025-01-27",
+       "fullDayClosed": false
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-03",
+       "fullDayClosed": false,
+       "start": "12:00",
+       "end": "13:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-02-10"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-02-10",
+     "source": "override",
+     "closed": true,
+     "hours": [],
+     "overrides": [
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-02-10",
+       "fullDayClosed": true
+      }
+     ],
+     "slots": []
+    }
+   }
+  },
+  {
+   "name": "windows-24-00-and-seconds",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "18:00:00",
+      "end": "24:00"
+     }
+    ]
+   ],
+   "expected": {
+    "result": {
+     "windows": [
+      {
+       "start": 1080,
+       "end": 1440,
+       "source": "weekly"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 1080
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 360
+    }
+   }
+  },
+  {
+   "name": "windows-overnight-spills",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "22:00",
+      "end": "02:00"
+     }
+    ],
+    "weekly",
+    []
+   ],
+   "expected": {
+    "result": {
+     "windows": [
+      {
+       "start": 1320,
+       "end": 1440,
+       "source": "weekly"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 1320
+      }
+     ],
+     "spilloverNext": [
+      {
+       "start": 0,
+       "end": 120
+      }
+     ],
+     "mergesApplied": false,
+     "totalMinutes": 120
+    }
+   }
+  },
+  {
+   "name": "windows-end-equals-start-is-24h",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "09:00",
+      "end": "09:00"
+     }
+    ]
+   ],
+   "expected": {
+    "result": {
+     "windows": [
+      {
+       "start": 540,
+       "end": 1440,
+       "source": "weekly"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 540
+      }
+     ],
+     "spilloverNext": [
+      {
+       "start": 0,
+       "end": 540
+      }
+     ],
+     "mergesApplied": false,
+     "totalMinutes": 900
+    }
+   }
+  },
+  {
+   "name": "windows-with-spillover-merge",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "01:00",
+      "end": "05:00"
+     }
+    ],
+    "override",
+    [
+     {
+      "start": 0,
+      "end": 120
+     }
+    ]
+   ],
+   "expected": {
+    "result": {
+     "windows": [
+      {
+       "start": 0,
+       "end": 300,
+       "source": "spillover"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 300,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": true,
+     "totalMinutes": 300
+    }
+   }
+  },
+  {
+   "name": "windows-start-24-throws",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "24:00",
+      "end": "02:00"
+     }
+    ]
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "Invalid start time: \"24:00\" (expected HH:mm)"
+    }
+   }
+  },
+  {
+   "name": "windows-short-start-throws",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "9",
+      "end": "13:00"
+     }
+    ]
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "Invalid start time: \"9\" (expected HH:mm)"
+    }
+   }
+  },
+  {
+   "name": "windows-blank-end-throws",
+   "operation": "resolveDayWindows",
+   "args": [
+    [
+     {
+      "start": "09:00",
+      "end": ""
+     }
+    ]
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "Invalid end time: \"\" (expected HH:mm)"
+    }
+   }
+  },
+  {
+   "name": "day-merges-touching-slots",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00"
+      },
+      {
+       "day": 1,
+       "start": "13:00",
+       "end": "17:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-06",
+     "windows": [
+      {
+       "start": 540,
+       "end": 1020,
+       "source": "weekly"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 540
+      },
+      {
+       "start": 1020,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": true,
+     "totalMinutes": 480,
+     "fullDayOff": false
+    }
+   }
+  },
+  {
+   "name": "day-override-closed",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 2,
+       "start": "08:00",
+       "end": "16:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-07",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-07"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-07",
+     "windows": [],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 0,
+     "fullDayOff": true
+    }
+   }
+  },
+  {
+   "name": "day-weekday-without-slots",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00"
+      },
+      {
+       "day": 1,
+       "start": "13:00",
+       "end": "17:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-07"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-07",
+     "windows": [],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 0,
+     "fullDayOff": true
+    }
+   }
+  },
+  {
+   "name": "day-overnight-evening",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "22:00",
+       "end": "02:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-08"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-08",
+     "windows": [
+      {
+       "start": 1320,
+       "end": 1440,
+       "source": "weekly"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 1320
+      }
+     ],
+     "spilloverNext": [
+      {
+       "start": 0,
+       "end": 120
+      }
+     ],
+     "mergesApplied": false,
+     "totalMinutes": 120,
+     "fullDayOff": false
+    }
+   }
+  },
+  {
+   "name": "day-overnight-next-morning",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "22:00",
+       "end": "02:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-09",
+    [
+     {
+      "start": 0,
+      "end": 120
+     }
+    ]
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-09",
+     "windows": [
+      {
+       "start": 0,
+       "end": 120,
+       "source": "spillover"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 120,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 120,
+     "fullDayOff": false
+    }
+   }
+  },
+  {
+   "name": "day-closing-override-drops-spillover",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "22:00",
+       "end": "02:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-09",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-09",
+    [
+     {
+      "start": 0,
+      "end": 120
+     }
+    ]
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-09",
+     "windows": [],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 0,
+     "fullDayOff": true
+    }
+   }
+  },
+  {
+   "name": "day-open-override-keeps-spillover",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "22:00",
+       "end": "02:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-09",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "12:00"
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-09",
+    [
+     {
+      "start": 0,
+      "end": 120
+     }
+    ]
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-09",
+     "windows": [
+      {
+       "start": 0,
+       "end": 120,
+       "source": "spillover"
+      },
+      {
+       "start": 600,
+       "end": 720,
+       "source": "override"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 120,
+       "end": 600
+      },
+      {
+       "start": 720,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 240,
+     "fullDayOff": false
+    }
+   }
+  },
+  {
+   "name": "day-does-not-subtract-the-break",
+   "operation": "resolveDay",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "18:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "breakStart": "13:00",
+      "breakEnd": "14:00"
+     }
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": {
+     "date": "2025-01-06",
+     "windows": [
+      {
+       "start": 540,
+       "end": 1080,
+       "source": "weekly"
+      }
+     ],
+     "nonWorking": [
+      {
+       "start": 0,
+       "end": 540
+      },
+      {
+       "start": 1080,
+       "end": 1440
+      }
+     ],
+     "spilloverNext": [],
+     "mergesApplied": false,
+     "totalMinutes": 540,
+     "fullDayOff": false
+    }
+   }
+  },
+  {
+   "name": "break-taken-out",
+   "operation": "applyBreak",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ],
+    {
+     "breakStart": "13:00",
+     "breakEnd": "14:00"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 540,
+      "end": 780,
+      "source": "weekly"
+     },
+     {
+      "start": 840,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "break-incomplete-ignored",
+   "operation": "applyBreak",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ],
+    {
+     "breakStart": "13:00"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "break-unreadable-ignored",
+   "operation": "applyBreak",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ],
+    {
+     "breakStart": "13:00",
+     "breakEnd": "25:00"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "break-inverted-ignored",
+   "operation": "applyBreak",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ],
+    {
+     "breakStart": "14:00",
+     "breakEnd": "13:00"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "break-outside-windows",
+   "operation": "applyBreak",
+   "args": [
+    [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ],
+    {
+     "breakStart": "06:00",
+     "breakEnd": "07:00"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "start": 540,
+      "end": 1080,
+      "source": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "schedulable-empty",
+   "operation": "isSchedulable",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": false
+   }
+  },
+  {
+   "name": "schedulable-weekly",
+   "operation": "isSchedulable",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "13:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": true
+   }
+  },
+  {
+   "name": "schedulable-overnight-only-is-not",
+   "operation": "isSchedulable",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "13:00",
+       "end": "09:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": false
+   }
+  },
+  {
+   "name": "schedulable-dated-today",
+   "operation": "isSchedulable",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [],
+     "overrides": [
+      {
+       "date": "2025-01-06",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": true
+   }
+  },
+  {
+   "name": "schedulable-dated-past",
+   "operation": "isSchedulable",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [],
+     "overrides": [
+      {
+       "date": "2025-01-05",
+       "fullDayClosed": false,
+       "start": "10:00",
+       "end": "11:00"
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": false
+   }
+  },
+  {
+   "name": "schedulable-closed-only",
+   "operation": "isSchedulable",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [],
+     "overrides": [
+      {
+       "date": "2025-01-06",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {}
+    },
+    "2025-01-06"
+   ],
+   "expected": {
+    "result": false
+   }
+  },
+  {
+   "name": "duration-default",
+   "operation": "slotDuration",
+   "args": [
+    {}
+   ],
+   "expected": {
+    "result": 15
+   }
+  },
+  {
+   "name": "duration-floor",
+   "operation": "slotDuration",
+   "args": [
+    {
+     "minSlotDuration": 2
+    }
+   ],
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "name": "duration-set",
+   "operation": "slotDuration",
+   "args": [
+    {
+     "minSlotDuration": 45
+    }
+   ],
+   "expected": {
+    "result": 45
+   }
+  },
+  {
+   "name": "buffer-default",
+   "operation": "slotBuffer",
+   "args": [
+    {}
+   ],
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "name": "buffer-negative",
+   "operation": "slotBuffer",
+   "args": [
+    {
+     "bufferBetweenAppointments": -5
+    }
+   ],
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "name": "buffer-set",
+   "operation": "slotBuffer",
+   "args": [
+    {
+     "bufferBetweenAppointments": 10
+    }
+   ],
+   "expected": {
+    "result": 10
+   }
+  },
+  {
+   "name": "capacity-unset",
+   "operation": "hourlyCapacity",
+   "args": [
+    {}
+   ],
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "name": "capacity-zero",
+   "operation": "hourlyCapacity",
+   "args": [
+    {
+     "maxPatientsPerHour": 0
+    }
+   ],
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "name": "capacity-set",
+   "operation": "hourlyCapacity",
+   "args": [
+    {
+     "maxPatientsPerHour": 3
+    }
+   ],
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "name": "slots-step-by-duration",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 570,
+      "end": 600
+     },
+     {
+      "date": "2025-01-06",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-06",
+      "start": 630,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-range-skips-days-off",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-05",
+     "to": "2025-01-13"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 570,
+      "end": 600
+     },
+     {
+      "date": "2025-01-06",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-06",
+      "start": 630,
+      "end": 660
+     },
+     {
+      "date": "2025-01-13",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-13",
+      "start": 570,
+      "end": 600
+     },
+     {
+      "date": "2025-01-13",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-13",
+      "start": 630,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-inverted-range",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-13",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "result": []
+   }
+  },
+  {
+   "name": "slots-buffer-between",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30,
+      "bufferBetweenAppointments": 10
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 580,
+      "end": 610
+     },
+     {
+      "date": "2025-01-06",
+      "start": 620,
+      "end": 650
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-buffer-around-appointment",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30,
+      "bufferBetweenAppointments": 10
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "appointments": [
+      {
+       "start": 28935940,
+       "end": 28935970
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 620,
+      "end": 650
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-appointment-blocks",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "appointments": [
+      {
+       "start": 28935930,
+       "end": 28935960
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-06",
+      "start": 630,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-busy-without-buffer",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30,
+      "bufferBetweenAppointments": 10
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "busy": [
+      {
+       "start": 28935975,
+       "end": 28935980
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 580,
+      "end": 610
+     },
+     {
+      "date": "2025-01-06",
+      "start": 620,
+      "end": 650
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-busy-spanning-days",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-13",
+     "busy": [
+      {
+       "start": 28935960,
+       "end": 28936799
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 570,
+      "end": 600
+     },
+     {
+      "date": "2025-01-13",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-13",
+      "start": 570,
+      "end": 600
+     },
+     {
+      "date": "2025-01-13",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-13",
+      "start": 630,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-min-notice",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "notBefore": 28935945
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-06",
+      "start": 630,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-min-notice-next-day",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-13",
+     "notBefore": 28941840
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-13",
+      "start": 540,
+      "end": 570
+     },
+     {
+      "date": "2025-01-13",
+      "start": 570,
+      "end": 600
+     },
+     {
+      "date": "2025-01-13",
+      "start": 600,
+      "end": 630
+     },
+     {
+      "date": "2025-01-13",
+      "start": 630,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-capacity-full-hour",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 15,
+      "maxPatientsPerHour": 2
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "appointments": [
+      {
+       "start": 28935900,
+       "end": 28935915
+      },
+      {
+       "start": 28935915,
+       "end": 28935930
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 600,
+      "end": 615
+     },
+     {
+      "date": "2025-01-06",
+      "start": 615,
+      "end": 630
+     },
+     {
+      "date": "2025-01-06",
+      "start": 630,
+      "end": 645
+     },
+     {
+      "date": "2025-01-06",
+      "start": 645,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-capacity-not-reached",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 15,
+      "maxPatientsPerHour": 2
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "appointments": [
+      {
+       "start": 28935900,
+       "end": 28935915
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 555,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 570,
+      "end": 585
+     },
+     {
+      "date": "2025-01-06",
+      "start": 585,
+      "end": 600
+     },
+     {
+      "date": "2025-01-06",
+      "start": 600,
+      "end": 615
+     },
+     {
+      "date": "2025-01-06",
+      "start": 615,
+      "end": 630
+     },
+     {
+      "date": "2025-01-06",
+      "start": 630,
+      "end": 645
+     },
+     {
+      "date": "2025-01-06",
+      "start": 645,
+      "end": 660
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-break",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "12:00",
+       "end": "15:00"
+      },
+      {
+       "day": 2,
+       "start": "09:00",
+       "end": "18:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Vacaciones"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-01-21",
+       "fullDayClosed": false,
+       "start": "12:30",
+       "end": "14:30"
+      }
+     ],
+     "rules": {
+      "minSlotDuration": 60,
+      "breakStart": "13:00",
+      "breakEnd": "14:00"
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 720,
+      "end": 780
+     },
+     {
+      "date": "2025-01-06",
+      "start": 840,
+      "end": 900
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-break-full-day",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "12:00",
+       "end": "15:00"
+      },
+      {
+       "day": 2,
+       "start": "09:00",
+       "end": "18:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Vacaciones"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-01-21",
+       "fullDayClosed": false,
+       "start": "12:30",
+       "end": "14:30"
+      }
+     ],
+     "rules": {
+      "minSlotDuration": 60,
+      "breakStart": "13:00",
+      "breakEnd": "14:00"
+     }
+    },
+    {
+     "from": "2025-01-07",
+     "to": "2025-01-07"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-07",
+      "start": 540,
+      "end": 600
+     },
+     {
+      "date": "2025-01-07",
+      "start": 600,
+      "end": 660
+     },
+     {
+      "date": "2025-01-07",
+      "start": 660,
+      "end": 720
+     },
+     {
+      "date": "2025-01-07",
+      "start": 720,
+      "end": 780
+     },
+     {
+      "date": "2025-01-07",
+      "start": 840,
+      "end": 900
+     },
+     {
+      "date": "2025-01-07",
+      "start": 900,
+      "end": 960
+     },
+     {
+      "date": "2025-01-07",
+      "start": 960,
+      "end": 1020
+     },
+     {
+      "date": "2025-01-07",
+      "start": 1020,
+      "end": 1080
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-blocked-date",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "12:00",
+       "end": "15:00"
+      },
+      {
+       "day": 2,
+       "start": "09:00",
+       "end": "18:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Vacaciones"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-01-21",
+       "fullDayClosed": false,
+       "start": "12:30",
+       "end": "14:30"
+      }
+     ],
+     "rules": {
+      "minSlotDuration": 60,
+      "breakStart": "13:00",
+      "breakEnd": "14:00"
+     }
+    },
+    {
+     "from": "2025-01-13",
+     "to": "2025-01-13"
+    }
+   ],
+   "expected": {
+    "result": []
+   }
+  },
+  {
+   "name": "slots-date-override",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "12:00",
+       "end": "15:00"
+      },
+      {
+       "day": 2,
+       "start": "09:00",
+       "end": "18:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-13",
+       "fullDayClosed": true,
+       "reason": "Vacaciones"
+      },
+      {
+       "date": "2025-01-20",
+       "fullDayClosed": false,
+       "start": "08:00",
+       "end": "09:00"
+      },
+      {
+       "date": "2025-01-21",
+       "fullDayClosed": false,
+       "start": "12:30",
+       "end": "14:30"
+      }
+     ],
+     "rules": {
+      "minSlotDuration": 60,
+      "breakStart": "13:00",
+      "breakEnd": "14:00"
+     }
+    },
+    {
+     "from": "2025-01-20",
+     "to": "2025-01-21"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-20",
+      "start": 480,
+      "end": 540
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-overnight-next-morning",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "23:00",
+       "end": "01:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 60
+     }
+    },
+    {
+     "from": "2025-01-09",
+     "to": "2025-01-09"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-09",
+      "start": 0,
+      "end": 60
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-overnight-both-days",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "23:00",
+       "end": "01:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 60
+     }
+    },
+    {
+     "from": "2025-01-08",
+     "to": "2025-01-09"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-08",
+      "start": 1380,
+      "end": 1440
+     },
+     {
+      "date": "2025-01-09",
+      "start": 0,
+      "end": 60
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-overnight-into-closed-day",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 3,
+       "start": "23:00",
+       "end": "01:00"
+      }
+     ],
+     "overrides": [
+      {
+       "date": "2025-01-09",
+       "fullDayClosed": true
+      }
+     ],
+     "rules": {
+      "minSlotDuration": 60
+     }
+    },
+    {
+     "from": "2025-01-08",
+     "to": "2025-01-09"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-08",
+      "start": 1380,
+      "end": 1440
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-until-24-00",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "22:00",
+       "end": "24:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 30,
+      "bufferBetweenAppointments": 5
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 1320,
+      "end": 1350
+     },
+     {
+      "date": "2025-01-06",
+      "start": 1355,
+      "end": 1385
+     },
+     {
+      "date": "2025-01-06",
+      "start": 1390,
+      "end": 1420
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-defaults-when-rules-empty",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "10:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 540,
+      "end": 555
+     },
+     {
+      "date": "2025-01-06",
+      "start": 555,
+      "end": 570
+     },
+     {
+      "date": "2025-01-06",
+      "start": 570,
+      "end": 585
+     },
+     {
+      "date": "2025-01-06",
+      "start": 585,
+      "end": 600
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-site-default-rules",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "09:00",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {
+      "minSlotDuration": 15,
+      "maxPatientsPerHour": 4,
+      "bufferBetweenAppointments": 5
+     }
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06",
+     "appointments": [
+      {
+       "start": 28935920,
+       "end": 28935935
+      },
+      {
+       "start": 28935940,
+       "end": 28935955
+      },
+      {
+       "start": 28935960,
+       "end": 28935975
+      }
+     ],
+     "busy": [
+      {
+       "start": 28936000,
+       "end": 28936010
+      }
+     ],
+     "notBefore": 28935905
+    }
+   ],
+   "expected": {
+    "result": [
+     {
+      "date": "2025-01-06",
+      "start": 620,
+      "end": 635
+     }
+    ]
+   }
+  },
+  {
+   "name": "slots-unreadable-hours-throw",
+   "operation": "generateSlots",
+   "args": [
+    {
+     "version": 1,
+     "weeklySchedule": [
+      {
+       "day": 1,
+       "start": "9",
+       "end": "11:00"
+      }
+     ],
+     "overrides": [],
+     "rules": {}
+    },
+    {
+     "from": "2025-01-06",
+     "to": "2025-01-06"
+    }
+   ],
+   "expected": {
+    "error": {
+     "name": "RangeError",
+     "message": "Invalid start time: \"9\" (expected HH:mm)"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,1012 @@
+{
+ "description": "validateAvailability → errors and findGaps(weeklySchedule) → gaps",
+ "cases": [
+  {
+   "name": "vacia",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "turno-partido-con-hueco",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "09:00",
+      "end": "13:00",
+      "label": "Mañana"
+     },
+     {
+      "day": 1,
+      "start": "16:00",
+      "end": "20:00",
+      "label": "Tarde"
+     },
+     {
+      "day": 2,
+      "start": "09:00",
+      "end": "13:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": [
+     {
+      "day": 1,
+      "from": "13:00",
+      "to": "16:00"
+     }
+    ]
+   }
+  },
+  {
+   "name": "inicio-sin-cero",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "9:00",
+      "end": "13:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Hora de inicio inválida: 9:00",
+      "day": 1,
+      "slotIndex": 0,
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "fin-25h",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 2,
+      "start": "09:00",
+      "end": "25:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Hora de fin inválida: 25:00",
+      "day": 2,
+      "slotIndex": 0,
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "fin-antes-de-inicio",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 3,
+      "start": "14:00",
+      "end": "09:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "end_before_start",
+      "message": "La hora de fin (09:00) debe ser posterior a la de inicio (14:00)",
+      "day": 3,
+      "slotIndex": 0,
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "fin-igual-a-inicio",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 3,
+      "start": "10:00",
+      "end": "10:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "end_before_start",
+      "message": "La hora de fin (10:00) debe ser posterior a la de inicio (10:00)",
+      "day": 3,
+      "slotIndex": 0,
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "solapamiento",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "09:00",
+      "end": "13:00"
+     },
+     {
+      "day": 1,
+      "start": "12:00",
+      "end": "15:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "overlap",
+      "day": 1,
+      "slotIndex": 1,
+      "message": "Solapamiento detectado: 09:00-13:00 y 12:00-15:00",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "tres-solapados",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 4,
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "day": 4,
+      "start": "10:00",
+      "end": "11:00"
+     },
+     {
+      "day": 4,
+      "start": "11:30",
+      "end": "14:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "overlap",
+      "day": 4,
+      "slotIndex": 1,
+      "message": "Solapamiento detectado: 09:00-12:00 y 10:00-11:00",
+      "severity": "error"
+     },
+     {
+      "type": "overlap",
+      "day": 4,
+      "slotIndex": 2,
+      "message": "Solapamiento detectado: 09:00-12:00 y 11:30-14:00",
+      "severity": "error"
+     }
+    ],
+    "gaps": [
+     {
+      "day": 4,
+      "from": "11:00",
+      "to": "11:30"
+     }
+    ]
+   }
+  },
+  {
+   "name": "contiguos-sin-solape",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 5,
+      "start": "09:00",
+      "end": "13:00"
+     },
+     {
+      "day": 5,
+      "start": "13:00",
+      "end": "17:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "mismo-horario-distinto-dia",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "09:00",
+      "end": "13:00"
+     },
+     {
+      "day": 2,
+      "start": "09:00",
+      "end": "13:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "hora-no-numerica-no-solapa",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "ab:cd",
+      "end": "13:00"
+     },
+     {
+      "day": 1,
+      "start": "09:00",
+      "end": "12:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Hora de inicio inválida: ab:cd",
+      "day": 1,
+      "slotIndex": 0,
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "hora-con-segundos",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 6,
+      "start": "09:00:00",
+      "end": "12:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Hora de inicio inválida: 09:00:00",
+      "day": 6,
+      "slotIndex": 0,
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-mes-13",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-13-01",
+      "fullDayClosed": true
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Fecha inválida: 2026-13-01",
+      "date": "2026-13-01",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-30-feb-no-existe",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-02-30",
+      "fullDayClosed": true,
+      "reason": "Vacaciones"
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Fecha inválida: 2026-02-30",
+      "date": "2026-02-30",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-dia-32",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-01-32",
+      "fullDayClosed": true
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Fecha inválida: 2026-01-32",
+      "date": "2026-01-32",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-sin-guiones",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026/12/01",
+      "fullDayClosed": true
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Fecha inválida: 2026/12/01",
+      "date": "2026/12/01",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-abierta-sin-horas",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-12-24",
+      "fullDayClosed": false,
+      "reason": ""
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Debe especificar hora de inicio y fin, o marcar como día libre",
+      "date": "2026-12-24",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-inicio-vacio",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-12-24",
+      "start": "",
+      "end": "14:00",
+      "fullDayClosed": false
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Debe especificar hora de inicio y fin, o marcar como día libre",
+      "date": "2026-12-24",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-hora-invalida",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-12-24",
+      "start": "10:00",
+      "end": "24:00",
+      "fullDayClosed": false
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Hora de fin inválida: 24:00",
+      "date": "2026-12-24",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-fin-antes",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-12-24",
+      "start": "15:00",
+      "end": "10:00",
+      "fullDayClosed": false
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "end_before_start",
+      "message": "La hora de fin (10:00) debe ser posterior a la de inicio (15:00)",
+      "date": "2026-12-24",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "excepcion-cerrada-con-horas-invalidas-no-importa",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-12-25",
+      "start": "xx",
+      "end": "yy",
+      "fullDayClosed": true
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "fechas-duplicadas",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [
+     {
+      "date": "2026-12-01",
+      "fullDayClosed": true
+     },
+     {
+      "date": "2026-12-01",
+      "fullDayClosed": true
+     },
+     {
+      "date": "2026-12-01",
+      "start": "09:00",
+      "end": "10:00",
+      "fullDayClosed": false
+     }
+    ],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "duplicate_date",
+      "date": "2026-12-01",
+      "message": "Fecha duplicada: 2026-12-01",
+      "severity": "error"
+     },
+     {
+      "type": "duplicate_date",
+      "date": "2026-12-01",
+      "message": "Fecha duplicada: 2026-12-01",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "descanso-valido",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "09:00",
+      "end": "18:00"
+     }
+    ],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 15,
+     "maxPatientsPerHour": 4,
+     "bufferBetweenAppointments": 5,
+     "breakStart": "13:00",
+     "breakEnd": "14:00"
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "descanso-solo-inicio-es-aviso",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "breakStart": "13:00"
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Debe especificar tanto inicio como fin del descanso",
+      "severity": "warning"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "descanso-solo-fin-es-aviso",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "breakEnd": "14:00"
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Debe especificar tanto inicio como fin del descanso",
+      "severity": "warning"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "descanso-invertido",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "breakStart": "14:00",
+     "breakEnd": "13:00"
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "end_before_start",
+      "message": "Descanso: La hora de fin (13:00) debe ser posterior a la de inicio (14:00)",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "descanso-horas-invalidas",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "breakStart": "1pm",
+     "breakEnd": "25:00"
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Descanso: Hora de inicio inválida: 1pm",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "descanso-vacio-no-cuenta",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "breakStart": "",
+     "breakEnd": ""
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "duracion-4",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 4
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "La duración mínima debe ser al menos 5 minutos",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "duracion-5",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "minSlotDuration": 5
+    }
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "cupo-0",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {
+     "maxPatientsPerHour": 0
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "invalid_time",
+      "message": "Debe permitir al menos 1 paciente por hora",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  },
+  {
+   "name": "reglas-vacias",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [],
+    "overrides": [],
+    "rules": {}
+   },
+   "expected": {
+    "errors": [],
+    "gaps": []
+   }
+  },
+  {
+   "name": "todo-junto-en-orden",
+   "availability": {
+    "version": 1,
+    "weeklySchedule": [
+     {
+      "day": 1,
+      "start": "09:00",
+      "end": "13:00"
+     },
+     {
+      "day": 1,
+      "start": "12:00",
+      "end": "14:00"
+     },
+     {
+      "day": 2,
+      "start": "7:00",
+      "end": "09:00"
+     },
+     {
+      "day": 3,
+      "start": "18:00",
+      "end": "08:00"
+     }
+    ],
+    "overrides": [
+     {
+      "date": "2026-12-24",
+      "fullDayClosed": false
+     },
+     {
+      "date": "2026-12-24",
+      "fullDayClosed": true
+     },
+     {
+      "date": "fecha",
+      "fullDayClosed": true
+     }
+    ],
+    "rules": {
+     "breakStart": "13:00",
+     "minSlotDuration": 0,
+     "maxPatientsPerHour": 0
+    }
+   },
+   "expected": {
+    "errors": [
+     {
+      "type": "overlap",
+      "day": 1,
+      "slotIndex": 1,
+      "message": "Solapamiento detectado: 09:00-13:00 y 12:00-14:00",
+      "severity": "error"
+     },
+     {
+      "type": "invalid_time",
+      "message": "Hora de inicio inválida: 7:00",
+      "day": 2,
+      "slotIndex": 0,
+      "severity": "error"
+     },
+     {
+      "type": "end_before_start",
+      "message": "La hora de fin (08:00) debe ser posterior a la de inicio (18:00)",
+      "day": 3,
+      "slotIndex": 0,
+      "severity": "error"
+     },
+     {
+      "type": "invalid_time",
+      "message": "Debe especificar hora de inicio y fin, o marcar como día libre",
+      "date": "2026-12-24",
+      "severity": "error"
+     },
+     {
+      "type": "duplicate_date",
+      "date": "2026-12-24",
+      "message": "Fecha duplicada: 2026-12-24",
+      "severity": "error"
+     },
+     {
+      "type": "invalid_time",
+      "message": "Fecha inválida: fecha",
+      "date": "fecha",
+      "severity": "error"
+     },
+     {
+      "type": "invalid_time",
+      "message": "Debe especificar tanto inicio como fin del descanso",
+      "severity": "warning"
+     },
+     {
+      "type": "invalid_time",
+      "message": "La duración mínima debe ser al menos 5 minutos",
+      "severity": "error"
+     },
+     {
+      "type": "invalid_time",
+      "message": "Debe permitir al menos 1 paciente por hora",
+      "severity": "error"
+     }
+    ],
+    "gaps": []
+   }
+  }
+ ]
+}
