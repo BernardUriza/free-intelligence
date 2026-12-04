@@ -8,7 +8,6 @@ must be testable without a Node subprocess anywhere in sight.
 
 from __future__ import annotations
 
-
 from fi_core.prompts import load_prompt
 from fi_runner.conversation import sanitize_history
 
