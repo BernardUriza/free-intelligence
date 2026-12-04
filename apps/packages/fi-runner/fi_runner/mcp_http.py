@@ -11,12 +11,17 @@ from __future__ import annotations
 
 import inspect
 import json
+import logging
 from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 PROTOCOL_VERSION = "2025-06-18"
 METHOD_NOT_FOUND = -32601
 INVALID_REQUEST = -32600
+INVALID_PARAMS = -32602
+INTERNAL_ERROR = -32603
+
+log = logging.getLogger(__name__)
 
 ToolCall = Callable[[dict[str, Any]], "dict[str, Any] | Awaitable[dict[str, Any]]"]
 
@@ -64,9 +69,16 @@ async def handle_jsonrpc(
     if method == "tools/list":
         return rpc_result(id_, {"tools": list(tools)})
     if method == "tools/call":
-        result = call(dict(body.get("params") or {}))
-        if inspect.isawaitable(result):
-            result = await result
+        params = body.get("params") or {}
+        if not isinstance(params, dict):
+            return rpc_error(id_, INVALID_PARAMS, "params must be an object")
+        try:
+            result = call(params)
+            if inspect.isawaitable(result):
+                result = await result
+        except Exception:
+            log.exception("mcp tools/call failed on %s", server_name)
+            return rpc_error(id_, INTERNAL_ERROR, "the tool failed")
         return rpc_result(id_, result)
     if method == "ping":
         return rpc_result(id_, {})
