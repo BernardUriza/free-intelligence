@@ -259,12 +259,8 @@ function EmptyState({ title, children }) {
 
 // src/calendar/availability/ExceptionsTab.tsx
 import { Fragment, jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
-var formatDate = (date) => (/* @__PURE__ */ new Date(`${date}T12:00:00`)).toLocaleDateString("es-MX", {
-  weekday: "short",
-  year: "numeric",
-  month: "short",
-  day: "numeric"
-});
+var DATE_LABEL = new Intl.DateTimeFormat("es-MX", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+var formatDate = (date) => DATE_LABEL.format(/* @__PURE__ */ new Date(`${date}T12:00:00`));
 var upcomingFirst = (today) => (a, b) => Number(a.date < today) - Number(b.date < today) || a.date.localeCompare(b.date);
 function OverrideCard({ override, isPast, form, disabled }) {
   const { date, fullDayClosed, reason = "" } = override;
@@ -657,7 +653,8 @@ var draftOf = (availability) => ({
 });
 var byDate = (a, b) => a.date.localeCompare(b.date);
 function useAvailabilityForm(initial) {
-  const [draft, setDraft] = useState5(() => draftOf(initial ?? emptyAvailability()));
+  const initialDraft = () => draftOf(initial ?? emptyAvailability());
+  const [draft, setDraft] = useState5(initialDraft);
   const [isDirty, setIsDirty] = useState5(false);
   const availability = useMemo4(() => availabilityFromWeek(draft.week, draft.overrides, draft.rules), [draft]);
   const errors = useMemo4(() => validateAvailability(availability), [availability]);
@@ -696,7 +693,7 @@ function useAvailabilityForm(initial) {
     updateRules: (changes) => edit(({ rules }) => ({ rules: { ...rules, ...changes } })),
     applyWeek: (weeklySchedule) => edit(() => ({ week: groupByDay(weeklySchedule) })),
     reset: () => {
-      setDraft(draftOf(initial ?? emptyAvailability()));
+      setDraft(initialDraft());
       setIsDirty(false);
     }
   };
