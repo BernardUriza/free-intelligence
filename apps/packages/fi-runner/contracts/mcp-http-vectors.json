@@ -14,6 +14,8 @@
     {"name": "ping", "request": {"jsonrpc": "2.0", "id": 4, "method": "ping"}, "response": {"jsonrpc": "2.0", "id": 4, "result": {}}},
     {"name": "unknown method", "request": {"jsonrpc": "2.0", "id": 5, "method": "resources/list"},
      "response": {"jsonrpc": "2.0", "id": 5, "error": {"code": -32601, "message": "method 'resources/list' not supported"}}},
-    {"name": "not an object", "request": [1, 2], "response": {"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "the body must be a JSON-RPC object"}}}
+    {"name": "not an object", "request": [1, 2], "response": {"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "the body must be a JSON-RPC object"}}},
+    {"name": "tools/call with params that are not an object", "request": {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": ["echo"]},
+     "response": {"jsonrpc": "2.0", "id": 11, "error": {"code": -32602, "message": "params must be an object"}}}
   ]
 }

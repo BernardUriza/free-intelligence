@@ -40,6 +40,18 @@ def test_vector(case):
     assert _answer(case["request"]) == case["response"]
 
 
+def test_a_failing_tool_answers_an_internal_error_without_its_message():
+    async def boom(params):
+        raise RuntimeError("secret detail")
+
+    body = {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "x"}}
+    assert _answer(body, call=boom) == {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "error": {"code": -32603, "message": "the tool failed"},
+    }
+
+
 def test_a_synchronous_tool_call_is_accepted():
     body = {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {}}
     assert (
