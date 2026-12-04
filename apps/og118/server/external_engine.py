@@ -38,6 +38,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 import httpx
 from conversations import utc_now_iso
 from fi_core.text import digest
+from fi_runner.conversation import sanitize_history
 from fi_runner.sse import aiter_frames
 
 log = logging.getLogger("og118.external_engine")
@@ -69,7 +70,6 @@ _LATE_TASKS: set[asyncio.Task] = set()
 # fi_runner, so the cap is enforced here before the payload leaves og118.
 HISTORY_MAX_MESSAGES = 20
 HISTORY_MAX_CHARS = 16_000
-_HISTORY_ROLES = frozenset({"user", "assistant"})
 
 
 def is_configured() -> bool:
@@ -84,26 +84,6 @@ def turn_job_id(session_uuid: str | None, user_text: str, history: list[dict] | 
         return uuid.uuid4().hex
     seed = f"{session_uuid}\n{len(history or [])}\n{user_text}"
     return digest(seed)
-
-
-def cap_history(history: list[dict] | None) -> list[dict]:
-    """Bound the replayed thread the way fi_runner.sanitize_history does on the
-    local path: role-allowlisted, newest-first budget, chronological output."""
-    if not history:
-        return []
-    kept: list[dict] = []
-    total = 0
-    for msg in reversed(history[-HISTORY_MAX_MESSAGES:]):
-        role = str(msg.get("role", "")).strip().lower()
-        content = str(msg.get("content", "")).strip()
-        if role not in _HISTORY_ROLES or not content:
-            continue
-        if total + len(content) > HISTORY_MAX_CHARS:
-            break
-        kept.append({"role": role, "content": content})
-        total += len(content)
-    kept.reverse()
-    return kept
 
 
 def render_outbound(data: dict) -> str:
@@ -330,7 +310,10 @@ def _payload(
     # Replayed client history (untrusted context, never authorization — same
     # doctrine as the local path). The engine folds it only when it opens a
     # fresh session for this channel; engines predating the field ignore it.
-    capped = cap_history(history)
+    capped = [
+        {"role": m.role, "content": m.content}
+        for m in sanitize_history(history or [], max_messages=HISTORY_MAX_MESSAGES, max_chars=HISTORY_MAX_CHARS)
+    ]
     if capped:
         payload["history"] = capped
     # og118's own remote MCP servers for this turn (the account's file store).

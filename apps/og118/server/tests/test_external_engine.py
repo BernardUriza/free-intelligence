@@ -321,23 +321,19 @@ async def test_history_is_forwarded_capped(monkeypatch) -> None:
     history = [{"role": "user", "content": f"m{i}"} for i in range(30)]
     history.append({"role": "system", "content": "dropped: role not allowlisted"})
     await _collect(_turn(history=history))
-    assert len(sent["history"]) == external_engine.HISTORY_MAX_MESSAGES - 1
+    assert len(sent["history"]) == external_engine.HISTORY_MAX_MESSAGES
     assert sent["history"][-1] == {"role": "user", "content": "m29"}
     assert all(m["role"] in {"user", "assistant"} for m in sent["history"])
 
 
-def test_cap_history_char_budget_keeps_newest() -> None:
+@pytest.mark.asyncio
+async def test_history_char_budget_keeps_newest(monkeypatch) -> None:
+    _configure(monkeypatch)
+    sent: dict = {}
+    _install(monkeypatch, _runner(sent=sent))
     big = "x" * external_engine.HISTORY_MAX_CHARS
-    history = [
-        {"role": "user", "content": big},
-        {"role": "assistant", "content": "newest"},
-    ]
-    assert external_engine.cap_history(history) == [{"role": "assistant", "content": "newest"}]
-
-
-def test_cap_history_empty_and_none() -> None:
-    assert external_engine.cap_history(None) == []
-    assert external_engine.cap_history([]) == []
+    await _collect(_turn(history=[{"role": "user", "content": big}, {"role": "assistant", "content": "newest"}]))
+    assert sent["history"] == [{"role": "assistant", "content": "newest"}]
 
 
 @pytest.mark.asyncio
