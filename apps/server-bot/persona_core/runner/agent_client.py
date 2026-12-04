@@ -621,7 +621,7 @@ class AgentRunnerClient:
                 deadline=start + budget_s,
                 wait_s=JOB_POLL_WAIT_S,
                 max_transient=None,
-                is_transient=lambda exc: isinstance(exc, (httpx.ReadTimeout, httpx.ConnectTimeout, httpx.ConnectError)),
+                is_transient=lambda exc: isinstance(exc, httpx.ReadTimeout | httpx.ConnectTimeout | httpx.ConnectError),
                 retry_delay_s=min(self._transient_retry_cap_s, 1.0),
                 on_retry=_retry,
             )
