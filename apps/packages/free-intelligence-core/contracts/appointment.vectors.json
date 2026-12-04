@@ -1,0 +1,242 @@
+{
+ "description": "canTransition(from, to) and deskTransitions(status, start, now); deskTransitions expected comes from src",
+ "transitions": [
+  {
+   "name": "pending -> pending",
+   "from": "pending",
+   "to": "pending",
+   "expected": false
+  },
+  {
+   "name": "pending -> confirmed",
+   "from": "pending",
+   "to": "confirmed",
+   "expected": true
+  },
+  {
+   "name": "pending -> completed",
+   "from": "pending",
+   "to": "completed",
+   "expected": false
+  },
+  {
+   "name": "pending -> cancelled",
+   "from": "pending",
+   "to": "cancelled",
+   "expected": true
+  },
+  {
+   "name": "pending -> no_show",
+   "from": "pending",
+   "to": "no_show",
+   "expected": false
+  },
+  {
+   "name": "confirmed -> pending",
+   "from": "confirmed",
+   "to": "pending",
+   "expected": false
+  },
+  {
+   "name": "confirmed -> confirmed",
+   "from": "confirmed",
+   "to": "confirmed",
+   "expected": false
+  },
+  {
+   "name": "confirmed -> completed",
+   "from": "confirmed",
+   "to": "completed",
+   "expected": true
+  },
+  {
+   "name": "confirmed -> cancelled",
+   "from": "confirmed",
+   "to": "cancelled",
+   "expected": true
+  },
+  {
+   "name": "confirmed -> no_show",
+   "from": "confirmed",
+   "to": "no_show",
+   "expected": true
+  },
+  {
+   "name": "completed -> pending",
+   "from": "completed",
+   "to": "pending",
+   "expected": false
+  },
+  {
+   "name": "completed -> confirmed",
+   "from": "completed",
+   "to": "confirmed",
+   "expected": false
+  },
+  {
+   "name": "completed -> completed",
+   "from": "completed",
+   "to": "completed",
+   "expected": false
+  },
+  {
+   "name": "completed -> cancelled",
+   "from": "completed",
+   "to": "cancelled",
+   "expected": false
+  },
+  {
+   "name": "completed -> no_show",
+   "from": "completed",
+   "to": "no_show",
+   "expected": false
+  },
+  {
+   "name": "cancelled -> pending",
+   "from": "cancelled",
+   "to": "pending",
+   "expected": false
+  },
+  {
+   "name": "cancelled -> confirmed",
+   "from": "cancelled",
+   "to": "confirmed",
+   "expected": false
+  },
+  {
+   "name": "cancelled -> completed",
+   "from": "cancelled",
+   "to": "completed",
+   "expected": false
+  },
+  {
+   "name": "cancelled -> cancelled",
+   "from": "cancelled",
+   "to": "cancelled",
+   "expected": false
+  },
+  {
+   "name": "cancelled -> no_show",
+   "from": "cancelled",
+   "to": "no_show",
+   "expected": false
+  },
+  {
+   "name": "no_show -> pending",
+   "from": "no_show",
+   "to": "pending",
+   "expected": false
+  },
+  {
+   "name": "no_show -> confirmed",
+   "from": "no_show",
+   "to": "confirmed",
+   "expected": true
+  },
+  {
+   "name": "no_show -> completed",
+   "from": "no_show",
+   "to": "completed",
+   "expected": false
+  },
+  {
+   "name": "no_show -> cancelled",
+   "from": "no_show",
+   "to": "cancelled",
+   "expected": false
+  },
+  {
+   "name": "no_show -> no_show",
+   "from": "no_show",
+   "to": "no_show",
+   "expected": false
+  }
+ ],
+ "desk": [
+  {
+   "name": "pending, before start",
+   "status": "pending",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T15:59:59Z",
+   "expected": [
+    "cancelled"
+   ]
+  },
+  {
+   "name": "pending, at start",
+   "status": "pending",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T16:00:00Z",
+   "expected": [
+    "cancelled"
+   ]
+  },
+  {
+   "name": "confirmed, before start",
+   "status": "confirmed",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T15:59:59Z",
+   "expected": [
+    "completed",
+    "cancelled"
+   ]
+  },
+  {
+   "name": "confirmed, at start",
+   "status": "confirmed",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T16:00:00Z",
+   "expected": [
+    "completed",
+    "no_show",
+    "cancelled"
+   ]
+  },
+  {
+   "name": "completed, before start",
+   "status": "completed",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T15:59:59Z",
+   "expected": []
+  },
+  {
+   "name": "completed, at start",
+   "status": "completed",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T16:00:00Z",
+   "expected": []
+  },
+  {
+   "name": "cancelled, before start",
+   "status": "cancelled",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T15:59:59Z",
+   "expected": []
+  },
+  {
+   "name": "cancelled, at start",
+   "status": "cancelled",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T16:00:00Z",
+   "expected": []
+  },
+  {
+   "name": "no_show, before start",
+   "status": "no_show",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T15:59:59Z",
+   "expected": [
+    "confirmed"
+   ]
+  },
+  {
+   "name": "no_show, at start",
+   "status": "no_show",
+   "start": "2026-12-15T16:00:00Z",
+   "now": "2026-12-15T16:00:00Z",
+   "expected": [
+    "confirmed"
+   ]
+  }
+ ]
+}

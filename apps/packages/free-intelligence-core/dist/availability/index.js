@@ -127,6 +127,42 @@ function dayOfWeek(date) {
   return new Date(toUtc(date)).getUTCDay();
 }
 
+// src/availability/format.ts
+var DEFAULT_CLINIC_ZONE = "America/Mexico_City";
+var LOCALE = "es-MX";
+function clinicZone(value) {
+  const zone = value?.trim();
+  if (!zone) return DEFAULT_CLINIC_ZONE;
+  try {
+    new Intl.DateTimeFormat(LOCALE, { timeZone: zone });
+  } catch {
+    throw new RangeError(`"${zone}" is not an IANA time zone`);
+  }
+  return zone;
+}
+var DATE_STYLES = {
+  long: { weekday: "long", day: "numeric", month: "long" },
+  short: { weekday: "short", day: "numeric", month: "short", year: "numeric" },
+  plain: { day: "numeric", month: "long", year: "numeric" },
+  month: { month: "long", year: "numeric" }
+};
+var capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+function formatCalendarDate(date, style) {
+  const [year, month, day] = date.split("-").map(Number);
+  const noon = new Date(Date.UTC(year, month - 1, day, 12));
+  return capitalize(new Intl.DateTimeFormat(LOCALE, { ...DATE_STYLES[style], timeZone: "UTC" }).format(noon));
+}
+function formatClinicDateTime(instant, zone) {
+  return new Date(instant).toLocaleString(LOCALE, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: zone
+  });
+}
+
 // src/availability/validation.ts
 var MIN_SLOT_DURATION = 5;
 function problemInHours(start, end) {
@@ -430,6 +466,7 @@ export {
   DAYS_OF_WEEK,
   DEFAULT_BREAK_END,
   DEFAULT_BREAK_START,
+  DEFAULT_CLINIC_ZONE,
   DEFAULT_RULES,
   DEFAULT_WORK_END,
   DEFAULT_WORK_START,
@@ -441,12 +478,15 @@ export {
   applyBreak,
   availabilityFromWeek,
   calendarDateIn,
+  clinicZone,
   complementIntervals,
   dayOfWeek,
   daysBetween,
   emptyAvailability,
   findConflict,
   findGaps,
+  formatCalendarDate,
+  formatClinicDateTime,
   fromLocalMinutes,
   generateSlots,
   groupByDay,
