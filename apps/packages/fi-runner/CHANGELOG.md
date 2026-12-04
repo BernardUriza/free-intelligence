@@ -23,6 +23,7 @@ Pre-1.0 (`0.x.y`): no backwards-compat shims required. Stability promise applies
 ### Added
 
 - `fi_runner.bearer`: the fixed shared bearer a service puts in front of its peer-only routes. `check_bearer` returns a verdict (ok, unconfigured, missing, invalid), `bearer_matches` is the closed-when-unset boolean, and `require_bearer` raises FastAPI's 401/503 with `when_unset="refuse"|"open"`. Stdlib only; FastAPI is imported lazily. og118 and server-bot each carried their own copies.
+- `fi_runner.sse`: `iter_frames`/`aiter_frames` cut a line stream into `SseFrame(data, event, id)`, the Python twin of core's `takeSseFrames`, held to the same `turno-real.sse` fixture. `AIREBackend` and og118's external engine now read through it instead of their own parsers.
 
 ### Fixed
 

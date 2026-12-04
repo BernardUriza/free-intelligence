@@ -30,16 +30,15 @@ answer lands in the conversation record through `deliver_late`
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 
 import httpx
-
 from conversations import utc_now_iso
 from fi_core.text import digest
+from fi_runner.sse import aiter_frames
 
 log = logging.getLogger("og118.external_engine")
 
@@ -212,29 +211,6 @@ async def _submit(client: httpx.AsyncClient, payload: dict, headers: dict) -> st
     return job_id or _error("external engine accepted the turn without a job_id")
 
 
-async def _sse_blocks(lines: AsyncIterator[str]) -> AsyncIterator[tuple[int | None, str | None, dict]]:
-    event_id: int | None = None
-    event: str | None = None
-    data: list[str] = []
-    async for raw in lines:
-        line = raw.rstrip("\r")
-        if line == "":
-            if data:
-                try:
-                    parsed = json.loads("\n".join(data))
-                except ValueError:
-                    parsed = {}
-                yield event_id, event, parsed if isinstance(parsed, dict) else {}
-            event_id, event, data = None, None, []
-        elif line.startswith("id:"):
-            value = line[3:].strip()
-            event_id = int(value) if value.isdigit() else event_id
-        elif line.startswith("event:"):
-            event = line[6:].strip()
-        elif line.startswith("data:"):
-            data.append(line[5:].lstrip())
-
-
 _LIVE_FRAMES = frozenset({"tool_call", "text"})
 
 
@@ -249,11 +225,14 @@ async def _tail_events(client: httpx.AsyncClient, job_url: str, headers: dict, f
             ) as resp:
                 if resp.status_code != 200:
                     return
-                async for event_id, event, data in _sse_blocks(resp.aiter_lines()):
-                    if event == "done":
+                async for frame in aiter_frames(resp.aiter_lines()):
+                    if frame.event == "done":
                         return
-                    if event_id is not None:
-                        cursor = event_id
+                    if frame.id and frame.id.isdigit():
+                        cursor = int(frame.id)
+                    data = frame.json()
+                    if not isinstance(data, dict):
+                        continue
                     if data.get("type") in _LIVE_FRAMES:
                         await frames.put(data)
         except httpx.HTTPError:
