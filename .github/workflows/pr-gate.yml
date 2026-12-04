@@ -51,6 +51,7 @@ jobs:
         # og118-web's ran on nobody's machine but the author's: no workflow called them.
         run: |
           pnpm --filter @free-intelligence/core test
+          pnpm --filter fi-glass test
           pnpm --filter og118-web test
 
       - name: Contracts — every generated consumer matches its schema
