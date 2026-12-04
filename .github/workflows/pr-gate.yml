@@ -95,6 +95,9 @@ jobs:
       - name: The committed dist is the build of src (fi-glass and core)
         # Consumers without their own build read the committed dist; one that drifted from src ships stale code.
         run: node scripts/dist-matches-src.mjs
+        env:
+          # tsup's DTS worker ran out of heap on a runner (PR #750); og118-web-staging.yml builds with the same ceiling.
+          NODE_OPTIONS: --max-old-space-size=6144
 
   # ============================================================
   # iOS: the native consumer of the same contracts. Nothing compiled Swift in
