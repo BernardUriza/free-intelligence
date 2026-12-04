@@ -78,6 +78,8 @@ declare const FiCalendar: react.ForwardRefExoticComponent<FiCalendarProps & reac
 
 /** What a clock on the wall shows in a zone at this instant: `2026-12-01T10:30:00`, with no offset. */
 declare function wallClock(instant: string | number | Date, zone: string): string;
+/** The instant a zone's clock shows as `wall`: the inverse of `wallClock`, for every date a zoned FiCalendar hands back. */
+declare function fromWallClock(wall: string | Date, zone: string): Date;
 
 interface CalendarNavigation {
     goToNext: () => void;
@@ -144,4 +146,4 @@ interface AvailabilityEditorProps extends AvailabilityTabProps {
 }
 declare function AvailabilityEditor({ form, disabled, zone, tabs, theme }: AvailabilityEditorProps): react.JSX.Element;
 
-export { AvailabilityEditor, type AvailabilityEditorProps, type AvailabilityEventKind, type AvailabilityEventsOptions, type AvailabilityForm, type AvailabilityTab, type BusinessHours, CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours, type CalendarNavigation, FiCalendar, type FiCalendarHandle, type FiCalendarProps, type UseCalendarNavigationResult, availabilityEvents, businessHours, closedDayEvent, useAvailabilityForm, useCalendarNavigation, wallClock };
+export { AvailabilityEditor, type AvailabilityEditorProps, type AvailabilityEventKind, type AvailabilityEventsOptions, type AvailabilityForm, type AvailabilityTab, type BusinessHours, CALENDAR_DEFAULTS, CALENDAR_HOURS, type CalendarHours, type CalendarNavigation, FiCalendar, type FiCalendarHandle, type FiCalendarProps, type UseCalendarNavigationResult, availabilityEvents, businessHours, closedDayEvent, fromWallClock, useAvailabilityForm, useCalendarNavigation, wallClock };

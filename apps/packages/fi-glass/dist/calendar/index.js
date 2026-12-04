@@ -58,6 +58,20 @@ function wallClock(instant, zone) {
   for (const { type, value } of formatter(zone).formatToParts(date)) part[type] = value;
   return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}:${part.second}`;
 }
+var WALL_READING = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/;
+function readingAsUtc(wall) {
+  if (wall instanceof Date) return wall.getTime();
+  const match = WALL_READING.exec(wall);
+  if (!match) throw new RangeError(`Not a wall-clock reading: ${wall}`);
+  const [, year, month, day, hour, minute, second = "0"] = match;
+  return Date.UTC(+year, +month - 1, +day, +hour, +minute, +second);
+}
+function fromWallClock(wall, zone) {
+  const target = readingAsUtc(wall);
+  let instant = target;
+  for (let pass = 0; pass < 2; pass += 1) instant = target - (Date.parse(`${wallClock(instant, zone)}Z`) - instant);
+  return new Date(instant);
+}
 function onTheWall(time, zone) {
   if (time instanceof Date || typeof time === "number") return wallClock(time, zone);
   if (typeof time === "string" && HAS_OFFSET.test(time)) return wallClock(time, zone);
@@ -695,6 +709,7 @@ export {
   availabilityEvents,
   businessHours,
   closedDayEvent,
+  fromWallClock,
   useAvailabilityForm,
   useCalendarNavigation,
   wallClock

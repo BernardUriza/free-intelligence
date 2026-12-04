@@ -25,6 +25,24 @@ export function wallClock(instant: string | number | Date, zone: string): string
   return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}:${part.second}`;
 }
 
+const WALL_READING = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/;
+
+function readingAsUtc(wall: string | Date): number {
+  if (wall instanceof Date) return wall.getTime();
+  const match = WALL_READING.exec(wall);
+  if (!match) throw new RangeError(`Not a wall-clock reading: ${wall}`);
+  const [, year, month, day, hour, minute, second = '0'] = match;
+  return Date.UTC(+year, +month - 1, +day, +hour, +minute, +second);
+}
+
+/** The instant a zone's clock shows as `wall`: the inverse of `wallClock`, for every date a zoned FiCalendar hands back. */
+export function fromWallClock(wall: string | Date, zone: string): Date {
+  const target = readingAsUtc(wall);
+  let instant = target;
+  for (let pass = 0; pass < 2; pass += 1) instant = target - (Date.parse(`${wallClock(instant, zone)}Z`) - instant);
+  return new Date(instant);
+}
+
 // A time that names its instant is moved to the zone's wall clock; one without an offset already is wall clock.
 function onTheWall(time: EventInput['start'], zone: string): EventInput['start'] {
   if (time instanceof Date || typeof time === 'number') return wallClock(time, zone);
