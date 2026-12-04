@@ -107,3 +107,20 @@ describe('maxCallMs', () => {
   });
 });
 
+
+describe('onEvent', () => {
+  it('calls the handler of the latest render, not the one from mount', async () => {
+    const first = vi.fn();
+    const latest = vi.fn();
+    const a = adapters();
+    const hook = renderHook(
+      ({ onEvent }) => useResonanceCallLoop({ enabled: true, adapters: a, getAudioLevel: () => 0, onEvent }),
+      { initialProps: { onEvent: first } },
+    );
+    hook.rerender({ onEvent: latest });
+    await act(async () => { await hook.result.current.startCall(); });
+
+    expect(latest).toHaveBeenCalled();
+    expect(first).not.toHaveBeenCalled();
+  });
+});

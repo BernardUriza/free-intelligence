@@ -13,6 +13,9 @@
  * Updated: 2025-12-11 (Removed broken MediaRecorder fallback)
  */
 
+import type { RecordRtcInstance } from 'recordrtc';
+import { loadRecordRtc } from './loadRecordRtc';
+
 export type ChunkHandler = (blob: Blob) => void;
 
 export interface RecorderOptions {
@@ -50,18 +53,12 @@ export async function makeRecorder(
   const timeSlice = opts?.timeSlice;
   const channels = opts?.channels ?? 1;
 
-  // Dynamic import for code splitting + SSR safety
-  const mod: any = await import('recordrtc');
-  const RecordRTC = mod.default ?? mod;
-
-  if (!RecordRTC) {
-    throw new Error('[makeRecorder] RecordRTC library not available');
-  }
+  const RecordRTC = await loadRecordRtc();
 
   // Select best MIME type (WAV is most compatible with all STT providers)
   const mimeType = 'audio/wav';
 
-  let currentRecorder: any = null;
+  let currentRecorder: RecordRtcInstance | null = null;
   let loopTimer: NodeJS.Timeout | null = null;
   let isActive = false;
 
@@ -79,18 +76,19 @@ export async function makeRecorder(
   const startLoop = async () => {
     if (!isActive) return;
 
-    currentRecorder = createRecorder();
-    currentRecorder.startRecording();
+    const recorder = createRecorder();
+    currentRecorder = recorder;
+    recorder.startRecording();
 
     // Only schedule loop if timeSlice is provided
     if (timeSlice && timeSlice > 0) {
       loopTimer = setTimeout(async () => {
-        if (!currentRecorder || !isActive) return;
+        if (currentRecorder !== recorder || !isActive) return;
 
-        currentRecorder.stopRecording(() => {
+        recorder.stopRecording(() => {
           if (!isActive) return;
 
-          const blob = currentRecorder.getBlob();
+          const blob = recorder.getBlob();
 
           if (blob && blob.size > 0) {
             onChunk(blob);
@@ -118,11 +116,9 @@ export async function makeRecorder(
           loopTimer = null;
         }
 
-        if (currentRecorder) {
-          currentRecorder.stopRecording(() => {
-            const finalBlob = currentRecorder.getBlob();
-            resolve(finalBlob);
-          });
+        const recorder = currentRecorder;
+        if (recorder) {
+          recorder.stopRecording(() => resolve(recorder.getBlob()));
         } else {
           resolve(new Blob([], { type: mimeType }));
         }

@@ -38,6 +38,7 @@ import {
   sanitizeConversationMessage,
 } from '@free-intelligence/core';
 import { mergeConversationRecords } from './migrateConversationLibrary';
+import { useLatestRef } from '../shell/useLatestRef';
 
 // Enough to finish a sidebar of ~50 chats in a few round trips without opening
 // fifty requests against a cold-starting API at once.
@@ -203,10 +204,12 @@ export function useConversationLibrary(
     setConversations(await library.list());
   }, [library]);
 
+  const hydrateInputs = useLatestRef({ idFactory, routed });
   // Runs on mount, on every store swap and on a load retry. The conversation the
   // user is in survives a swap; only an untouched one adopts the store's most recent.
   useEffect(() => {
     let cancelled = false;
+    const { idFactory, routed } = hydrateInputs.current;
     const isCurrent = (id: string | null) => !cancelled && activeIdRef.current === id;
     const adopt = (id: string, record: ConversationRecord | null) => {
       setActiveId(id);
@@ -262,9 +265,7 @@ export function useConversationLibrary(
     return () => {
       cancelled = true;
     };
-    // idFactory is stable enough for a hydrate; re-running on it would re-hydrate every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [library, loadAttempt]);
+  }, [library, loadAttempt, hydrateInputs]);
 
   const claimActive = useCallback((conversationId?: string | null) => {
     claimedId.current = conversationId ?? activeIdRef.current;

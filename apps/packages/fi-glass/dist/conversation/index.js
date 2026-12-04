@@ -1,14 +1,14 @@
 'use client';
 
 import {
-  glassTokens
-} from "../chunk-LO4SF24V.js";
-import {
   scopedStoreName
 } from "../chunk-SYOBLV7C.js";
 import {
+  glassTokens
+} from "../chunk-LO4SF24V.js";
+import {
   useLatestRef
-} from "../chunk-C2ZG6GEV.js";
+} from "../chunk-OLIIDM7Q.js";
 import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
@@ -20,9 +20,7 @@ import {
 
 // src/conversation/EphemeralConversationLibrary.ts
 var EphemeralConversationLibrary = class {
-  constructor() {
-    this.records = /* @__PURE__ */ new Map();
-  }
+  records = /* @__PURE__ */ new Map();
   async list() {
     return [...this.records.values()].map(({ messages: _messages, ...summary }) => summary).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
@@ -56,8 +54,10 @@ function unavailableError() {
   );
 }
 var IndexedDBConversationLibrary = class {
+  dbName;
+  storeName;
+  dbPromise = null;
   constructor(options = {}) {
-    this.dbPromise = null;
     this.dbName = options.dbName ?? DEFAULT_DB_NAME;
     this.storeName = options.storeName ?? DEFAULT_STORE_NAME;
   }
@@ -122,6 +122,9 @@ var IndexedDBConversationLibrary = class {
 
 // src/conversation/RemoteConversationLibrary.ts
 var RemoteConversationLibrary = class _RemoteConversationLibrary {
+  baseUrl;
+  headers;
+  fetchImpl;
   constructor(options) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
     this.headers = options.headers ?? (() => ({}));
@@ -317,8 +320,10 @@ function useConversationLibrary(library, options = {}) {
   const refresh = useCallback(async () => {
     setConversations(await library.list());
   }, [library]);
+  const hydrateInputs = useLatestRef({ idFactory, routed });
   useEffect(() => {
     let cancelled = false;
+    const { idFactory: idFactory2, routed: routed2 } = hydrateInputs.current;
     const isCurrent = (id) => !cancelled && activeIdRef.current === id;
     const adopt = (id, record) => {
       setActiveId(id);
@@ -344,8 +349,8 @@ function useConversationLibrary(library, options = {}) {
           if (previous?.id === current) await library.put(previous);
           return;
         }
-        if (routed) {
-          if (isCurrent(current) && current === null) adopt(idFactory(), null);
+        if (routed2) {
+          if (isCurrent(current) && current === null) adopt(idFactory2(), null);
           return;
         }
         const recent = list.find((summary) => !summary.archivedAt);
@@ -353,7 +358,7 @@ function useConversationLibrary(library, options = {}) {
           const record = await library.get(recent.id);
           if (isCurrent(current)) adopt(recent.id, record ?? null);
         } else if (isCurrent(current) && (current === null || previous !== null)) {
-          adopt(idFactory(), null);
+          adopt(idFactory2(), null);
         }
       } catch (cause) {
         if (cancelled) return;
@@ -364,7 +369,7 @@ function useConversationLibrary(library, options = {}) {
           message: cause instanceof Error && cause.message ? cause.message : String(cause),
           cause
         });
-        if (activeIdRef.current === null) adopt(idFactory(), null);
+        if (activeIdRef.current === null) adopt(idFactory2(), null);
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -372,7 +377,7 @@ function useConversationLibrary(library, options = {}) {
     return () => {
       cancelled = true;
     };
-  }, [library, loadAttempt]);
+  }, [library, loadAttempt, hydrateInputs]);
   const claimActive = useCallback((conversationId) => {
     claimedId.current = conversationId ?? activeIdRef.current;
   }, []);

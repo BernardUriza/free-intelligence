@@ -94,7 +94,7 @@ export function useAvailabilityForm(initial?: DoctorAvailability | null): Availa
 
     addOverride: (override) =>
       edit(({ overrides }) =>
-        overrides.some(({ date }) => date === override.date) ? {} : { overrides: [...overrides, override].sort(byDate) },
+        overrides.some(({ date }) => date === override.date) ? {} : { overrides: [...overrides, override].toSorted(byDate) },
       ),
     removeOverride: (date) => edit(({ overrides }) => ({ overrides: overrides.filter((o) => o.date !== date) })),
     updateOverride: (date, changes) =>

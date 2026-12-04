@@ -56,9 +56,7 @@ export function AudioPlayer({
     if (!source) return;
     load(source);
     if (autoPlay) void play();
-    // play/load are stable controller methods; re-run only when the source changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, autoPlay]);
+  }, [source, autoPlay, load, play]);
 
   const hasSource = currentSrc !== null;
   const btnClass = buttonClassName ?? BTN;

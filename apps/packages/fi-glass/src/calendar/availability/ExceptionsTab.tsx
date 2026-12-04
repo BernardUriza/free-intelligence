@@ -111,7 +111,7 @@ export function ExceptionsTab({ form, disabled, zone }: AvailabilityTabProps) {
         <EmptyState title="No hay excepciones.">El horario semanal aplica sin cambios.</EmptyState>
       )}
       <ul className="fi-availability-list">
-        {[...form.overrides].sort(upcomingFirst(today)).map((override) => (
+        {form.overrides.toSorted(upcomingFirst(today)).map((override) => (
           <OverrideCard key={override.date} override={override} isPast={override.date < today} form={form} disabled={disabled} />
         ))}
       </ul>
