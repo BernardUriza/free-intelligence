@@ -1,0 +1,19 @@
+{
+  "server": {"name": "demo", "version": "1.0.0"},
+  "tools": [{"name": "echo", "description": "Echo the text back.", "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}}],
+  "cases": [
+    {"name": "initialize", "request": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+     "response": {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "demo", "version": "1.0.0"}}}},
+    {"name": "notification", "request": {"jsonrpc": "2.0", "method": "notifications/initialized"}, "response": null},
+    {"name": "tools/list", "request": {"jsonrpc": "2.0", "id": "a", "method": "tools/list"},
+     "response": {"jsonrpc": "2.0", "id": "a", "result": {"tools": [{"name": "echo", "description": "Echo the text back.", "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}}]}}},
+    {"name": "tools/call ok", "request": {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "echo", "arguments": {"text": "hola"}}},
+     "response": {"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "hola"}], "isError": false}}},
+    {"name": "tools/call error", "request": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "nope"}},
+     "response": {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "unknown tool 'nope'"}], "isError": true}}},
+    {"name": "ping", "request": {"jsonrpc": "2.0", "id": 4, "method": "ping"}, "response": {"jsonrpc": "2.0", "id": 4, "result": {}}},
+    {"name": "unknown method", "request": {"jsonrpc": "2.0", "id": 5, "method": "resources/list"},
+     "response": {"jsonrpc": "2.0", "id": 5, "error": {"code": -32601, "message": "method 'resources/list' not supported"}}},
+    {"name": "not an object", "request": [1, 2], "response": {"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "the body must be a JSON-RPC object"}}}
+  ]
+}
