@@ -70,6 +70,28 @@ jobs:
           pnpm --filter @free-intelligence/core check:glass-css
           pnpm --filter @free-intelligence/core check:og118-css
 
+  # fi-glass's ~800 vitest cases ran nowhere; inside frontend-types they pushed it past its 10 minutes.
+  figlass-tests:
+    name: "fi-glass: tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install (frozen)
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit tests of the chat and calendar framework
+        run: pnpm --filter fi-glass test
+
   # ============================================================
   # iOS: the native consumer of the same contracts. Nothing compiled Swift in
   # CI, so a regenerated enum case (`deferred`, 2026-10) broke the app on main
@@ -194,7 +216,7 @@ jobs:
   gate-status:
     name: "PR Gate Status"
     runs-on: ubuntu-latest
-    needs: [frontend-types, ios-harness, ai-gatekeep]
+    needs: [frontend-types, figlass-tests, ios-harness, ai-gatekeep]
     if: always()
 
     steps:
@@ -208,6 +230,13 @@ jobs:
             echo "✅ Frontend types clean (fi-glass + core)" >> $GITHUB_STEP_SUMMARY
           else
             echo "❌ Frontend type errors - BLOCKING merge" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Check fi-glass's unit tests (BLOCKING)
+          if [[ "${{ needs.figlass-tests.result }}" == "success" ]]; then
+            echo "✅ fi-glass tests green" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ fi-glass tests failed - BLOCKING merge" >> $GITHUB_STEP_SUMMARY
           fi
 
           # Check the iOS harness (BLOCKING)
@@ -235,9 +264,11 @@ jobs:
           # Fail if ANY critical check failed
           TYPES_OK="${{ needs.frontend-types.result }}"
           IOS_OK="${{ needs.ios-harness.result }}"
+          FIGLASS_OK="${{ needs.figlass-tests.result }}"
           AI_OK="${{ needs.ai-gatekeep.result }}"
 
           if [[ "$TYPES_OK" != "success" ]] || \
+             [[ "$FIGLASS_OK" != "success" ]] || \
              [[ "$IOS_OK" != "success" ]] || \
              [[ "$AI_OK" != "success" && "$AI_OK" != "skipped" ]]; then
             echo "❌ **PR Gate FAILED** - Fix issues before merging" >> $GITHUB_STEP_SUMMARY

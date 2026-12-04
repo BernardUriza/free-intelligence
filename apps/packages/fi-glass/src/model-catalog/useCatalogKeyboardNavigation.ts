@@ -19,13 +19,11 @@ function isEditable(target: EventTarget | null): boolean {
  * has focus, so a focused button, select or another dialog keeps its own keys.
  */
 export function useCatalogKeyboardNavigation({ open, models, installing, onInstall }: UseCatalogKeyboardNavigationOptions) {
-  const [selectedIndex, setSelectedIndex] = useState(-1);
+  // The selection follows a model, not a position: a source that answers later must not move or drop it.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedIndex = selectedId === null ? -1 : models.findIndex((model) => model.id === selectedId);
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setSelectedIndex(-1);
-  }, [models.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -45,10 +43,10 @@ export function useCatalogKeyboardNavigation({ open, models, installing, onInsta
       if (total === 0) return;
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % total);
+        setSelectedId(models[(selectedIndex + 1) % total].id);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + total) % total);
+        setSelectedId(models[(selectedIndex - 1 + total) % total].id);
       } else if (e.key === 'Enter' && selectedIndex >= 0) {
         const model = models[selectedIndex];
         if (model && !model.is_installed && !(model.id in installing)) {

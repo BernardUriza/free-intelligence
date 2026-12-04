@@ -107,13 +107,21 @@ describe('AvailabilityEditor', () => {
   });
 
   it('previews a weekly slot on its own weekday and hour in a zoned editor', async () => {
-    const sundays = { ...emptyAvailability(), weeklySchedule: [{ day: 0, start: '09:00', end: '13:00' }] };
-    const { container } = render(<Editor initial={sundays} zone="Pacific/Kiritimati" />);
-    await openTab('Vista previa');
-    const block = container.querySelector('.fi-calendar-event--available');
-    const date = block?.closest<HTMLElement>('.fc-timegrid-col')?.dataset.date ?? '';
-    expect(new Date(`${date}T12:00:00Z`).getUTCDay()).toBe(0);
-    expect(block?.querySelector('.fc-event-time')?.textContent).toMatch(/^09:00/);
+    // The week's Sunday only went missing in a browser west of UTC, so the test sits there whatever the CI's zone.
+    const processZone = process.env.TZ;
+    process.env.TZ = 'America/Mexico_City';
+    try {
+      const sundays = { ...emptyAvailability(), weeklySchedule: [{ day: 0, start: '09:00', end: '13:00' }] };
+      const { container } = render(<Editor initial={sundays} zone="Pacific/Kiritimati" />);
+      await openTab('Vista previa');
+      const block = container.querySelector('.fi-calendar-event--available');
+      const date = block?.closest<HTMLElement>('.fc-timegrid-col')?.dataset.date ?? '';
+      expect(new Date(`${date}T12:00:00Z`).getUTCDay()).toBe(0);
+      expect(block?.querySelector('.fc-event-time')?.textContent).toMatch(/^09:00/);
+    } finally {
+      if (processZone === undefined) delete process.env.TZ;
+      else process.env.TZ = processZone;
+    }
   });
 
   it('reset returns to what was loaded', () => {
