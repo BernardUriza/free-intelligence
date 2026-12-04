@@ -30,16 +30,17 @@ answer lands in the conversation record through `deliver_late`
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
+import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 
 import httpx
-
 from conversations import utc_now_iso
 from fi_core.text import digest
+from fi_runner.conversation import sanitize_history
+from fi_runner.turn_jobs import poll_turn_job, tail_turn_job
 
 log = logging.getLogger("og118.external_engine")
 
@@ -70,7 +71,6 @@ _LATE_TASKS: set[asyncio.Task] = set()
 # fi_runner, so the cap is enforced here before the payload leaves og118.
 HISTORY_MAX_MESSAGES = 20
 HISTORY_MAX_CHARS = 16_000
-_HISTORY_ROLES = frozenset({"user", "assistant"})
 
 
 def is_configured() -> bool:
@@ -85,26 +85,6 @@ def turn_job_id(session_uuid: str | None, user_text: str, history: list[dict] | 
         return uuid.uuid4().hex
     seed = f"{session_uuid}\n{len(history or [])}\n{user_text}"
     return digest(seed)
-
-
-def cap_history(history: list[dict] | None) -> list[dict]:
-    """Bound the replayed thread the way fi_runner.sanitize_history does on the
-    local path: role-allowlisted, newest-first budget, chronological output."""
-    if not history:
-        return []
-    kept: list[dict] = []
-    total = 0
-    for msg in reversed(history[-HISTORY_MAX_MESSAGES:]):
-        role = str(msg.get("role", "")).strip().lower()
-        content = str(msg.get("content", "")).strip()
-        if role not in _HISTORY_ROLES or not content:
-            continue
-        if total + len(content) > HISTORY_MAX_CHARS:
-            break
-        kept.append({"role": role, "content": content})
-        total += len(content)
-    kept.reverse()
-    return kept
 
 
 def render_outbound(data: dict) -> str:
@@ -212,90 +192,41 @@ async def _submit(client: httpx.AsyncClient, payload: dict, headers: dict) -> st
     return job_id or _error("external engine accepted the turn without a job_id")
 
 
-async def _sse_blocks(lines: AsyncIterator[str]) -> AsyncIterator[tuple[int | None, str | None, dict]]:
-    event_id: int | None = None
-    event: str | None = None
-    data: list[str] = []
-    async for raw in lines:
-        line = raw.rstrip("\r")
-        if line == "":
-            if data:
-                try:
-                    parsed = json.loads("\n".join(data))
-                except ValueError:
-                    parsed = {}
-                yield event_id, event, parsed if isinstance(parsed, dict) else {}
-            event_id, event, data = None, None, []
-        elif line.startswith("id:"):
-            value = line[3:].strip()
-            event_id = int(value) if value.isdigit() else event_id
-        elif line.startswith("event:"):
-            event = line[6:].strip()
-        elif line.startswith("data:"):
-            data.append(line[5:].lstrip())
-
-
 _LIVE_FRAMES = frozenset({"tool_call", "text"})
 
 
 async def _tail_events(client: httpx.AsyncClient, job_url: str, headers: dict, frames: asyncio.Queue) -> None:
-    """Follow the ticket's event log, reconnecting from the last id, until `done`.
-    `tool_call` and `text` frames are forwarded live; the result travels by the poll."""
-    cursor = 0
-    while True:
-        try:
-            async with client.stream(
-                "GET", f"{job_url}/events", headers={**headers, "Last-Event-ID": str(cursor)}, timeout=_EVENTS_TIMEOUT
-            ) as resp:
-                if resp.status_code != 200:
-                    return
-                async for event_id, event, data in _sse_blocks(resp.aiter_lines()):
-                    if event == "done":
-                        return
-                    if event_id is not None:
-                        cursor = event_id
-                    if data.get("type") in _LIVE_FRAMES:
-                        await frames.put(data)
-        except httpx.HTTPError:
-            pass
-        await asyncio.sleep(1.0)
+    """Forward the ticket's `tool_call` and `text` frames live; the result travels by the poll."""
+    async for data in tail_turn_job(client, job_url, headers, timeout=_EVENTS_TIMEOUT):
+        if data.get("type") in _LIVE_FRAMES:
+            await frames.put(data)
 
 
-async def _poll_once(client: httpx.AsyncClient, job_url: str, headers: dict) -> dict | list[dict]:
-    """One long-poll of the ticket: the body, or the terminal `error` events."""
-    resp = await client.get(job_url, params={"wait_s": POLL_WAIT_S}, headers=headers)
-    if resp.status_code == 404:
-        return [_error("external engine lost the turn (runner restarted)")]
-    if resp.status_code != 200:
-        return [_error(f"external engine returned {resp.status_code}")]
-    try:
-        body = resp.json()
-    except ValueError:
-        return [_error("external engine returned a non-JSON body")]
-    return body if isinstance(body, dict) else [_error("external engine returned a non-JSON body")]
+_POLL_FAILURES = {
+    "vanished": "external engine lost the turn (runner restarted)",
+    "invalid": "external engine returned a non-JSON body",
+}
 
 
 async def _poll_result(client: httpx.AsyncClient, job_url: str, headers: dict) -> list[dict]:
-    """Ask the ticket in short requests until the turn is done (or the runner's
-    own 600s deadline passes). A poll that drops is asked again; the turn lives."""
-    loop = asyncio.get_running_loop()
-    deadline = loop.time() + JOB_DEADLINE_S
-    failures = 0
-    while loop.time() < deadline:
-        try:
-            got = await _poll_once(client, job_url, headers)
-        except httpx.HTTPError as exc:
-            failures += 1
-            if failures >= POLL_TRANSIENT_RETRIES:
-                return [_error(f"external engine unreachable: {type(exc).__name__}")]
-            await asyncio.sleep(1.0)
-            continue
-        failures = 0
-        if isinstance(got, list):
-            return got
-        if got.get("status") == "done":
-            return outbound_events(got.get("response") or {})
-    return [_error(f"external engine did not finish within {JOB_DEADLINE_S:.0f}s")]
+    """The ticket's finished turn as og118 events, or the one `error` naming why there is none."""
+    got = await poll_turn_job(
+        client,
+        job_url,
+        headers,
+        deadline=time.monotonic() + JOB_DEADLINE_S,
+        wait_s=POLL_WAIT_S,
+        max_transient=POLL_TRANSIENT_RETRIES,
+    )
+    if got.status == "done":
+        return outbound_events((got.body or {}).get("response") or {})
+    if got.status == "refused":
+        return [_error(f"external engine returned {got.http_status}")]
+    if got.status == "unreachable":
+        return [_error(f"external engine unreachable: {got.detail}")]
+    if got.status == "expired":
+        return [_error(f"external engine did not finish within {JOB_DEADLINE_S:.0f}s")]
+    return [_error(_POLL_FAILURES[got.status])]
 
 
 def _settle(events: list[dict], streamed_text: bool) -> list[dict]:
@@ -351,7 +282,10 @@ def _payload(
     # Replayed client history (untrusted context, never authorization — same
     # doctrine as the local path). The engine folds it only when it opens a
     # fresh session for this channel; engines predating the field ignore it.
-    capped = cap_history(history)
+    capped = [
+        {"role": m.role, "content": m.content}
+        for m in sanitize_history(history or [], max_messages=HISTORY_MAX_MESSAGES, max_chars=HISTORY_MAX_CHARS)
+    ]
     if capped:
         payload["history"] = capped
     # og118's own remote MCP servers for this turn (the account's file store).

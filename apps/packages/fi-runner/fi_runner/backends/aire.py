@@ -93,8 +93,6 @@ Requires the ``aire`` extra::
 from __future__ import annotations
 
 import dataclasses
-
-import json
 import logging
 import os
 import uuid
@@ -111,6 +109,7 @@ from ..backend import (
     TurnImage,
     TurnResult,
 )
+from ..sse import aiter_frames
 
 _logger = logging.getLogger(__name__)
 
@@ -343,15 +342,9 @@ class AIREBackend:
                 raise AIREDoorError(
                     f"AIRE door {res.status_code}: {detail}", http_status=res.status_code
                 )
-            async for line in res.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                payload = line[len("data:") :].strip()
-                if not payload:
-                    continue
-                try:
-                    ev = json.loads(payload)
-                except json.JSONDecodeError:  # a keep-alive or partial line — skip
+            async for frame in aiter_frames(res.aiter_lines()):
+                ev = frame.json()
+                if not isinstance(ev, dict):
                     continue
                 # AIRE's edge yields budget_exceeded / slot_busy payloads WITHOUT
                 # a "type" key (messages.py emits them from except-clauses).
