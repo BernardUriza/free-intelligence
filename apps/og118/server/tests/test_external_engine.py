@@ -150,7 +150,7 @@ async def test_happy_path_yields_text_then_result_with_model(monkeypatch) -> Non
     ]
     assert seen["post_url"].endswith("/v1/turn/jobs")
     assert seen["poll_url"].endswith("/v1/turn/jobs/j1")
-    assert seen["wait_s"] == external_engine.POLL_WAIT_S
+    assert float(seen["wait_s"]) == external_engine.POLL_WAIT_S
     assert seen["closed"] is True
 
 
