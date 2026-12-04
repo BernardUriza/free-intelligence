@@ -18,6 +18,8 @@ Pre-1.0 (`0.x.y`): no backwards-compat shims required. Stability promise applies
 
 ## [Unreleased]
 
+## [0.28.1] — 2026-12-04
+
 ### Fixed
 - `mcp_http`: `tools/call` with params that are not an object answers `-32602`, and a tool that
   raises answers `-32603` (logged, its message withheld) instead of a 500.
