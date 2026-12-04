@@ -92,6 +92,10 @@ jobs:
       - name: Unit tests of the chat and calendar framework
         run: pnpm --filter fi-glass test
 
+      - name: The committed dist is the build of src (fi-glass and core)
+        # Consumers without their own build read the committed dist; one that drifted from src ships stale code.
+        run: node scripts/dist-matches-src.mjs
+
   # ============================================================
   # iOS: the native consumer of the same contracts. Nothing compiled Swift in
   # CI, so a regenerated enum case (`deferred`, 2026-10) broke the app on main

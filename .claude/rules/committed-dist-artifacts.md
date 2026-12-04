@@ -42,6 +42,13 @@ below, because everything else still reads the committed copy.
    inverse: a `dist/` edit with no corresponding `src/` change, or a `dist/` diff that
    doesn't match a rebuild of the `src/` diff.
 
+## Enforcement
+
+Since 2026-12-03 the PR gate's `fi-glass: tests` job runs `node scripts/dist-matches-src.mjs`: it
+rebuilds core and fi-glass and fails if the committed `dist/` differs from the build of `src/`. tsup's
+split chunks change name and import order between identical builds, so the script compares content
+as a multiset of lines with chunk names masked; a byte comparison would be red at random.
+
 ## Why this rule exists
 
 Registered 2026-06-30. PR #308 (B3-FIGLASS-SEMANTIC-SHELL-1) committed the correct
