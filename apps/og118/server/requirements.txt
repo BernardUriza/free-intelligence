@@ -1,4 +1,5 @@
 fastapi>=0.110
+opentelemetry-api<1.46  # 1.46.0 (2026-12-04) breaks fastapi 0.165's native telemetry: get_logger() TypeError on every request
 uvicorn[standard]>=0.29
 httpx[http2]>=0.27   # TTS/STT provider HTTP client (tts.py, stt.py); HTTP/2 is what APNs speaks (push.py)
 python-multipart>=0.0.9  # /stt/transcribe multipart audio upload (UploadFile)

@@ -115,7 +115,8 @@ jobs:
           #
           # No `||` fallback, by design: a fallback that installs less turns a
           # broken install into a pass.
-          pip install -e '.[dev,aire,redis,auth,contract,cli]' fastapi
+          # opentelemetry-api 1.46.0 breaks fastapi 0.165's native telemetry (get_logger TypeError).
+          pip install -e '.[dev,aire,redis,auth,contract,cli]' fastapi 'opentelemetry-api<1.46'
 
       - name: Run the suite
         if: steps.touched.outputs.yes == 'true'
