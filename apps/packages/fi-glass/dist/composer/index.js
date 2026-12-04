@@ -18,8 +18,8 @@ import {
   useComposerImages,
   useImagePicker,
   withComposerAction
-} from "../chunk-VR5XNHGN.js";
-import "../chunk-SMPLGG7E.js";
+} from "../chunk-JXD6C5CO.js";
+import "../chunk-EDRUAHZV.js";
 import "../chunk-HJ2CVNCV.js";
 export {
   AutoResizeTextarea,

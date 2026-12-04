@@ -7,9 +7,10 @@ import {
 } from "./chunk-Q3QMY3NK.js";
 import {
   FI_TOUCH_TARGET_CLASS,
+  ensureStyleSheet,
   useTouchTargetStyle,
   withTouchTarget
-} from "./chunk-SMPLGG7E.js";
+} from "./chunk-EDRUAHZV.js";
 
 // src/messages/styles.ts
 var messageStyles = {
@@ -347,12 +348,7 @@ var CSS = `
 }
 `;
 function ensureMessageActionsStyle() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(MESSAGE_ACTIONS_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = MESSAGE_ACTIONS_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(MESSAGE_ACTIONS_STYLE_ID, CSS);
 }
 function useMessageActionsStyle() {
   useInsertionEffect(() => {
@@ -642,4 +638,4 @@ export {
   defaultMessageBadge,
   MessageList
 };
-//# sourceMappingURL=chunk-6Z6QRICA.js.map
+//# sourceMappingURL=chunk-4ZTFLRJI.js.map

@@ -6,6 +6,7 @@ import { useInsertionEffect } from 'react';
 import { FI_MOBILE_QUERY, FI_TOUCH_QUERY } from '../theme/breakpoints';
 import { glassTokens } from '../theme/glass-tokens.generated';
 import { ensureAdminKitStyle } from '../admin-kit/adminKitStyle';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export const FI_MODEL_CATALOG_ROOT_CLASS = 'fi-model-catalog';
 
@@ -149,13 +150,8 @@ textarea.fi-mc-input { resize: vertical; line-height: 1.5; }
 
 /** Inject the idempotent model-catalog stylesheet (no-op on the server / if already present). */
 export function ensureModelCatalogStyle(): void {
-  if (typeof document === 'undefined') return;
   ensureAdminKitStyle();
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(STYLE_ID, CSS);
 }
 
 export function useModelCatalogStyle(): void {

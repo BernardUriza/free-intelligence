@@ -8,7 +8,7 @@ import {
   AudioVisualizer,
   ComposerMicSlot,
   useDictation
-} from "./chunk-2AFC6VTT.js";
+} from "./chunk-ECHL264Z.js";
 import {
   Composer,
   ComposerActions,
@@ -20,7 +20,7 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-VR5XNHGN.js";
+} from "./chunk-JXD6C5CO.js";
 import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
@@ -33,12 +33,13 @@ import {
   MessageReactions,
   defaultMessageBadge,
   defaultMessageHeader
-} from "./chunk-6Z6QRICA.js";
+} from "./chunk-4ZTFLRJI.js";
 import {
   FI_TOUCH_TARGET_CLASS,
+  ensureStyleSheet,
   useTouchTargetStyle,
   withTouchTarget
-} from "./chunk-SMPLGG7E.js";
+} from "./chunk-EDRUAHZV.js";
 import {
   FI_MOBILE_QUERY,
   FI_TOUCH_QUERY
@@ -1474,11 +1475,7 @@ import { Menu } from "lucide-react";
 import { jsx as jsx13, jsxs as jsxs11 } from "react/jsx-runtime";
 var TOGGLE_STYLE_ID = "fi-aws-toggle-style";
 function ensureToggleStyle() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(TOGGLE_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = TOGGLE_STYLE_ID;
-  el.textContent = `
+  ensureStyleSheet(TOGGLE_STYLE_ID, `
     .fi-aws-toggle {
       display: inline-flex; align-items: center; justify-content: center;
       width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 10px;
@@ -1497,8 +1494,7 @@ function ensureToggleStyle() {
     .fi-aws-drawer .fi-transcript-scroll {
       padding-top: calc(0.6rem + 44px + 0.5rem) !important;
     }
-  `;
-  document.head.appendChild(el);
+  `);
 }
 function AgentWorkspaceShell({
   visual = "aurora",
@@ -1883,12 +1879,7 @@ var CSS = `
 `;
 function ensureSidebarItemStyle() {
   ensureDensityStyle();
-  if (typeof document === "undefined") return;
-  if (document.getElementById(SIDEBAR_ITEM_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = SIDEBAR_ITEM_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(SIDEBAR_ITEM_STYLE_ID, CSS);
 }
 function useSidebarItemStyle() {
   useInsertionEffect2(() => {
@@ -2135,12 +2126,7 @@ var CSS2 = `
 `;
 function ensureSidebarSectionStyle() {
   ensureDensityStyle();
-  if (typeof document === "undefined") return;
-  if (document.getElementById(SIDEBAR_SECTION_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = SIDEBAR_SECTION_STYLE_ID;
-  el.textContent = CSS2;
-  document.head.appendChild(el);
+  ensureStyleSheet(SIDEBAR_SECTION_STYLE_ID, CSS2);
 }
 function useSidebarSectionStyle() {
   useInsertionEffect3(() => {
@@ -2236,4 +2222,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-EAFM2VK4.js.map
+//# sourceMappingURL=chunk-M6ISSL4Q.js.map

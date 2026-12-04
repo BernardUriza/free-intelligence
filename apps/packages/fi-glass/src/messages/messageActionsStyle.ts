@@ -18,6 +18,7 @@
  */
 
 import { useInsertionEffect } from 'react';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export const FI_MSG_ACTIONS_CLASS = 'fi-msg-actions';
 export const FI_MSG_FOOTER_CLASS = 'fi-msg-footer';
@@ -75,12 +76,7 @@ const CSS = `
 
 /** Inject the idempotent message-actions stylesheet (no-op on the server / if present). */
 export function ensureMessageActionsStyle(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(MESSAGE_ACTIONS_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = MESSAGE_ACTIONS_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(MESSAGE_ACTIONS_STYLE_ID, CSS);
 }
 
 /** Ensure the message-actions stylesheet is present for the component's lifetime. */

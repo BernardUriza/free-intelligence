@@ -7,9 +7,10 @@ import {
   scopedStoreName
 } from "../chunk-SYOBLV7C.js";
 import {
+  ensureStyleSheet,
   ensureTouchTargetStyle,
   withTouchTarget
-} from "../chunk-SMPLGG7E.js";
+} from "../chunk-EDRUAHZV.js";
 import {
   FI_MOBILE_QUERY
 } from "../chunk-HJ2CVNCV.js";
@@ -746,13 +747,8 @@ var CSS = `
 }
 `;
 function ensureArchiveDialogStyle() {
-  if (typeof document === "undefined") return;
   ensureTouchTargetStyle();
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(STYLE_ID, CSS);
 }
 var initialSelection = (conversations) => new Set(conversations.filter((c) => !c.pinnedAt).map((c) => c.id));
 function ConversationArchiveDialog({

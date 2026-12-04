@@ -6,14 +6,22 @@ import {
 
 // src/shell/touchTarget.ts
 import { useInsertionEffect } from "react";
+
+// src/style/ensureStyleSheet.ts
+function ensureStyleSheet(id, css) {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(id)) return;
+  const el = document.createElement("style");
+  el.id = id;
+  el.textContent = css;
+  document.head.appendChild(el);
+}
+
+// src/shell/touchTarget.ts
 var FI_TOUCH_TARGET_CLASS = "fi-touch-target";
 var TOUCH_TARGET_STYLE_ID = "fi-touch-target-style";
 function ensureTouchTargetStyle() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(TOUCH_TARGET_STYLE_ID)) return;
-  const el = document.createElement("style");
-  el.id = TOUCH_TARGET_STYLE_ID;
-  el.textContent = `
+  ensureStyleSheet(TOUCH_TARGET_STYLE_ID, `
     @media ${FI_TOUCH_QUERY} {
       .${FI_TOUCH_TARGET_CLASS} {
         min-width: var(--fi-touch-target, 44px);
@@ -26,8 +34,7 @@ function ensureTouchTargetStyle() {
         justify-content: center;
       }
     }
-  `;
-  document.head.appendChild(el);
+  `);
 }
 function useTouchTargetStyle() {
   useInsertionEffect(() => {
@@ -39,9 +46,10 @@ function withTouchTarget(className) {
 }
 
 export {
+  ensureStyleSheet,
   FI_TOUCH_TARGET_CLASS,
   ensureTouchTargetStyle,
   useTouchTargetStyle,
   withTouchTarget
 };
-//# sourceMappingURL=chunk-SMPLGG7E.js.map
+//# sourceMappingURL=chunk-EDRUAHZV.js.map
