@@ -65,7 +65,9 @@ function onTheWall(time, zone) {
 }
 function inZone(zone, own) {
   return (input) => {
-    const event = own ? own(input) : input;
+    const result = own ? own(input) : input;
+    if (result === false) return false;
+    const event = result ?? input;
     const placed = { ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) };
     return event.date === void 0 ? placed : { ...placed, date: onTheWall(event.date, zone) };
   };

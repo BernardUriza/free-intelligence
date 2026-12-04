@@ -1,4 +1,4 @@
-import type { EventInput } from '@fullcalendar/core';
+import type { EventInput, EventInputTransformer } from '@fullcalendar/core';
 
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/;
 
@@ -32,12 +32,13 @@ function onTheWall(time: EventInput['start'], zone: string): EventInput['start']
   return time;
 }
 
-type Transform = (input: EventInput) => EventInput;
-
 /** An `eventDataTransform` that places every event, from any source, by the hour the zone's clock shows; it runs after the caller's own. */
-export function inZone(zone: string, own?: Transform): Transform {
+export function inZone(zone: string, own?: EventInputTransformer): EventInputTransformer {
   return (input) => {
-    const event = own ? own(input) : input;
+    // FullCalendar's contract: nothing back keeps the original, any other falsy value drops the event.
+    const result = (own ? own(input) : input) as EventInput | false | null | undefined;
+    if (result === false) return false as unknown as EventInput;
+    const event = result ?? input;
     const placed = { ...event, start: onTheWall(event.start, zone), end: onTheWall(event.end, zone) };
     return event.date === undefined ? placed : { ...placed, date: onTheWall(event.date, zone) };
   };
