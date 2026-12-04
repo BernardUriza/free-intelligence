@@ -18,6 +18,16 @@ Pre-1.0 (`0.x.y`): no backwards-compat shims required. Stability promise applies
 
 ## [Unreleased]
 
+## [0.28.0] — 2026-12-04
+
+### Added
+
+- `fi_runner.bearer`: the fixed shared bearer a service puts in front of its peer-only routes. `check_bearer` returns a verdict (ok, unconfigured, missing, invalid), `bearer_matches` is the closed-when-unset boolean, and `require_bearer` raises FastAPI's 401/503 with `when_unset="refuse"|"open"`. Stdlib only; FastAPI is imported lazily. og118 and server-bot each carried their own copies.
+
+### Fixed
+
+- A non-ASCII bearer header answered 500 instead of 401: `hmac.compare_digest` raises `TypeError` on a non-ASCII `str`. Tokens are now compared as UTF-8 bytes, also in `make_auth_dependency`'s legacy bearer.
+
 ## [0.27.0] — 2026-12-02
 
 ### Changed

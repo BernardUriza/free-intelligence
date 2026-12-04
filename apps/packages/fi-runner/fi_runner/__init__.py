@@ -98,7 +98,7 @@ from .context_binding import (
 from .prompts import load_prompt
 from .runner import FlowNarrator, RetryPolicy, Runner
 
-__version__ = "0.27.0"
+__version__ = "0.28.0"
 
 __all__ = [
     "AgentBackend",
