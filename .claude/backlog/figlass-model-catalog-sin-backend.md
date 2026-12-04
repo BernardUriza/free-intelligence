@@ -1,6 +1,6 @@
 # FIGLASS-MODEL-CATALOG-BACKEND-1 — `fi-glass/model-catalog` no tiene backend vivo ni consumidor
 
-Status: **Proposed**
+Status: **Done** — decisión de Bernard, 2026-12-04: se queda como forma canónica, sin backend
 Proposed: 2026-10-28 by Claude (hallazgo #2 del /cruel-critic de #611)
 
 ## What it is
@@ -40,5 +40,8 @@ Lo decide Bernard:
 
 ## Status / next step
 
-Sin decisión. Mientras tanto, el recibo de que la UI funciona son los tests con store falso
-(`ModelCatalog.test.tsx`) y la medición móvil de #611. El siguiente paso es que Bernard elija 1, 2 o 3.
+**Cerrada el 2026-12-04 por decisión de Bernard: opción 3.** `fi-glass/model-catalog` se queda en fi-glass
+como forma canónica del catálogo de modelos locales, probado contra el store falso (`ModelCatalog.test.tsx`).
+No se levanta Ollama ni se revive `/admin/catalog`. Se reabre sólo si aparece un consumidor con modelos
+locales: en ese caso, el contrato `ModelCatalogStore` completo (instalar, correr, recursos) se implementa por
+los dos extremos ([[both-ends-of-the-data-path]]); exponer sólo `listModels` sobre motores AIRE no cuenta.
