@@ -62,7 +62,7 @@ export function useAvailabilityForm(initial?: DoctorAvailability | null): Availa
     setIsDirty(true);
   };
   const editDay = (day: number, change: (schedule: DaySchedule) => DaySchedule) =>
-    edit(({ week }) => ({ week: { ...week, [day]: change(week[day]) } }));
+    edit(({ week }) => ({ week: { ...week, [day]: change(week[day] ?? { isWorking: false, slots: [] }) } }));
 
   return {
     ...draft,

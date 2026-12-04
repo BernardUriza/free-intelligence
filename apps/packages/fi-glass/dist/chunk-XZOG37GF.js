@@ -3,12 +3,15 @@
 import {
   useEdgeSwipe,
   useMediaQuery
-} from "./chunk-NWGH7F76.js";
+} from "./chunk-73PGKNII.js";
 import {
   AudioVisualizer,
   ComposerMicSlot,
   useDictation
-} from "./chunk-SKZ7TAGV.js";
+} from "./chunk-SUFF5OBP.js";
+import {
+  glassTokens
+} from "./chunk-LO4SF24V.js";
 import {
   Composer,
   ComposerActions,
@@ -20,10 +23,7 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-3JKDLBMF.js";
-import {
-  glassTokens
-} from "./chunk-LO4SF24V.js";
+} from "./chunk-RHPNBMPV.js";
 import {
   useLatestRef
 } from "./chunk-C2ZG6GEV.js";
@@ -437,7 +437,7 @@ function sameThread(a, b) {
   if (a.length !== b.length) return false;
   return a.every((m, i) => {
     const o = b[i];
-    return m.role === o.role && m.content === o.content && m.timestamp === o.timestamp;
+    return o !== void 0 && m.role === o.role && m.content === o.content && m.timestamp === o.timestamp;
   });
 }
 function useAgentConversation(agent, options) {
@@ -2225,4 +2225,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-QLWRKIYS.js.map
+//# sourceMappingURL=chunk-XZOG37GF.js.map

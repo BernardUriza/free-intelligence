@@ -63,7 +63,7 @@ function readingAsUtc(wall) {
   if (wall instanceof Date) return wall.getTime();
   const match = WALL_READING.exec(wall);
   if (!match) throw new RangeError(`Not a wall-clock reading: ${wall}`);
-  const [, year, month, day, hour, minute, second = "0"] = match;
+  const [, year = "", month = "", day = "", hour = "", minute = "", second = "0"] = match;
   return Date.UTC(+year, +month - 1, +day, +hour, +minute, +second);
 }
 function fromWallClock(wall, zone) {
@@ -163,8 +163,8 @@ function availabilityEvents({ weeklySchedule, overrides }, { from, days, availab
     const date = toCalendarDate(new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset));
     const day = hoursForDate({ weeklySchedule, overrides }, date);
     if (day.source === "override") {
-      if (day.closed) return [closedDayEvent(day.overrides.find((override) => override.fullDayClosed) ?? day.overrides[0])];
-      return day.hours.map((hours, index) => block("override", date, index, hours, day.overrides[index].reason || overrideLabel));
+      if (day.closed) return [closedDayEvent(day.overrides.find((override) => override.fullDayClosed) ?? day.overrides[0] ?? { date })];
+      return day.hours.map((hours, index) => block("override", date, index, hours, day.overrides[index]?.reason || overrideLabel));
     }
     if (day.closed) return [wholeDay("day-off", date)];
     return day.slots.map((slot, index) => block("available", date, index, slot, slot.label || availableLabel));
@@ -577,7 +577,7 @@ function WeeklyTab({ form, disabled }) {
       DayRow,
       {
         day,
-        schedule: form.week[day.value],
+        schedule: form.week[day.value] ?? { isWorking: false, slots: [] },
         errors: form.errors.filter((error) => error.day === day.value),
         form,
         disabled
@@ -586,7 +586,7 @@ function WeeklyTab({ form, disabled }) {
     )) }),
     gaps.length > 0 && /* @__PURE__ */ jsxs6("div", { className: "fi-availability-note", children: [
       "Espacios sin consulta entre horarios:",
-      /* @__PURE__ */ jsx7("ul", { className: "fi-availability-note-list", children: gaps.map(({ day, from, to }) => /* @__PURE__ */ jsx7("li", { children: `${DAYS_OF_WEEK[day].label}: ${from} - ${to}` }, `${day}-${from}`)) })
+      /* @__PURE__ */ jsx7("ul", { className: "fi-availability-note-list", children: gaps.map(({ day, from, to }) => /* @__PURE__ */ jsx7("li", { children: `${DAYS_OF_WEEK[day]?.label ?? day}: ${from} - ${to}` }, `${day}-${from}`)) })
     ] })
   ] });
 }
@@ -603,15 +603,15 @@ var TABS = {
 var ALL_TABS = Object.keys(TABS);
 var ARROW_STEP = { ArrowRight: 1, ArrowLeft: -1 };
 function AvailabilityEditor({ form, disabled, zone, tabs = ALL_TABS, theme = "dark" }) {
-  const [active, setActive] = useState4(tabs[0]);
+  const [active, setActive] = useState4(tabs[0] ?? "weekly");
   const id = useId2();
   const tabId = (tab) => `${id}-${tab}`;
   const { Panel } = TABS[active];
   const moveWithArrows = (event) => {
     const step = ARROW_STEP[event.key];
-    if (!step) return;
+    const next = step ? tabs[(tabs.indexOf(active) + step + tabs.length) % tabs.length] : void 0;
+    if (!next) return;
     event.preventDefault();
-    const next = tabs[(tabs.indexOf(active) + step + tabs.length) % tabs.length];
     setActive(next);
     document.getElementById(tabId(next))?.focus();
   };
@@ -662,7 +662,7 @@ function useAvailabilityForm(initial) {
     setDraft((current) => ({ ...current, ...change(current) }));
     setIsDirty(true);
   };
-  const editDay = (day, change) => edit(({ week }) => ({ week: { ...week, [day]: change(week[day]) } }));
+  const editDay = (day, change) => edit(({ week }) => ({ week: { ...week, [day]: change(week[day] ?? { isWorking: false, slots: [] }) } }));
   return {
     ...draft,
     availability,

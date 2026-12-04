@@ -12,6 +12,7 @@ import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-l
 import type { AgentHook, AgentTurnState, MessageImage } from '@free-intelligence/core';
 import { AgentConversationSurface } from './AgentConversationSurface';
 import { useAgentConversation, type AgentConversation } from './useAgentConversation';
+import { at } from '../test-utils/at';
 
 const AUTHOR = { id: 'og118', name: 'og118', symbol: 'og' };
 
@@ -96,7 +97,7 @@ describe('<AgentConversationSurface> image still encoding (FIGLASS-STATE-RESIDUA
     vi.stubGlobal(
       'FileReader',
       class extends Real {
-        readAsDataURL(blob: Blob) {
+        override readAsDataURL(blob: Blob) {
           release.push(() => super.readAsDataURL(blob));
         }
       },
@@ -148,7 +149,7 @@ describe('<AgentConversationSurface> image still encoding (FIGLASS-STATE-RESIDUA
       fireEvent.click(sendButton(container));
     });
     expect(sent).toHaveLength(1);
-    expect(sent[0].text).toBe('mira esto');
-    expect(sent[0].images).toHaveLength(1);
+    expect(at(sent, 0).text).toBe('mira esto');
+    expect(at(sent, 0).images).toHaveLength(1);
   });
 });

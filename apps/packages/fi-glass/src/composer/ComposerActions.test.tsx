@@ -11,6 +11,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import { ComposerActions, type ComposerAction } from './ComposerActions';
+import { at } from '../test-utils/at';
 
 const trigger = () => document.querySelector('[data-fi-composer-actions]') as HTMLButtonElement;
 const menu = () => document.querySelector('[data-fi-action-menu]');
@@ -62,7 +63,7 @@ describe('<ComposerActions>', () => {
     const onSelect = vi.fn();
     render(<ComposerActions actions={[action({ onSelect })]} />);
     fireEvent.click(trigger());
-    fireEvent.click(items()[0]);
+    fireEvent.click(at(items(), 0));
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(menu()).toBeNull();
   });
@@ -71,7 +72,7 @@ describe('<ComposerActions>', () => {
     const onSelect = vi.fn();
     render(<ComposerActions actions={[action({ onSelect, disabled: true })]} />);
     fireEvent.click(trigger());
-    fireEvent.click(items()[0]);
+    fireEvent.click(at(items(), 0));
     expect(onSelect).not.toHaveBeenCalled();
   });
 

@@ -6,7 +6,7 @@ import {
   useBreakpoints,
   useEdgeSwipe,
   useMediaQuery
-} from "../chunk-NWGH7F76.js";
+} from "../chunk-73PGKNII.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureTouchTargetStyle,

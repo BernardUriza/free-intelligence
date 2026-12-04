@@ -77,7 +77,7 @@ export function WeeklyTab({ form, disabled }: AvailabilityTabProps) {
           <DayRow
             key={day.value}
             day={day}
-            schedule={form.week[day.value]}
+            schedule={form.week[day.value] ?? { isWorking: false, slots: [] }}
             errors={form.errors.filter((error) => error.day === day.value)}
             form={form}
             disabled={disabled}
@@ -89,7 +89,7 @@ export function WeeklyTab({ form, disabled }: AvailabilityTabProps) {
           Espacios sin consulta entre horarios:
           <ul className="fi-availability-note-list">
             {gaps.map(({ day, from, to }) => (
-              <li key={`${day}-${from}`}>{`${DAYS_OF_WEEK[day].label}: ${from} - ${to}`}</li>
+              <li key={`${day}-${from}`}>{`${DAYS_OF_WEEK[day]?.label ?? day}: ${from} - ${to}`}</li>
             ))}
           </ul>
         </div>

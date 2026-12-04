@@ -15,6 +15,7 @@ import type {
   MessageImage,
 } from '@free-intelligence/core';
 import { useAgentConversation, type AgentConversation } from './useAgentConversation';
+import { at } from '../test-utils/at';
 
 const AGENT_AUTHOR = { id: 'og118', name: 'og118', symbol: 'og' };
 const IMAGES: MessageImage[] = [{ mediaType: 'image/jpeg', data: 'aGk=' }];
@@ -95,7 +96,7 @@ describe('useAgentConversation — image sends (OG118-IMAGE-UPLOAD-1)', () => {
     const { hook, send } = makeFakeAgent();
     const ref = mountConversation(hook);
     act(() => ref.current!.send('hola'));
-    const meta = send.mock.calls[0][1]!;
+    const meta = at(send.mock.calls, 0)[1]!;
     expect('images' in meta).toBe(false);
     expect('images' in ref.current!.messages.at(-1)!).toBe(false);
   });

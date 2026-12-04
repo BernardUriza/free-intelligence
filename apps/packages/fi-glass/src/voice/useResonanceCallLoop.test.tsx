@@ -12,6 +12,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useResonanceCallLoop, type ResonanceCallAdapters } from './useResonanceCallLoop';
+import { at } from '../test-utils/at';
 
 function adapters(over: Partial<ResonanceCallAdapters> = {}): ResonanceCallAdapters {
   return {
@@ -84,7 +85,7 @@ describe('maxCallMs', () => {
     await act(async () => { vi.advanceTimersByTime(60_000); });
 
     expect(onError).toHaveBeenCalledWith('duration', expect.any(Error), true);
-    expect(onError.mock.calls[0][1].message).toContain('1 minuto');
+    expect(at(onError.mock.calls, 0)[1].message).toContain('1 minuto');
     expect(hook.result.current.isActive).toBe(false);
   });
 

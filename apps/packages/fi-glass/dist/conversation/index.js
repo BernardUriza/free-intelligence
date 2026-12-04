@@ -4,11 +4,11 @@ import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
 import {
-  useLatestRef
-} from "../chunk-C2ZG6GEV.js";
-import {
   scopedStoreName
 } from "../chunk-SYOBLV7C.js";
+import {
+  useLatestRef
+} from "../chunk-C2ZG6GEV.js";
 import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
@@ -456,9 +456,10 @@ function useConversationLibrary(library, options = {}) {
       const list = await library.list();
       setConversations(list);
       if (id !== activeId) return;
-      if (list.length > 0) {
-        const record = await library.get(list[0].id);
-        setActiveId(list[0].id);
+      const next = list[0];
+      if (next) {
+        const record = await library.get(next.id);
+        setActiveId(next.id);
         setActiveMessages(record?.messages ?? []);
         setActiveRecord(record ?? null);
       } else {

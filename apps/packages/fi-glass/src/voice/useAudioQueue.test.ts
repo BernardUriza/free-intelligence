@@ -5,6 +5,7 @@ import type { VoiceAdapter } from '@free-intelligence/core';
 import type { StoredAudioArtifact } from './audioArtifact';
 import type { AudioQueueStore } from './AudioQueueStore';
 import { useAudioQueue } from './useAudioQueue';
+import { at } from '../test-utils/at';
 
 // ---------------------------------------------------------------------------
 // Fake store — in-memory Map, no IndexedDB
@@ -25,30 +26,6 @@ function makeFakeStore(): AudioQueueStore {
 }
 
 const wavBlob = new Blob(['wav'], { type: 'audio/wav' });
-
-function seedArtifact(
-  store: AudioQueueStore,
-  id: string,
-  state: StoredAudioArtifact['state'] = 'queued',
-) {
-  const a: StoredAudioArtifact = {
-    id,
-    mime: 'audio/wav',
-    size: 512,
-    createdAt: '2026-06-11T00:00:00.000Z',
-    updatedAt: '2026-06-11T00:00:00.000Z',
-    state,
-    blob: wavBlob,
-  };
-  (store.put as ReturnType<typeof vi.fn>).mockImplementationOnce(() => {
-    (store.list as ReturnType<typeof vi.fn>).mockResolvedValue(
-      [a, ...((store as any)._items ?? [])],
-    );
-  });
-  // Easier: just push to the underlying store directly
-  (store as any).list = vi.fn(async () => [a]);
-  return a;
-}
 
 describe('useAudioQueue', () => {
   let store: AudioQueueStore;
@@ -76,7 +53,7 @@ describe('useAudioQueue', () => {
     const { result } = renderHook(() => useAudioQueue({ store }));
     await act(async () => {});
     expect(result.current.artifacts).toHaveLength(1);
-    expect(result.current.artifacts[0].id).toBe('a1');
+    expect(at(result.current.artifacts, 0).id).toBe('a1');
   });
 
   it('strips deleted artifacts from memory state', async () => {
@@ -297,7 +274,7 @@ describe('useAudioQueue', () => {
 
     await act(async () => { await result.current.archiveArtifact('t1'); });
 
-    expect(result.current.artifacts[0].state).toBe('archived');
+    expect(at(result.current.artifacts, 0).state).toBe('archived');
     expect(store.updateMeta).toHaveBeenCalledWith('t1', { state: 'archived' });
   });
 
@@ -308,7 +285,7 @@ describe('useAudioQueue', () => {
 
     await act(async () => { await result.current.archiveArtifact('q1'); });
 
-    expect(result.current.artifacts[0].state).toBe('queued');
+    expect(at(result.current.artifacts, 0).state).toBe('queued');
     expect(store.updateMeta).not.toHaveBeenCalled();
   });
 

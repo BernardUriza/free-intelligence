@@ -109,15 +109,17 @@ function buildWav(fmt: Omit<WavInfo, 'data'>, pcm: Uint8Array): Blob {
  * one format for the whole session, so a mismatch is a bug upstream.
  */
 export async function mergeWavBlobs(blobs: Blob[]): Promise<Blob> {
-  if (blobs.length === 0) throw new Error('No WAV segments to merge');
-  if (blobs.length === 1) return blobs[0];
+  const [only, ...more] = blobs;
+  if (!only) throw new Error('No WAV segments to merge');
+  if (more.length === 0) return only;
 
   const parsed = await Promise.all(
     blobs.map(async (b) => parseWav(await blobToArrayBuffer(b))),
   );
 
-  const first = parsed[0];
-  for (const p of parsed.slice(1)) {
+  const [first, ...rest] = parsed;
+  if (!first) throw new Error('No WAV segments to merge');
+  for (const p of rest) {
     if (
       p.audioFormat !== first.audioFormat ||
       p.numChannels !== first.numChannels ||

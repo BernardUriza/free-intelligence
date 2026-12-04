@@ -137,12 +137,12 @@ var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:
 function trapTab(e) {
   if (e.key !== "Tab" || e.target.closest('[role="dialog"]') !== e.currentTarget) return;
   const items = [...e.currentTarget.querySelectorAll(FOCUSABLE)];
-  if (items.length === 0) {
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) {
     e.preventDefault();
     return;
   }
-  const first = items[0];
-  const last = items[items.length - 1];
   const active = document.activeElement;
   if (e.shiftKey && (active === first || active === e.currentTarget)) {
     e.preventDefault();
@@ -214,4 +214,4 @@ export {
   AdminAlert,
   AdminSheet
 };
-//# sourceMappingURL=chunk-XOPBL7MH.js.map
+//# sourceMappingURL=chunk-54S6GFSO.js.map

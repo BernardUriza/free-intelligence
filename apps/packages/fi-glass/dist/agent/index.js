@@ -38,16 +38,16 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "../chunk-QLWRKIYS.js";
-import "../chunk-NWGH7F76.js";
-import "../chunk-SKZ7TAGV.js";
+} from "../chunk-XZOG37GF.js";
+import "../chunk-73PGKNII.js";
+import "../chunk-SUFF5OBP.js";
+import "../chunk-LO4SF24V.js";
+import "../chunk-SYOBLV7C.js";
 import {
   ensureDensityStyle,
   useDensityStyle
-} from "../chunk-3JKDLBMF.js";
-import "../chunk-LO4SF24V.js";
+} from "../chunk-RHPNBMPV.js";
 import "../chunk-C2ZG6GEV.js";
-import "../chunk-SYOBLV7C.js";
 import "../chunk-4ZTFLRJI.js";
 import "../chunk-Q3QMY3NK.js";
 import "../chunk-EDRUAHZV.js";

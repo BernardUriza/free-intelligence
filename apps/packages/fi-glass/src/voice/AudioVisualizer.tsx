@@ -74,7 +74,7 @@ export function resampleLevels(levels: number[], count: number): number[] {
       levels.length - 1,
       Math.floor((i / count) * levels.length)
     );
-    out.push(levels[idx]);
+    out.push(levels[idx] ?? 0);
   }
   return out;
 }

@@ -61,8 +61,8 @@ const PAD_SIZE = { xs: 'p-1', sm: 'p-1.5', md: 'p-2' } as const;
 
 /** Pretty-print a voice id ("AvaNeural" → "Ava", "nova" → "Nova"). */
 function formatVoiceName(voiceId: string): string {
-  const match = voiceId.match(/([A-Z][a-z]+)Neural$/);
-  if (match) return match[1];
+  const name = voiceId.match(/([A-Z][a-z]+)Neural$/)?.[1];
+  if (name) return name;
   return voiceId.charAt(0).toUpperCase() + voiceId.slice(1);
 }
 

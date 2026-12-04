@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ResourceSearchInput, filterByQuery } from './ResourceSearchInput';
+import { at } from '../test-utils/at';
 
 afterEach(cleanup);
 
@@ -42,7 +43,7 @@ describe('filterByQuery', () => {
   });
 
   it('matches on any field the consumer names, not just the first', () => {
-    expect(filterByQuery(items, 'proveedores', fields)[0].name).toBe('Papelería');
+    expect(at(filterByQuery(items, 'proveedores', fields), 0).name).toBe('Papelería');
   });
 
   it('an empty or whitespace query matches everything, not nothing', () => {
