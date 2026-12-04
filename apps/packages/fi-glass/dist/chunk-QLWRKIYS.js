@@ -3,12 +3,12 @@
 import {
   useEdgeSwipe,
   useMediaQuery
-} from "./chunk-TZYRBKX6.js";
+} from "./chunk-NWGH7F76.js";
 import {
   AudioVisualizer,
   ComposerMicSlot,
   useDictation
-} from "./chunk-ECHL264Z.js";
+} from "./chunk-SKZ7TAGV.js";
 import {
   Composer,
   ComposerActions,
@@ -20,10 +20,13 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-EJOQSHV6.js";
+} from "./chunk-3JKDLBMF.js";
 import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
+import {
+  useLatestRef
+} from "./chunk-C2ZG6GEV.js";
 import {
   CopyButton,
   MessageAuthorHeader,
@@ -239,13 +242,13 @@ function StepsPanel({
   const open = openOverride ?? live;
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    if (!live || !enableSlowBanner) {
-      setElapsed(0);
-      return;
-    }
+    if (!live || !enableSlowBanner) return;
     const start = Date.now();
     const t = setInterval(() => setElapsed(Date.now() - start), 500);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      setElapsed(0);
+    };
   }, [live, enableSlowBanner]);
   const showSlowBanner = live && enableSlowBanner && elapsed >= slowThresholdMs;
   if (steps.length === 0 && status === "done") return null;
@@ -456,23 +459,17 @@ function useAgentConversation(agent, options) {
     void 0,
     () => initialConversationState(initialMessages ?? [])
   );
-  const convoRef = useRef(convo);
-  convoRef.current = convo;
+  const convoRef = useLatestRef(convo);
   const messages = convo.messages;
   const turnError = convo.failure;
   const turnNotice = convo.notice;
   const timedOut = convo.timedOut;
-  const controlledRef = useRef(controlled);
+  const controlledRef = useLatestRef(controlled);
   const stoppedRef = useRef(false);
-  controlledRef.current = controlled;
-  const authorRef = useRef(author);
-  authorRef.current = author;
-  const userAuthorRef = useRef(userAuthor);
-  userAuthorRef.current = userAuthor;
-  const onMessagesChangeRef = useRef(onMessagesChange);
-  onMessagesChangeRef.current = onMessagesChange;
-  const onTurnStartRef = useRef(onTurnStart);
-  onTurnStartRef.current = onTurnStart;
+  const authorRef = useLatestRef(author);
+  const userAuthorRef = useLatestRef(userAuthor);
+  const onMessagesChangeRef = useLatestRef(onMessagesChange);
+  const onTurnStartRef = useLatestRef(onTurnStart);
   const [persistError, setPersistError] = useState2(null);
   const unsaved = useRef(null);
   const runPersist = useCallback(async (thread, conversationId2) => {
@@ -488,7 +485,7 @@ function useAgentConversation(agent, options) {
         cause
       });
     }
-  }, []);
+  }, [onMessagesChangeRef]);
   const retryPersist = useCallback(() => {
     const failed = unsaved.current;
     if (!failed) return;
@@ -497,14 +494,10 @@ function useAgentConversation(agent, options) {
   }, [runPersist]);
   const dismissPersistError = useCallback(() => setPersistError(null), []);
   const clearUnsent = useCallback(() => dispatch({ type: "clear_unsent" }), []);
-  const messagesRef = useRef(messages);
-  messagesRef.current = externalMessages ?? messages;
-  const agentRef = useRef(agent);
-  agentRef.current = agent;
-  const appHandledRef = useRef(isAppHandledError);
-  appHandledRef.current = isAppHandledError;
-  const initialRef = useRef(initialMessages);
-  initialRef.current = initialMessages;
+  const messagesRef = useLatestRef(externalMessages ?? messages);
+  const agentRef = useLatestRef(agent);
+  const appHandledRef = useLatestRef(isAppHandledError);
+  const initialRef = useLatestRef(initialMessages);
   const mounted = useRef(false);
   const hydratedFor = useRef(conversationId);
   const awaitResolver = useRef(null);
@@ -529,7 +522,7 @@ function useAgentConversation(agent, options) {
       void agent.send(t, { history: messagesRef.current, ...imgs ? { images: imgs } : {} });
       return true;
     },
-    [agent, controlled]
+    [agent, controlled, messagesRef, onTurnStartRef, userAuthorRef]
   );
   const sendAndAwait = useCallback(
     (text) => {
@@ -548,11 +541,11 @@ function useAgentConversation(agent, options) {
     if (!agentRef.current.isStreaming) return;
     stoppedRef.current = true;
     agentRef.current.abort?.();
-  }, []);
+  }, [agentRef]);
   const retry = useCallback(() => {
     const last = convoRef.current.lastSent;
     if (last) send(last.text, last.images);
-  }, [send]);
+  }, [convoRef, send]);
   const dismissError = useCallback(() => dispatch({ type: "dismiss_failure" }), []);
   const dismissNotice = useCallback(() => dispatch({ type: "dismiss_notice" }), []);
   useEffect2(() => {
@@ -581,7 +574,7 @@ function useAgentConversation(agent, options) {
     const resolver = awaitResolver.current;
     awaitResolver.current = null;
     resolver?.resolve(finalText);
-  }, [agent.isStreaming, agent.turn]);
+  }, [agent.isStreaming, agent.turn, appHandledRef, authorRef, controlledRef, convoRef]);
   useEffect2(() => {
     if (turnTimeoutMs <= 0) return;
     if (!agent.isStreaming || !convoRef.current.pending || timedOut) return;
@@ -593,7 +586,7 @@ function useAgentConversation(agent, options) {
       dispatch({ type: "turn_timeout", controlled: controlledRef.current });
     }, turnTimeoutMs);
     return () => clearTimeout(timer);
-  }, [agent.isStreaming, agent.turn, timedOut, turnTimeoutMs]);
+  }, [agent.isStreaming, agent.turn, agentRef, controlledRef, convoRef, timedOut, turnTimeoutMs]);
   useEffect2(() => {
     if (!mounted.current) {
       mounted.current = true;
@@ -620,8 +613,18 @@ function useAgentConversation(agent, options) {
       void runPersist(thread, origin ?? void 0);
     }
     dispatch({ type: "hydrate", messages: seed });
-    if (switched) agent.reset?.();
-  }, [conversationId, seedVersion]);
+    if (switched) agentRef.current.reset?.();
+  }, [
+    conversationId,
+    seedVersion,
+    abandonAwaited,
+    agentRef,
+    authorRef,
+    controlledRef,
+    convoRef,
+    initialRef,
+    runPersist
+  ]);
   useEffect2(() => {
     if (controlledRef.current) return;
     if (convoRef.current.skipPersist) {
@@ -629,12 +632,12 @@ function useAgentConversation(agent, options) {
       return;
     }
     void runPersist(messages, hydratedFor.current ?? void 0);
-  }, [messages]);
+  }, [messages, controlledRef, convoRef, runPersist]);
   const newConversation = useCallback(() => {
     abandonAwaited("a new conversation was started");
     dispatch({ type: "hydrate", messages: [] });
     agent.reset?.();
-  }, [agent, controlled, abandonAwaited]);
+  }, [agent, abandonAwaited]);
   return {
     messages: externalMessages ?? messages,
     turn: agent.turn,
@@ -789,11 +792,13 @@ function useSurfaceDictation(options) {
 import { useEffect as useEffect4 } from "react";
 function useComposerAppend(options) {
   const { composerAppend, onComposerAppendConsumed, setInput } = options;
+  const onConsumedRef = useLatestRef(onComposerAppendConsumed);
+  const setInputRef = useLatestRef(setInput);
   useEffect4(() => {
     if (!composerAppend) return;
-    setInput((prev) => prev ? `${prev} ${composerAppend}` : composerAppend);
-    onComposerAppendConsumed?.();
-  }, [composerAppend]);
+    setInputRef.current((prev) => prev ? `${prev} ${composerAppend}` : composerAppend);
+    onConsumedRef.current?.();
+  }, [composerAppend, onConsumedRef, setInputRef]);
 }
 
 // src/agent/conversation-surface/hooks/useSurfaceLayout.ts
@@ -1537,9 +1542,7 @@ function AgentWorkspaceShell({
     fallbackWidth: numericSidebarWidth
   });
   const dragging = dragProgress !== null;
-  useEffect6(() => {
-    if (!drawerMode && isOpen) setIsOpen(false);
-  }, [drawerMode, isOpen]);
+  if (!drawerMode && isOpen) setIsOpen(false);
   useEffect6(() => {
     if (!drawerMode || !isOpen) return;
     const onKey = (e) => {
@@ -2222,4 +2225,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-7ISNOEKS.js.map
+//# sourceMappingURL=chunk-QLWRKIYS.js.map

@@ -167,9 +167,7 @@ export function AgentWorkspaceShell({
   const dragging = dragProgress !== null;
 
   // Resizing/rotating back to desktop must never strand an open drawer.
-  useEffect(() => {
-    if (!drawerMode && isOpen) setIsOpen(false);
-  }, [drawerMode, isOpen]);
+  if (!drawerMode && isOpen) setIsOpen(false);
 
   // While the drawer is open: Escape closes it and the body scroll is locked so
   // the page behind doesn't produce a second scroll surface.

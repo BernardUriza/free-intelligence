@@ -134,7 +134,8 @@
   "scripts": {
     "build": "tsup",
     "type-check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint src"
   },
   "devDependencies": {
     "@fullcalendar/core": "6.1.20",
@@ -149,12 +150,15 @@
     "@types/react": "^19.2.16",
     "@types/react-dom": "^19.2.0",
     "esbuild-plugin-preserve-directives": "^0.0.11",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "framer-motion": "^12.23.24",
     "jsdom": "^27.0.1",
     "lucide-react": "^0.548.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "tsup": "^8.5.1",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^4.0.16"
   }
 }

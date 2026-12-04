@@ -1,12 +1,6 @@
 import {
   PersonaSelector
-} from "./chunk-HCHPHMDZ.js";
-import {
-  ChatFilePreview
-} from "./chunk-UPP2M3ZT.js";
-import {
-  glassTheme
-} from "./chunk-EBUEQEPO.js";
+} from "./chunk-PKN5MNLB.js";
 import {
   CapacityMeter,
   DocCard,
@@ -63,6 +57,12 @@ import {
   useResourceStyle
 } from "./chunk-XWUHAQDP.js";
 import {
+  glassTheme
+} from "./chunk-EBUEQEPO.js";
+import {
+  ChatFilePreview
+} from "./chunk-QMCGAVAB.js";
+import {
   AgentConversationSurface,
   AgentPanel,
   AgentSidebarItem,
@@ -102,13 +102,13 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-7ISNOEKS.js";
+} from "./chunk-QLWRKIYS.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
   useEdgeSwipe,
   useMediaQuery
-} from "./chunk-TZYRBKX6.js";
+} from "./chunk-NWGH7F76.js";
 import {
   AUDIO_QUEUE_DEFAULTS,
   AudioDraftPlayer,
@@ -162,7 +162,7 @@ import {
   useRecorder,
   useResonanceCallLoop,
   useVoice
-} from "./chunk-ECHL264Z.js";
+} from "./chunk-SKZ7TAGV.js";
 import {
   ActionMenu,
   AutoResizeTextarea,
@@ -186,8 +186,9 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-EJOQSHV6.js";
+} from "./chunk-3JKDLBMF.js";
 import "./chunk-LO4SF24V.js";
+import "./chunk-C2ZG6GEV.js";
 import "./chunk-SYOBLV7C.js";
 import {
   CollapsibleText,

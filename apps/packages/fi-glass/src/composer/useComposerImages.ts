@@ -20,6 +20,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { MessageImage } from '@free-intelligence/core';
+import { useLatestRef } from '../shell/useLatestRef';
 
 /** Media types the pipeline accepts end-to-end (mirrors the server allowlist). */
 export const COMPOSER_IMAGE_MEDIA_TYPES = [
@@ -139,10 +140,8 @@ export function useComposerImages(options: UseComposerImagesOptions = {}): Compo
   const { maxImages = DEFAULT_MAX_IMAGES, onError } = options;
   const [drafts, setDrafts] = useState<ComposerImageDraft[]>([]);
   // Read inside async addFiles without stale closures.
-  const draftsRef = useRef(drafts);
-  draftsRef.current = drafts;
-  const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  const draftsRef = useLatestRef(drafts);
+  const onErrorRef = useLatestRef(onError);
   const [pendingEncodes, setPendingEncodes] = useState(0);
   // Bumped by clear()/restore(): an encode started before them belongs to a message already gone.
   const generation = useRef(0);
@@ -207,7 +206,7 @@ export function useComposerImages(options: UseComposerImagesOptions = {}): Compo
         setPendingEncodes((n) => n - 1);
       }
     },
-    [maxImages],
+    [draftsRef, maxImages, onErrorRef],
   );
 
   const remove = useCallback((id: string) => {
@@ -237,7 +236,7 @@ export function useComposerImages(options: UseComposerImagesOptions = {}): Compo
 
   const toMessageImages = useCallback(
     () => draftsRef.current.map((d) => ({ mediaType: d.mediaType, data: d.data })),
-    [],
+    [draftsRef],
   );
 
   const handlePaste = useCallback(

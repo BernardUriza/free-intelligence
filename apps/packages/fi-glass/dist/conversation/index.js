@@ -4,6 +4,9 @@ import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
 import {
+  useLatestRef
+} from "../chunk-C2ZG6GEV.js";
+import {
   scopedStoreName
 } from "../chunk-SYOBLV7C.js";
 import {
@@ -260,9 +263,11 @@ import {
   sanitizeConversationMessage
 } from "@free-intelligence/core";
 var ARCHIVE_BATCH_CONCURRENCY = 4;
+var randomId = () => crypto.randomUUID();
+var isoNow = () => (/* @__PURE__ */ new Date()).toISOString();
 function useConversationLibrary(library, options = {}) {
-  const idFactory = options.idFactory ?? (() => crypto.randomUUID());
-  const nowFn = options.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
+  const idFactory = options.idFactory ?? randomId;
+  const nowFn = options.now ?? isoNow;
   const { projectId } = options;
   const routed = options.initialActiveId !== void 0;
   const [ready, setReady] = useState(false);
@@ -893,8 +898,7 @@ function useConversationUrl({
   prefix = DEFAULT_CONVERSATION_PATH_PREFIX,
   rootPath = "/"
 }) {
-  const onNavigateRef = useRef3(onNavigate);
-  onNavigateRef.current = onNavigate;
+  const onNavigateRef = useLatestRef(onNavigate);
   const shownId = useRef3(void 0);
   const shownForActive = useRef3(null);
   const saved = activeId !== null && conversations.some((c) => c.id === activeId);
@@ -922,7 +926,7 @@ function useConversationUrl({
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [prefix]);
+  }, [onNavigateRef, prefix]);
 }
 
 // src/conversation/useCloudConversationLibrary.ts
@@ -947,7 +951,6 @@ function useCloudConversationLibrary({
   useEffect4(() => {
     if (!active || settled) return;
     let cancelled = false;
-    setSlow(false);
     const slowTimer = setTimeout(() => {
       if (!cancelled) setSlow(true);
     }, slowAfterMs);
@@ -970,9 +973,11 @@ function useCloudConversationLibrary({
     return () => {
       cancelled = true;
       clearTimeout(slowTimer);
+      setSlow(false);
     };
   }, [active, settled, scopeKey, local, remote, attempt, slowAfterMs]);
   const [failures, setFailures] = useState3(0);
+  if (settled && failures !== 0) setFailures(0);
   useEffect4(() => {
     if (!failed) return;
     const delay = retryDelaysMs[Math.min(failures, retryDelaysMs.length - 1)];
@@ -982,9 +987,6 @@ function useCloudConversationLibrary({
     }, delay);
     return () => clearTimeout(timer);
   }, [failed, failures, retryDelaysMs]);
-  useEffect4(() => {
-    if (settled) setFailures(0);
-  }, [settled]);
   const retry = useCallback2(() => {
     setFailedFor(null);
     setFailures(0);

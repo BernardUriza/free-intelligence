@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useState, type ReactNode } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { AdminAlert, AdminButton } from '../admin-kit';
 import { mapFormToCreateRequest } from './mappers';
@@ -63,20 +63,22 @@ export function PersonaCreateModal({
   submitLabel = 'Crear persona',
 }: PersonaCreateModalProps) {
   const titleId = useId();
-  const startRef = useRef(() => startingValues(initialValues, modelOptions, voiceOptions));
-  startRef.current = () => startingValues(initialValues, modelOptions, voiceOptions);
-  const [values, setValues] = useState<PersonaCreateFormValues>(() => startRef.current());
+  const [values, setValues] = useState<PersonaCreateFormValues>(() =>
+    startingValues(initialValues, modelOptions, voiceOptions),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [creating, setCreating] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
-      setValues(startRef.current());
+      setValues(startingValues(initialValues, modelOptions, voiceOptions));
       setErrors({});
       setApiError(null);
     }
-  }, [open]);
+  }
 
   const close = useCallback(() => {
     if (!creating) onOpenChange(false);

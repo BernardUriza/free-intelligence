@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   errorMessage,
   silentNotify,
@@ -9,6 +9,7 @@ import {
   type RunningModelsResponse,
   type SystemResources,
 } from './types';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export interface UseSystemResourcesOptions {
   /** 0 disables polling. */
@@ -30,8 +31,7 @@ export function useSystemResources(
   store: Pick<ModelCatalogStore, 'getSystemResources' | 'listRunningModels' | 'unloadRunningModel'>,
   { pollIntervalMs = 10_000, notify = silentNotify }: UseSystemResourcesOptions = {},
 ): SystemResourcesState {
-  const storeRef = useRef(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const [resources, setResources] = useState<SystemResources | null>(null);
   const [running, setRunning] = useState<RunningModelsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,9 +53,10 @@ export function useSystemResources(
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [storeRef]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount/filter change; loading flips as the request starts (facebook/react#34743)
     void refresh();
     if (!pollIntervalMs) return;
     const timer = setInterval(() => void refresh(), pollIntervalMs);
@@ -77,7 +78,7 @@ export function useSystemResources(
         setUnloading(null);
       }
     },
-    [notify, refresh],
+    [notify, refresh, storeRef],
   );
 
   return { resources, running, loading, error, refresh, unload, unloading };

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { ConversationSummary } from '@free-intelligence/core';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export const DEFAULT_CONVERSATION_PATH_PREFIX = '/c/';
 
@@ -44,8 +45,7 @@ export function useConversationUrl({
   prefix = DEFAULT_CONVERSATION_PATH_PREFIX,
   rootPath = '/',
 }: UseConversationUrlOptions): void {
-  const onNavigateRef = useRef(onNavigate);
-  onNavigateRef.current = onNavigate;
+  const onNavigateRef = useLatestRef(onNavigate);
   const shownId = useRef<string | null | undefined>(undefined);
   const shownForActive = useRef<string | null>(null);
 
@@ -77,5 +77,5 @@ export function useConversationUrl({
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [prefix]);
+  }, [onNavigateRef, prefix]);
 }

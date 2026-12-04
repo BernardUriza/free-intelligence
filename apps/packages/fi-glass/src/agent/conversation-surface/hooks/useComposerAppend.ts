@@ -8,6 +8,7 @@
  */
 
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import { useLatestRef } from '../../../shell/useLatestRef';
 
 export function useComposerAppend(options: {
   composerAppend: string | undefined;
@@ -15,12 +16,11 @@ export function useComposerAppend(options: {
   setInput: Dispatch<SetStateAction<string>>;
 }): void {
   const { composerAppend, onComposerAppendConsumed, setInput } = options;
-  // The dep array intentionally omits onComposerAppendConsumed/setInput to
-  // avoid re-running on every parent render; both are stable in practice.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const onConsumedRef = useLatestRef(onComposerAppendConsumed);
+  const setInputRef = useLatestRef(setInput);
   useEffect(() => {
     if (!composerAppend) return;
-    setInput((prev) => (prev ? `${prev} ${composerAppend}` : composerAppend));
-    onComposerAppendConsumed?.();
-  }, [composerAppend]);
+    setInputRef.current((prev) => (prev ? `${prev} ${composerAppend}` : composerAppend));
+    onConsumedRef.current?.();
+  }, [composerAppend, onConsumedRef, setInputRef]);
 }

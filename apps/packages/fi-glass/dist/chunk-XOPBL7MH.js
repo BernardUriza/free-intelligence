@@ -4,6 +4,9 @@ import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
 import {
+  useLatestRef
+} from "./chunk-C2ZG6GEV.js";
+import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
   withTouchTarget
@@ -160,8 +163,7 @@ function AdminSheet({
   children
 }) {
   useAdminKitStyle();
-  const dismissRef = useRef(onDismiss);
-  dismissRef.current = onDismiss;
+  const dismissRef = useLatestRef(onDismiss);
   const dialogRef = useRef(null);
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -182,7 +184,7 @@ function AdminSheet({
       document.removeEventListener("keydown", onKey);
       openSheets.splice(openSheets.indexOf(token), 1);
     };
-  }, []);
+  }, [dismissRef]);
   return /* @__PURE__ */ jsxs("div", { className: className ? `fi-admin-overlay ${className}` : "fi-admin-overlay", "data-placement": placement, children: [
     /* @__PURE__ */ jsx("div", { className: "fi-admin-backdrop", onClick: onDismiss, "aria-hidden": "true" }),
     /* @__PURE__ */ jsxs(
@@ -212,4 +214,4 @@ export {
   AdminAlert,
   AdminSheet
 };
-//# sourceMappingURL=chunk-GYMSAWG5.js.map
+//# sourceMappingURL=chunk-XOPBL7MH.js.map

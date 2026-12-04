@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isLocalProvider } from './format';
 import { errorMessage, type LLMModel, type ModelCatalogStore, type ModelTestResult } from './types';
+import { useLatestRef } from '../shell/useLatestRef';
 
 export interface ModelTestStage {
   title: string;
@@ -38,8 +39,7 @@ export interface ModelTestState {
 }
 
 export function useModelTest(store: Pick<ModelCatalogStore, 'testModel'>): ModelTestState {
-  const storeRef = useRef(store);
-  storeRef.current = store;
+  const storeRef = useLatestRef(store);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const runId = useRef(0);
   const [model, setModel] = useState<LLMModel | null>(null);
@@ -79,7 +79,7 @@ export function useModelTest(store: Pick<ModelCatalogStore, 'testModel'>): Model
         }
       }
     },
-    [clearTimers],
+    [clearTimers, storeRef],
   );
 
   const close = useCallback(() => {
