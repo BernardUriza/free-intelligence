@@ -45,10 +45,6 @@ _reason = ""
 _started = time.monotonic()
 
 
-def is_ready() -> bool:
-    return _ready
-
-
 def state() -> dict:
     return {"ready": _ready, "reason": _reason or None}
 

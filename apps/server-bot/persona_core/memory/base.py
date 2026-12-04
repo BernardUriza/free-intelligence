@@ -58,11 +58,6 @@ class BaseRepository:
         """Run a statement (INSERT/UPDATE/DELETE). Returns the command tag."""
         return await self._pool.execute(sql, *args)
 
-    async def _executemany(self, sql: str, args_seq: list[tuple]) -> None:
-        """Run the same statement repeatedly with different args. Faster than
-        a Python loop because asyncpg sends a single batched message."""
-        await self._pool.executemany(sql, args_seq)
-
     async def _fetch(self, sql: str, *args: Any) -> list[asyncpg.Record]:
         """Return all rows. Records support both row[0] and row['col']."""
         return await self._pool.fetch(sql, *args)
