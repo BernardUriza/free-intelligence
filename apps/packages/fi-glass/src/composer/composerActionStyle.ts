@@ -34,6 +34,7 @@
 
 import { useInsertionEffect } from 'react';
 import { ensureTouchTargetStyle } from '../shell/touchTarget';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 /** Base class for a composer control — compose it, never replace the consumer's class. */
 export const FI_COMPOSER_ACTION_CLASS = 'fi-composer-action';
@@ -116,12 +117,7 @@ const CSS = `
 export function ensureComposerActionStyle(): void {
   // Every composer control also composes fi-touch-target; its sheet must not depend on another component.
   ensureTouchTargetStyle();
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(COMPOSER_ACTION_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = COMPOSER_ACTION_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(COMPOSER_ACTION_STYLE_ID, CSS);
 }
 
 /** Ensure the composer-action stylesheet is present for the lifetime of a control. */

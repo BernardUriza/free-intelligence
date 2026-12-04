@@ -21,6 +21,7 @@ import { useInsertionEffect } from 'react';
 import { FI_MOBILE_QUERY, FI_TOUCH_QUERY } from '../theme/breakpoints';
 import { glassTokens } from '../theme/glass-tokens.generated';
 import { ensureTouchTargetStyle } from '../shell/touchTarget';
+import { ensureStyleSheet } from '../style/ensureStyleSheet';
 
 export const FI_INDEX_HEADER_CLASS = 'fi-resource-index-header';
 export const FI_INDEX_TITLE_CLASS = 'fi-resource-index-title';
@@ -393,14 +394,9 @@ const CSS = `
 
 /** Inject the idempotent resource-workspace stylesheet (no-op on the server / if already present). */
 export function ensureResourceStyle(): void {
-  if (typeof document === 'undefined') return;
   // Cards and the breadcrumb compose fi-touch-target; its sheet must not depend on another component.
   ensureTouchTargetStyle();
-  if (document.getElementById(RESOURCE_STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = RESOURCE_STYLE_ID;
-  el.textContent = CSS;
-  document.head.appendChild(el);
+  ensureStyleSheet(RESOURCE_STYLE_ID, CSS);
 }
 
 /** Ensure the resource-workspace stylesheet is present for the lifetime of the component. */

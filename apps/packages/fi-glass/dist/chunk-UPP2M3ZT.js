@@ -3,7 +3,7 @@
 import {
   useTouchTargetStyle,
   withTouchTarget
-} from "./chunk-SMPLGG7E.js";
+} from "./chunk-EDRUAHZV.js";
 
 // src/shell/ChatFilePreview.tsx
 import {
@@ -112,4 +112,4 @@ function ChatFilePreview({
 export {
   ChatFilePreview
 };
-//# sourceMappingURL=chunk-JK3NSWFZ.js.map
+//# sourceMappingURL=chunk-UPP2M3ZT.js.map
