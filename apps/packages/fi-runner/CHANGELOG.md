@@ -18,6 +18,10 @@ Pre-1.0 (`0.x.y`): no backwards-compat shims required. Stability promise applies
 
 ## [Unreleased]
 
+### Removed
+- `sse.iter_frames` (only its tests called it; `aiter_frames` is the reader) and
+  `Runner.install_signal_handlers` (no caller in the monorepo).
+
 ## [0.28.1] — 2026-12-04
 
 ### Fixed

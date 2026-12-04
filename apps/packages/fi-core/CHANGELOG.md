@@ -18,6 +18,10 @@ Since 1.0.0 the policy above is a promise: a minor never breaks a consumer, so c
 
 - `fi_core.signed_token`: `sign(payload, key, expires_at=, purpose=, bind=)` and `verify(...)` seal a JSON payload as `<base64url(json)>.<hex hmac-sha256>`; `bind` ties a token to a value the verifier holds without carrying it. Held to `contracts/signed-token-vectors.json`, which fi-php's `SignedToken` shares. og118's background and file capsules now go through it, byte for byte the same.
 
+### Removed
+
+- Public API that no code in the monorepo called (found by vulture, each confirmed by grep): `HDF5Store.*_sync` (ten methods), `cognitive.events.translate_batch`, `cognitive.extraction` `is_complete`, `cognitive.state_machine` `can`, `cognitive.urgency.find_terms`, and `rag.store_mcp_server.set_store` / `set_embedder`. Removing public API is breaking: the next fi-core release is 2.0.0, and fi-runner's `fi-core<2` cap moves with it.
+
 ## [1.0.0] — 2026-12-02
 
 ### Changed

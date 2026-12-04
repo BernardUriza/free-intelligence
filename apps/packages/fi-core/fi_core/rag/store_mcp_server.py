@@ -56,18 +56,6 @@ _embedder: Embedder | None = None  # injected override (else env)
 _rag: RagStore | None = None  # cached service
 
 
-def set_store(store: DocumentChunkStore | None) -> None:
-    """Inject the store (tests / in-process wiring). Resets the cached service."""
-    global _store, _rag
-    _store, _rag = store, None
-
-
-def set_embedder(embedder: Embedder | None) -> None:
-    """Inject the embedder (tests / in-process wiring). Resets the cached service."""
-    global _embedder, _rag
-    _embedder, _rag = embedder, None
-
-
 def _reset() -> None:
     """Drop all cached state — also used by tests to simulate a restart."""
     global _store, _embedder, _rag

@@ -17,7 +17,7 @@ Why a facade rather than "import the repos directly everywhere":
 Split by responsibility (2026-07-20): `conversation` (messages, profiles,
 context), `knowledge` (facts, agent self-facts, world scans, channel
 summaries), `scheduling` (reminders, research jobs, agendas), `governance`
-(disclosure, relational state, guild config, SerenityOps). `MemoryStore`
+(disclosure, relational state, guild config). `MemoryStore`
 composes the four facade mixins over the shared repositories.
 """
 
@@ -38,7 +38,6 @@ from persona_core.memory.repositories import (
     RemindersRepository,
     ResearchJobsRepository,
     RuntimePersonasRepository,
-    SerenityOpsRepository,
     WorldScansRepository,
 )
 from persona_core.memory.store.conversation import ConversationFacade
@@ -76,7 +75,6 @@ class MemoryStore(ConversationFacade, KnowledgeFacade, SchedulingFacade, Governa
         self._world_scans = WorldScansRepository(self._manager)
         self._disclosure = DisclosureRepository(self._manager)
         self._guild_config = GuildConfigRepository(self._manager)
-        self._serenityops = SerenityOpsRepository(self._manager)
         self._invite_turns = InviteTurnsRepository(self._manager)
         self._runtime_personas = RuntimePersonasRepository(self._manager)
 
