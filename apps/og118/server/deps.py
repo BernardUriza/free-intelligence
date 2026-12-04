@@ -6,12 +6,11 @@ Routers pass these to ``Depends``; a consumer or a test swaps one through
 
 from __future__ import annotations
 
-import hmac
 import logging
 import os
 from collections.abc import Callable
 
-from fastapi import Header, HTTPException
+from fastapi import Header
 
 from fi_runner import Runner
 from fi_runner.auth import (
@@ -21,6 +20,7 @@ from fi_runner.auth import (
     legacy_principal,
     make_auth_dependency,
 )
+from fi_runner.bearer import require_bearer
 from fi_runner.rag_store import RagStoreClient
 import push
 from conversations import ConversationStore
@@ -68,10 +68,7 @@ _auth0_validator = (
 def _bearer_dep(authorization: str | None = Header(default=None)) -> Principal:
     """Legacy speed-bump: open when no token is set (local dev), else require the
     shared bearer. Identity is the synthetic legacy principal."""
-    if _ACCESS_TOKEN:
-        expected = f"Bearer {_ACCESS_TOKEN}"
-        if not authorization or not hmac.compare_digest(authorization, expected):
-            raise HTTPException(status_code=401, detail="invalid or missing access token")
+    require_bearer(authorization, [_ACCESS_TOKEN or ""], when_unset="open")
     return legacy_principal()
 
 
