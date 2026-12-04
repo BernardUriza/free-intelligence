@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import type { ConversationSummary } from '@free-intelligence/core';
 import { ConversationArchiveDialog } from './ConversationArchiveDialog';
+import { at } from '../test-utils/at';
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -44,7 +45,7 @@ describe('<ConversationArchiveDialog>', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Seleccionar todos' }));
     fireEvent.click(screen.getByRole('button', { name: 'Archivar 3 chats' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect([...onArchive.mock.calls[0][0]].sort()).toEqual(['a', 'b', 'fijado']);
+    expect([...at(onArchive.mock.calls, 0)[0]].sort()).toEqual(['a', 'b', 'fijado']);
   });
 
   it('on a partial failure stays open with only the failed chats selected', async () => {

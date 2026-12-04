@@ -120,7 +120,7 @@ function sameThread(a: ChatMessage[], b: ChatMessage[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((m, i) => {
     const o = b[i];
-    return m.role === o.role && m.content === o.content && m.timestamp === o.timestamp;
+    return o !== undefined && m.role === o.role && m.content === o.content && m.timestamp === o.timestamp;
   });
 }
 

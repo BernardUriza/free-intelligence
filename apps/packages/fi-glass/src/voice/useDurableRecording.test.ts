@@ -17,6 +17,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import type { AudioQueueStore } from './AudioQueueStore';
 import { useDurableRecording } from './useDurableRecording';
+import { at } from '../test-utils/at';
 
 // ---------------------------------------------------------------------------
 // RecordRTC mock (hoisted — must be before any import that triggers the module)
@@ -308,7 +309,7 @@ describe('useDurableRecording — segmented pause (B3-VOICE-FIGLASS-18)', () => 
     expect(result.current.artifact?.state).toBe('queued');
     expect(returned).not.toBeNull();
     expect(store.put).toHaveBeenCalledOnce();
-    const saved = (store.put as ReturnType<typeof vi.fn>).mock.calls[0][0] as {
+    const saved = at((store.put as ReturnType<typeof vi.fn>).mock.calls, 0)[0] as {
       blob: Blob;
     };
     // Two 4-byte-PCM segments spliced: 44-byte header + 8 bytes of PCM.
@@ -400,7 +401,7 @@ describe('useDurableRecording — no loose microphone (FIGLASS-STATE-RESIDUALS-1
       });
       expect(onError).toHaveBeenCalledWith(expect.stringContaining('15s'));
       await act(async () => {
-        pending[0](makeFakeStream());
+        at(pending, 0)(makeFakeStream());
         await vi.advanceTimersByTimeAsync(0);
       });
       expect(trackStopCalls).toBe(1);

@@ -12,6 +12,7 @@ import { useLLMModels } from './useLLMModels';
 import { useModelTest } from './useModelTest';
 import { useSystemResources } from './useSystemResources';
 import type { CatalogModel, CatalogQuery, InstallOptions, LLMModel, ModelCatalogStore } from './types';
+import { at } from '../test-utils/at';
 
 const cloud: LLMModel = {
   id: 'gpt-4o-mini',
@@ -124,8 +125,8 @@ describe('the model registry', () => {
     await waitFor(() => expect(pending).toHaveLength(1));
     fireEvent.change(screen.getByLabelText('Proveedor'), { target: { value: 'ollama' } });
     await waitFor(() => expect(pending).toHaveLength(2));
-    await act(async () => pending[1]([local]));
-    await act(async () => pending[0]([cloud, local]));
+    await act(async () => at(pending, 1)([local]));
+    await act(async () => at(pending, 0)([cloud, local]));
     expect(screen.getByRole('article', { name: 'qwen3:1.7b' })).toBeTruthy();
     expect(screen.queryByRole('article', { name: 'gpt-4o-mini' })).toBeNull();
   });
@@ -158,7 +159,7 @@ describe('the model registry', () => {
 
     fireEvent.click(within(card).getByRole('button', { name: 'Eliminar modelo' }));
     await waitFor(() => expect(store.deactivateModel).toHaveBeenCalledWith('gpt-4o-mini'));
-    expect(confirm.mock.calls[1][0]).toContain('gpt-4o-mini');
+    expect(at(confirm.mock.calls, 1)[0]).toContain('gpt-4o-mini');
     expect(await within(card).findByText('Inactivo')).toBeTruthy();
   });
 
@@ -202,7 +203,7 @@ describe('LLMModelFormSheet', () => {
     expect(screen.queryByLabelText(/ID del modelo/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(await screen.findByText('Label duplicado')).toBeTruthy();
-    expect(vi.mocked(store.updateModel).mock.calls[0][1]).not.toHaveProperty('id');
+    expect(at(vi.mocked(store.updateModel).mock.calls, 0)[1]).not.toHaveProperty('id');
     expect(onClose).not.toHaveBeenCalled();
   });
 

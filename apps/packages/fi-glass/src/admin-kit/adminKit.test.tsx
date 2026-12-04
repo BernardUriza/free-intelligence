@@ -7,7 +7,7 @@ import { ensurePersonaAdminStyle } from '../persona-admin/personaAdminStyle';
 import { ensureModelCatalogStyle } from '../model-catalog/modelCatalogStyle';
 
 function rules(css: string) {
-  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = '', body = '']) => ({ selector: selector.trim(), body }));
 }
 
 describe('admin-kit stylesheets', () => {

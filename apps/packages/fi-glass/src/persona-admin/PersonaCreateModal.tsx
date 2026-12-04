@@ -38,8 +38,9 @@ function startingValues(
   voiceOptions: readonly PersonaOption[],
 ): PersonaCreateFormValues {
   const values = { ...DEFAULT_PERSONA_VALUES, ...initialValues };
-  if (!initialValues?.model && modelOptions.length && !modelOptions.some((o) => o.value === values.model)) {
-    values.model = modelOptions[0].value;
+  const firstModel = modelOptions[0];
+  if (!initialValues?.model && firstModel && !modelOptions.some((o) => o.value === values.model)) {
+    values.model = firstModel.value;
   }
   if (initialValues?.voice === undefined && !voiceOptions.some((o) => o.value === values.voice)) {
     values.voice = null;

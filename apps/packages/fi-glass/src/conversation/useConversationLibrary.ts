@@ -374,9 +374,10 @@ export function useConversationLibrary(
       setConversations(list);
       if (id !== activeId) return;
       // Deleted the active one: fall back to the next most recent, or a fresh id.
-      if (list.length > 0) {
-        const record = await library.get(list[0].id);
-        setActiveId(list[0].id);
+      const next = list[0];
+      if (next) {
+        const record = await library.get(next.id);
+        setActiveId(next.id);
         setActiveMessages(record?.messages ?? []);
         setActiveRecord(record ?? null);
       } else {

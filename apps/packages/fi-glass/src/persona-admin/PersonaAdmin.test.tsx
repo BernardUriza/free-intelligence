@@ -6,6 +6,7 @@ import { PersonaEditor } from './PersonaEditor';
 import { PersonaCard } from './PersonaCard';
 import { usePersonaCollection } from './usePersonaCollection';
 import type { Persona, PersonaStore } from './types';
+import { at } from '../test-utils/at';
 
 const persona: Persona = {
   id: 'soap_editor',
@@ -122,7 +123,7 @@ describe('PersonaCreateModal', () => {
     fillCreate();
     fireEvent.click(screen.getByRole('button', { name: /Crear persona/ }));
     await waitFor(() => expect(store.create).toHaveBeenCalled());
-    const request = vi.mocked(store.create).mock.calls[0][0];
+    const request = at(vi.mocked(store.create).mock.calls, 0)[0];
     expect(request).not.toHaveProperty('voice');
     expect(request).not.toHaveProperty('max_tokens');
   });

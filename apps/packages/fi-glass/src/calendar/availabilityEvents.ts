@@ -49,8 +49,8 @@ export function availabilityEvents(
     const day = hoursForDate({ weeklySchedule, overrides }, date);
 
     if (day.source === 'override') {
-      if (day.closed) return [closedDayEvent(day.overrides.find((override) => override.fullDayClosed) ?? day.overrides[0])];
-      return day.hours.map((hours, index) => block('override', date, index, hours, day.overrides[index].reason || overrideLabel));
+      if (day.closed) return [closedDayEvent(day.overrides.find((override) => override.fullDayClosed) ?? day.overrides[0] ?? { date })];
+      return day.hours.map((hours, index) => block('override', date, index, hours, day.overrides[index]?.reason || overrideLabel));
     }
     if (day.closed) return [wholeDay('day-off', date)];
     return day.slots.map((slot, index) => block('available', date, index, slot, slot.label || availableLabel));

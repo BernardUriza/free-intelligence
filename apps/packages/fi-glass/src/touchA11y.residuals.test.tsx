@@ -18,6 +18,7 @@ import { ensureSidebarItemStyle } from './agent/sidebarItemStyle';
 import { ensureMessageActionsStyle } from './messages/messageActionsStyle';
 import { FI_TOUCH_QUERY } from './theme/breakpoints';
 import { clearMediaQueryCache } from './shell/useMediaQuery';
+import { at } from './test-utils/at';
 
 const TOUCH_SHEET = 'fi-touch-target-style';
 
@@ -136,8 +137,8 @@ describe('item 1 — every control below 44px composes fi-touch-target and injec
     );
     fireEvent.click(getByRole('button', { name: 'Añadir' }));
     const items = getAllByRole('menuitem');
-    expect(items[0].className).toContain('fi-touch-target');
-    expect(items[1].className).toBe('fi-touch-target danger');
+    expect(at(items, 0).className).toContain('fi-touch-target');
+    expect(at(items, 1).className).toBe('fi-touch-target danger');
     expect(document.getElementById(TOUCH_SHEET)).not.toBeNull();
   });
 

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { frequencyDataToBands } from './useAudioAnalysis';
+import { at } from '../test-utils/at';
 
 describe('frequencyDataToBands', () => {
   it('returns exactly bandCount entries', () => {
@@ -32,7 +33,7 @@ describe('frequencyDataToBands', () => {
     const data = new Uint8Array(128).fill(0);
     for (let i = 0; i < 16; i++) data[i] = 255;
     const bands = frequencyDataToBands(data, 8, 1);
-    expect(bands[0]).toBeGreaterThan(bands[bands.length - 1]);
+    expect(at(bands, 0)).toBeGreaterThan(at(bands, -1));
   });
 
   it('returns zeros for empty data', () => {

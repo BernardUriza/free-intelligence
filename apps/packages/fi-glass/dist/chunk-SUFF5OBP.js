@@ -1,11 +1,11 @@
 'use client';
 
 import {
-  useLatestRef
-} from "./chunk-C2ZG6GEV.js";
-import {
   scopedStoreName
 } from "./chunk-SYOBLV7C.js";
+import {
+  useLatestRef
+} from "./chunk-C2ZG6GEV.js";
 import {
   ACCENT_BG_SOFT,
   ACCENT_BG_SOFT_HOVER,
@@ -417,8 +417,8 @@ import { jsx as jsx6 } from "react/jsx-runtime";
 var ICON_SIZE = { xs: "w-3 h-3", sm: "w-3.5 h-3.5", md: "w-4 h-4" };
 var PAD_SIZE = { xs: "p-1", sm: "p-1.5", md: "p-2" };
 function formatVoiceName(voiceId) {
-  const match = voiceId.match(/([A-Z][a-z]+)Neural$/);
-  if (match) return match[1];
+  const name = voiceId.match(/([A-Z][a-z]+)Neural$/)?.[1];
+  if (name) return name;
   return voiceId.charAt(0).toUpperCase() + voiceId.slice(1);
 }
 function SpeakButton({
@@ -988,7 +988,7 @@ function resampleLevels(levels, count) {
       levels.length - 1,
       Math.floor(i / count * levels.length)
     );
-    out.push(levels[idx]);
+    out.push(levels[idx] ?? 0);
   }
   return out;
 }
@@ -1156,9 +1156,9 @@ function useVoice(adapter, opts = {}) {
   const getVoiceDisplayName = useCallback(
     (voiceId) => {
       const found = adapter?.availableVoices?.find((v) => v.id === voiceId);
-      if (found) return found.label.split(" ")[0];
-      const match = voiceId.match(/([A-Z][a-z]+)Neural$/);
-      return match ? match[1] : voiceId;
+      const [firstWord] = found ? found.label.split(" ") : [];
+      if (firstWord !== void 0) return firstWord;
+      return voiceId.match(/([A-Z][a-z]+)Neural$/)?.[1] ?? voiceId;
     },
     [adapter]
   );
@@ -1511,7 +1511,7 @@ function frequencyDataToBands(data, bandCount, gain) {
     let sum = 0;
     let n = 0;
     for (let i = start; i < start + sliceSize && i < usable; i++) {
-      sum += data[i];
+      sum += data[i] ?? 0;
       n++;
     }
     const avg = n ? sum / n : 0;
@@ -1843,13 +1843,15 @@ function buildWav(fmt, pcm) {
   return new Blob([header, pcm.buffer], { type: "audio/wav" });
 }
 async function mergeWavBlobs(blobs) {
-  if (blobs.length === 0) throw new Error("No WAV segments to merge");
-  if (blobs.length === 1) return blobs[0];
+  const [only, ...more] = blobs;
+  if (!only) throw new Error("No WAV segments to merge");
+  if (more.length === 0) return only;
   const parsed = await Promise.all(
     blobs.map(async (b) => parseWav(await blobToArrayBuffer(b)))
   );
-  const first = parsed[0];
-  for (const p of parsed.slice(1)) {
+  const [first, ...rest] = parsed;
+  if (!first) throw new Error("No WAV segments to merge");
+  for (const p of rest) {
     if (p.audioFormat !== first.audioFormat || p.numChannels !== first.numChannels || p.sampleRate !== first.sampleRate || p.bitsPerSample !== first.bitsPerSample) {
       throw new Error("WAV segments have mismatched formats");
     }
@@ -3412,4 +3414,4 @@ export {
   createAudioCuePlayer,
   useResonanceCallLoop
 };
-//# sourceMappingURL=chunk-SKZ7TAGV.js.map
+//# sourceMappingURL=chunk-SUFF5OBP.js.map

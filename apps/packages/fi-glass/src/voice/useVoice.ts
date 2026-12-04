@@ -128,9 +128,9 @@ export function useVoice(
   const getVoiceDisplayName = useCallback(
     (voiceId: string): string => {
       const found = adapter?.availableVoices?.find((v) => v.id === voiceId);
-      if (found) return found.label.split(' ')[0];
-      const match = voiceId.match(/([A-Z][a-z]+)Neural$/);
-      return match ? match[1] : voiceId;
+      const [firstWord] = found ? found.label.split(' ') : [];
+      if (firstWord !== undefined) return firstWord;
+      return voiceId.match(/([A-Z][a-z]+)Neural$/)?.[1] ?? voiceId;
     },
     [adapter]
   );

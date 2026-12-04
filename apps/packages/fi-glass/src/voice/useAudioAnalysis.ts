@@ -58,7 +58,7 @@ export function frequencyDataToBands(
     let sum = 0;
     let n = 0;
     for (let i = start; i < start + sliceSize && i < usable; i++) {
-      sum += data[i];
+      sum += data[i] ?? 0;
       n++;
     }
     const avg = n ? sum / n : 0;

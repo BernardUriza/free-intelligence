@@ -13,6 +13,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { ComposerFrame } from './ComposerFrame';
 import { declared } from '../test-utils/cssRules';
+import { at } from '../test-utils/at';
 
 const frame = () => document.querySelector('[data-fi-composer-frame]');
 const slot = (name: string) =>
@@ -165,6 +166,6 @@ describe('<ComposerFrame> slots', () => {
     );
     const sheets = document.querySelectorAll('#fi-composer-frame-style');
     expect(sheets.length).toBe(1);
-    expect(sheets[0].textContent).toContain('--fi-space-2');
+    expect(at(sheets, 0).textContent).toContain('--fi-space-2');
   });
 });

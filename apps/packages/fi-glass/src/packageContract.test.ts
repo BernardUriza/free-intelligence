@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { builtinModules, createRequire } from 'node:module';
 import { join } from 'node:path';
 import { messageStyles } from './messages/styles';
+import { at } from './test-utils/at';
 
 const ROOT = join(__dirname, '..');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -28,7 +29,7 @@ function jsFiles(dir: string, acc: string[] = []): string[] {
 
 function packageOf(specifier: string): string {
   const parts = specifier.split('/');
-  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : at(parts, 0);
 }
 
 describe('fi-glass declares what it uses', () => {
@@ -45,7 +46,7 @@ describe('fi-glass declares what it uses', () => {
         ...src.matchAll(/^\s*(?:import|export)\s[^'"]*?\bfrom\s+['"]([^'".][^'"]*)['"]/gm),
         ...src.matchAll(/^\s*import\s+['"]([^'".][^'"]*)['"]/gm),
         ...src.matchAll(/\bimport\(\s*['"]([^'".][^'"]*)['"]\s*\)/g),
-      ].map((match) => match[1]);
+      ].map((match) => at(match, 1));
       for (const spec of specifiers) {
         const name = packageOf(spec);
         if (spec.startsWith('node:') || builtinModules.includes(name)) continue;
@@ -85,7 +86,7 @@ describe('the calendar subpath', () => {
     const css = readFileSync(join(ROOT, 'src/calendar/calendar.css'), 'utf8');
     const emitted = sourceFiles(join(ROOT, 'src/calendar'))
       .filter((file) => !file.includes('.test.'))
-      .flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/className="([^"]+)"/g)].flatMap(([, names]) => names.split(' ')));
+      .flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/className="([^"]+)"/g)].flatMap(([, names = '']) => names.split(' ')));
     expect([...new Set(emitted)].filter((name) => !css.includes(`.${name}`))).toEqual([]);
   });
 });
@@ -118,7 +119,7 @@ describe('the dist bundles each module once, with its client boundary', () => {
     const isClient = (srcPath: string) =>
       /^\s*['"]use client['"]/.test(readFileSync(join(ROOT, srcPath), 'utf8').replace(/^\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/g, ''));
     const missing = dist()
-      .filter(({ code }) => [...code.matchAll(/^\/\/ (src\/\S+\.tsx?)$/gm)].some(([, src]) => isClient(src)))
+      .filter(({ code }) => [...code.matchAll(/^\/\/ (src\/\S+\.tsx?)$/gm)].some(([, src = '']) => isClient(src)))
       .filter(({ code }) => !/^['"]use client['"]/.test(code))
       .map(({ file }) => file.replace(ROOT, ''));
     expect(missing).toEqual([]);

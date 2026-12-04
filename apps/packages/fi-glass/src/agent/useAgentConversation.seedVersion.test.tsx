@@ -12,6 +12,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { AgentHook, AgentTurnState, ChatMessage } from '@free-intelligence/core';
 import { useAgentConversation } from './useAgentConversation';
+import { at } from '../test-utils/at';
 
 const AUTHOR = { id: 'og118', name: 'og118', symbol: 'og' };
 const T0 = '2026-09-12T00:00:00.000Z';
@@ -94,7 +95,7 @@ describe('useAgentConversation — seedVersion', () => {
       rerender({ conversationId: 'c1', initialMessages: seed1, seedVersion: T1 });
     });
     expect(result.current.messages).toHaveLength(2);
-    expect(result.current.messages[1].content).toBe('reporte listo');
+    expect(at(result.current.messages, 1).content).toBe('reporte listo');
     expect(onMessagesChange).not.toHaveBeenCalled();
     // Same conversation: the live turn is NOT reset (only an identity switch does that).
     expect(reset).not.toHaveBeenCalled();
