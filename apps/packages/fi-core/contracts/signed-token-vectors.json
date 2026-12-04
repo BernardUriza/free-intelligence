@@ -1,0 +1,118 @@
+{
+  "key": "vector-key",
+  "sign": [
+    {
+      "name": "capsule without purpose",
+      "payload": {
+        "sub": "acct-A",
+        "cid": "conv-1",
+        "corpus": null
+      },
+      "expires_at": 2000000000,
+      "token": "eyJzdWIiOiJhY2N0LUEiLCJjaWQiOiJjb252LTEiLCJjb3JwdXMiOm51bGwsImV4cCI6MjAwMDAwMDAwMH0.13cf65b30c47a32cc7bb583223199d142a11d20fef2e3790047165d03fa91354"
+    },
+    {
+      "name": "with purpose",
+      "payload": {
+        "id": 42
+      },
+      "expires_at": 1900000000,
+      "purpose": "cita",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY2l0YSJ9.f52d3dc37e4a2228ca8cec2eb99f5d715ec7d676f6bdd62e0f4b384b1f878834"
+    },
+    {
+      "name": "bound to a value",
+      "payload": {
+        "id": 42
+      },
+      "expires_at": 1900000000,
+      "purpose": "confirmar",
+      "bind": "2026-12-10T10:00:00-06:00",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84"
+    },
+    {
+      "name": "non-ascii payload",
+      "payload": {
+        "email": "josé@ejemplo.mx"
+      },
+      "expires_at": 1900000000,
+      "purpose": "sesion",
+      "token": "eyJlbWFpbCI6Impvc8OpQGVqZW1wbG8ubXgiLCJleHAiOjE5MDAwMDAwMDAsInB1ciI6InNlc2lvbiJ9.29f3d5535da07de2abbe3c7f707df51a4517c2886af844a219d4b8f41cb9ce6f"
+    }
+  ],
+  "verify": [
+    {
+      "name": "valid",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84",
+      "purpose": "confirmar",
+      "bind": "2026-12-10T10:00:00-06:00",
+      "now": 1800000000,
+      "valid": true
+    },
+    {
+      "name": "expired",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84",
+      "purpose": "confirmar",
+      "bind": "2026-12-10T10:00:00-06:00",
+      "now": 1900000001,
+      "valid": false
+    },
+    {
+      "name": "exactly at expiry is still valid",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84",
+      "purpose": "confirmar",
+      "bind": "2026-12-10T10:00:00-06:00",
+      "now": 1900000000,
+      "valid": true
+    },
+    {
+      "name": "wrong purpose",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84",
+      "purpose": "cita",
+      "bind": "2026-12-10T10:00:00-06:00",
+      "now": 1800000000,
+      "valid": false
+    },
+    {
+      "name": "bound value moved",
+      "token": "eyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84",
+      "purpose": "confirmar",
+      "bind": "2026-12-11T10:00:00-06:00",
+      "now": 1800000000,
+      "valid": false
+    },
+    {
+      "name": "tampered body",
+      "token": "xyJpZCI6NDIsImV4cCI6MTkwMDAwMDAwMCwicHVyIjoiY29uZmlybWFyIn0.d193735ca83a2505f51262ccbf55d59309e60899b119ffb1699f57519fd39c84",
+      "purpose": "confirmar",
+      "bind": "2026-12-10T10:00:00-06:00",
+      "now": 1800000000,
+      "valid": false
+    },
+    {
+      "name": "purpose given to a token without one",
+      "token": "eyJzdWIiOiJhY2N0LUEiLCJjaWQiOiJjb252LTEiLCJjb3JwdXMiOm51bGwsImV4cCI6MjAwMDAwMDAwMH0.13cf65b30c47a32cc7bb583223199d142a11d20fef2e3790047165d03fa91354",
+      "purpose": "cita",
+      "now": 0,
+      "valid": false
+    },
+    {
+      "name": "seal only",
+      "token": "eyJzdWIiOiJhY2N0LUEiLCJjaWQiOiJjb252LTEiLCJjb3JwdXMiOm51bGwsImV4cCI6MjAwMDAwMDAwMH0.13cf65b30c47a32cc7bb583223199d142a11d20fef2e3790047165d03fa91354",
+      "now": 0,
+      "valid": true
+    },
+    {
+      "name": "not a token",
+      "token": "no-dot",
+      "now": 0,
+      "valid": false
+    },
+    {
+      "name": "non-ascii mac",
+      "token": "eyJzdWIiOiJhY2N0LUEiLCJjaWQiOiJjb252LTEiLCJjb3JwdXMiOm51bGwsImV4cCI6MjAwMDAwMDAwMH0.café",
+      "now": 0,
+      "valid": false
+    }
+  ]
+}

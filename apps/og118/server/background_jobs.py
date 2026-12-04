@@ -17,9 +17,6 @@ Tres piezas, ninguna con estado en memoria:
 
 from __future__ import annotations
 
-import base64
-import hashlib
-import hmac
 import json
 import os
 import time
@@ -28,6 +25,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import httpx
+from fi_core import signed_token
 
 PENDING, RUNNING, DONE, FAILED = "pending", "running", "done", "failed"
 ESTADOS = (PENDING, RUNNING, DONE, FAILED)
@@ -119,21 +117,10 @@ class JobStore:
 CAPSULE_TTL_SECONDS = 30 * 60
 
 
-def _b64(raw: bytes) -> str:
-    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
-
-
-def _unb64(s: str) -> bytes:
-    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
-
-
 def sign_capsule(secret: str, *, sub: str, conversation_id: str, corpus_id: str | None,
                  ttl: int = CAPSULE_TTL_SECONDS, now: float | None = None) -> str:
-    payload = {"sub": sub, "cid": conversation_id, "corpus": corpus_id,
-               "exp": int((now if now is not None else time.time()) + ttl)}
-    body = _b64(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
-    mac = hmac.new(secret.encode("utf-8"), body.encode("ascii"), hashlib.sha256).hexdigest()
-    return f"{body}.{mac}"
+    expires = int((now if now is not None else time.time()) + ttl)
+    return signed_token.sign({"sub": sub, "cid": conversation_id, "corpus": corpus_id}, secret, expires_at=expires)
 
 
 def sign_steady_capsule(secret: str, *, sub: str, conversation_id: str, corpus_id: str | None,
@@ -149,19 +136,7 @@ def sign_steady_capsule(secret: str, *, sub: str, conversation_id: str, corpus_i
 
 def verify_capsule(secret: str, capsule: str, *, now: float | None = None) -> dict | None:
     """El payload si la firma cuadra y no venció; ``None`` en cualquier otro caso."""
-    if not secret or "." not in capsule:
-        return None
-    body, mac = capsule.rsplit(".", 1)
-    esperado = hmac.new(secret.encode("utf-8"), body.encode("ascii"), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(mac, esperado):
-        return None
-    try:
-        payload = json.loads(_unb64(body))
-    except (ValueError, json.JSONDecodeError):
-        return None
-    if payload.get("exp", 0) < (now if now is not None else time.time()):
-        return None
-    return payload
+    return signed_token.verify(capsule, secret, now=now)
 
 
 ARM_API_VERSION = "2024-03-01"
