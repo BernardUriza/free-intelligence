@@ -9,17 +9,18 @@
  */
 
 import {
-  forwardRef,
   useEffect,
   useId,
   useImperativeHandle,
   useRef,
   type CSSProperties,
+  type Ref,
   type TextareaHTMLAttributes,
 } from 'react';
 
 export interface AutoResizeTextareaProps
   extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  ref?: Ref<HTMLTextAreaElement>;
   /** Max rows before scrolling */
   maxRows?: number;
   /** Show character counter */
@@ -41,25 +42,20 @@ export interface AutoResizeTextareaProps
  * conversation surface) can manage focus through a TYPED handle instead of
  * reaching into this component's internal DOM.
  */
-export const AutoResizeTextarea = forwardRef<
-  HTMLTextAreaElement,
-  AutoResizeTextareaProps
->(function AutoResizeTextarea(
-  {
-    value,
-    onChange,
-    maxRows = 5,
-    showCounter = false,
-    maxLength,
-    wrapperClassName = '',
-    wrapperStyle,
-    className = '',
-    id,
-    name,
-    ...props
-  },
+export function AutoResizeTextarea({
+  value,
+  onChange,
+  maxRows = 5,
+  showCounter = false,
+  maxLength,
+  wrapperClassName = '',
+  wrapperStyle,
+  className = '',
+  id,
+  name,
   ref,
-) {
+  ...props
+}: AutoResizeTextareaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => textareaRef.current as HTMLTextAreaElement);
 
@@ -152,4 +148,4 @@ export const AutoResizeTextarea = forwardRef<
       )}
     </div>
   );
-});
+}

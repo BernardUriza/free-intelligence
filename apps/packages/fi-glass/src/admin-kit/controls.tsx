@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useEffectEvent, useRef, type ButtonHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from 'react';
 import { AlertCircle, Loader2, type LucideIcon } from 'lucide-react';
 import { withTouchTarget } from '../shell/touchTarget';
 import { useAdminKitStyle } from './adminKitStyle';
-import { useLatestRef } from '../shell/useLatestRef';
 
 export type AdminButtonVariant = 'default' | 'primary' | 'ghost' | 'danger';
 export type AdminButtonTone = 'danger' | 'on' | 'off' | 'secondary';
@@ -103,7 +102,7 @@ export function AdminSheet({
   children,
 }: AdminSheetProps) {
   useAdminKitStyle();
-  const dismissRef = useLatestRef(onDismiss);
+  const dismiss = useEffectEvent(onDismiss);
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -117,14 +116,14 @@ export function AdminSheet({
     const token = Symbol('admin-sheet');
     openSheets.push(token);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && openSheets.at(-1) === token) dismissRef.current();
+      if (e.key === 'Escape' && openSheets.at(-1) === token) dismiss();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       openSheets.splice(openSheets.indexOf(token), 1);
     };
-  }, [dismissRef]);
+  }, []);
 
   return (
     <div className={className ? `fi-admin-overlay ${className}` : 'fi-admin-overlay'} data-placement={placement}>

@@ -7,8 +7,7 @@
  * the consumer to reset it.
  */
 
-import { useEffect, type Dispatch, type SetStateAction } from 'react';
-import { useLatestRef } from '../../../shell/useLatestRef';
+import { useEffect, useEffectEvent, type Dispatch, type SetStateAction } from 'react';
 
 export function useComposerAppend(options: {
   composerAppend: string | undefined;
@@ -16,11 +15,11 @@ export function useComposerAppend(options: {
   setInput: Dispatch<SetStateAction<string>>;
 }): void {
   const { composerAppend, onComposerAppendConsumed, setInput } = options;
-  const onConsumedRef = useLatestRef(onComposerAppendConsumed);
-  const setInputRef = useLatestRef(setInput);
+  const consume = useEffectEvent((text: string) => {
+    setInput((prev) => (prev ? `${prev} ${text}` : text));
+    onComposerAppendConsumed?.();
+  });
   useEffect(() => {
-    if (!composerAppend) return;
-    setInputRef.current((prev) => (prev ? `${prev} ${composerAppend}` : composerAppend));
-    onConsumedRef.current?.();
-  }, [composerAppend, onConsumedRef, setInputRef]);
+    if (composerAppend) consume(composerAppend);
+  }, [composerAppend]);
 }

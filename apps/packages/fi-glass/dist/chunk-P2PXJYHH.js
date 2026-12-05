@@ -4,9 +4,6 @@ import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
 import {
-  useLatestRef
-} from "./chunk-OLIIDM7Q.js";
-import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
   withTouchTarget
@@ -17,7 +14,7 @@ import {
 } from "./chunk-HJ2CVNCV.js";
 
 // src/admin-kit/controls.tsx
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 
 // src/admin-kit/adminKitStyle.ts
@@ -163,7 +160,7 @@ function AdminSheet({
   children
 }) {
   useAdminKitStyle();
-  const dismissRef = useLatestRef(onDismiss);
+  const dismiss = useEffectEvent(onDismiss);
   const dialogRef = useRef(null);
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -177,14 +174,14 @@ function AdminSheet({
     const token = /* @__PURE__ */ Symbol("admin-sheet");
     openSheets.push(token);
     const onKey = (e) => {
-      if (e.key === "Escape" && openSheets.at(-1) === token) dismissRef.current();
+      if (e.key === "Escape" && openSheets.at(-1) === token) dismiss();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       openSheets.splice(openSheets.indexOf(token), 1);
     };
-  }, [dismissRef]);
+  }, []);
   return /* @__PURE__ */ jsxs("div", { className: className ? `fi-admin-overlay ${className}` : "fi-admin-overlay", "data-placement": placement, children: [
     /* @__PURE__ */ jsx("div", { className: "fi-admin-backdrop", onClick: onDismiss, "aria-hidden": "true" }),
     /* @__PURE__ */ jsxs(
@@ -214,4 +211,4 @@ export {
   AdminAlert,
   AdminSheet
 };
-//# sourceMappingURL=chunk-3CJADX2H.js.map
+//# sourceMappingURL=chunk-P2PXJYHH.js.map

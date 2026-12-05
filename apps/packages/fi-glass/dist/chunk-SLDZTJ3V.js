@@ -15,14 +15,13 @@ import {
 
 // src/composer/AutoResizeTextarea.tsx
 import {
-  forwardRef,
   useEffect,
   useId,
   useImperativeHandle,
   useRef
 } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
-var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
+function AutoResizeTextarea({
   value,
   onChange,
   maxRows = 5,
@@ -33,8 +32,9 @@ var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
   className = "",
   id,
   name,
+  ref,
   ...props
-}, ref) {
+}) {
   const textareaRef = useRef(null);
   useImperativeHandle(ref, () => textareaRef.current);
   const generatedId = useId();
@@ -82,7 +82,7 @@ var AutoResizeTextarea = forwardRef(function AutoResizeTextarea2({
       maxLength
     ] })
   ] });
-});
+}
 
 // src/composer/Composer.tsx
 import { jsx as jsx2 } from "react/jsx-runtime";
@@ -1000,4 +1000,4 @@ export {
   ActionMenu,
   ComposerActions
 };
-//# sourceMappingURL=chunk-NN7OY6AJ.js.map
+//# sourceMappingURL=chunk-SLDZTJ3V.js.map

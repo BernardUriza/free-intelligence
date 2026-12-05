@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { FI_TOUCH_QUERY } from '../theme/breakpoints';
 import type { AudioSource } from '@free-intelligence/core';
-import { useEffect, useInsertionEffect } from 'react';
+import { useEffect, useEffectEvent, useInsertionEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { useAudioPlayer } from './useAudioPlayer';
 import { FI_TOUCH_TARGET_CLASS, useTouchTargetStyle } from '../shell/touchTarget';
@@ -190,13 +190,13 @@ export function RichAudioPlayer({
   // (parents hold it in state); a url source keys by its string.
   const sourceKey =
     source == null ? null : source instanceof Blob ? source : source.url;
-  useEffect(() => {
+  const loadCurrentSource = useEffectEvent(() => {
     if (!source) return;
     load(source);
     if (autoPlay) void play();
-    // play/load are stable controller methods; re-run only when the source
-    // VALUE changes (sourceKey), never on parent-render object churn.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    loadCurrentSource();
   }, [sourceKey, autoPlay]);
 
   const hasSource = currentSrc !== null;

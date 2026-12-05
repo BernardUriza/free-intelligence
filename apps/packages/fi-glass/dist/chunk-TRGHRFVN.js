@@ -1,16 +1,6 @@
 'use client';
 
 import {
-  CopyButton,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader
-} from "./chunk-4ZTFLRJI.js";
-import {
   useEdgeSwipe,
   useMediaQuery
 } from "./chunk-73PGKNII.js";
@@ -18,7 +8,7 @@ import {
   AudioVisualizer,
   ComposerMicSlot,
   useDictation
-} from "./chunk-PK74IBQT.js";
+} from "./chunk-UWGWGM5I.js";
 import {
   Composer,
   ComposerActions,
@@ -30,13 +20,23 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-NN7OY6AJ.js";
+} from "./chunk-SLDZTJ3V.js";
 import {
   glassTokens
 } from "./chunk-LO4SF24V.js";
 import {
   useLatestRef
 } from "./chunk-OLIIDM7Q.js";
+import {
+  CopyButton,
+  MessageAuthorHeader,
+  MessageBubble,
+  MessageContent,
+  MessageImages,
+  MessageReactions,
+  defaultMessageBadge,
+  defaultMessageHeader
+} from "./chunk-4ZTFLRJI.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureStyleSheet,
@@ -789,16 +789,16 @@ function useSurfaceDictation(options) {
 }
 
 // src/agent/conversation-surface/hooks/useComposerAppend.ts
-import { useEffect as useEffect4 } from "react";
+import { useEffect as useEffect4, useEffectEvent } from "react";
 function useComposerAppend(options) {
   const { composerAppend, onComposerAppendConsumed, setInput } = options;
-  const onConsumedRef = useLatestRef(onComposerAppendConsumed);
-  const setInputRef = useLatestRef(setInput);
+  const consume = useEffectEvent((text) => {
+    setInput((prev) => prev ? `${prev} ${text}` : text);
+    onComposerAppendConsumed?.();
+  });
   useEffect4(() => {
-    if (!composerAppend) return;
-    setInputRef.current((prev) => prev ? `${prev} ${composerAppend}` : composerAppend);
-    onConsumedRef.current?.();
-  }, [composerAppend, onConsumedRef, setInputRef]);
+    if (composerAppend) consume(composerAppend);
+  }, [composerAppend]);
 }
 
 // src/agent/conversation-surface/hooks/useSurfaceLayout.ts
@@ -2225,4 +2225,4 @@ export {
   useSidebarSectionStyle,
   AgentSidebarSection
 };
-//# sourceMappingURL=chunk-RUBV7SQK.js.map
+//# sourceMappingURL=chunk-TRGHRFVN.js.map

@@ -18,7 +18,7 @@ import {
   useComposerImages,
   useImagePicker,
   withComposerAction
-} from "../chunk-NN7OY6AJ.js";
+} from "../chunk-SLDZTJ3V.js";
 import "../chunk-OLIIDM7Q.js";
 import "../chunk-EDRUAHZV.js";
 import "../chunk-HJ2CVNCV.js";

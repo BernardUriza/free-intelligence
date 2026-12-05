@@ -498,10 +498,10 @@ importers:
         specifier: workspace:*
         version: link:../free-intelligence-core
       react:
-        specifier: '>=18'
+        specifier: '>=19.2'
         version: 19.2.0
       react-dom:
-        specifier: '>=18'
+        specifier: '>=19.2'
         version: 19.2.0(react@19.2.0)
       recordrtc:
         specifier: '>=5.0.0'
