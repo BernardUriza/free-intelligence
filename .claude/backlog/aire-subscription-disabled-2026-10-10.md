@@ -63,6 +63,23 @@ La causa del bloqueo en la org de vegdevida NO está verificada; sólo el rótul
 - **Sin verificar:** qué slots tiene armados `/etc/aire/env` y si el respaldo vive. El ssh al droplet rechazó
   la llave de esta Mac (`Permission denied (publickey)`).
 
+## Estado medido el 2026-12-05 16:08 CST
+
+Lo que el 4-dic quedó sin verificar ya se midió, por la puerta y sin ssh: `POST /credentials/probe`
+(PR #785) le pregunta a cada proveedor por cada slot armado del droplet.
+
+| slot | estado | HTTP |
+|---|---|---|
+| `claude/oauth/primary` | vivo | 200 |
+| `claude/oauth/backup` | **muerto** | 401 `authentication_error` |
+| `claude/apikey/fallback` | **muerto** | 400 (sin crédito) |
+| `codex/apikey/fallback` | vivo | 200 |
+
+El droplet y `~/.secrets` coinciden: el respaldo está revocado en los dos lados. La cadena de Claude
+vive sobre UNA credencial. La decisión y el siguiente paso están en
+`apps/aire-server/.claude/backlog/60-the-claude-chain-has-one-live-credential.md`; costwatch se pone
+rojo cada noche hasta que se resuelva.
+
 ## La decisión que es de Bernard
 
 - Con el remedio 1 la cadena vive sobre UNA cuenta OAuth (bernardurizadev). Si vegdevida se
