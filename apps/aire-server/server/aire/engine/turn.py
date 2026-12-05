@@ -12,7 +12,7 @@ from typing import Any
 
 from .. import spend
 from ..agent_sdk import backend_for
-from . import attachment_budget, lanes
+from . import attachment_budget, envelope, lanes
 from .contract import BudgetExceeded, TurnSpec
 from .credentials import Slot, limit_hit
 from .deadline import TurnStalled, shielded, stalled_event
@@ -78,25 +78,6 @@ async def _account(engine: Any, project: str, session: str,
     return spent, delta if slot.metered else 0.0
 
 
-async def _weigh_under_lock(engine: Any, project: str, session: str,
-                            attachments: tuple[dict[str, Any], ...]) -> dict[str, Any] | None:
-    """The AUTHORITATIVE session-weight check (#50), run while holding the lock
-    that serializes this session's turns — the door's check runs before it, so
-    two concurrent turns could both pass there. Here the second one waits for the
-    first to land in the store and is weighed with it. Refused BEFORE spending."""
-    if not attachments:
-        return None
-    key = engine.session_key(project, session)
-    try:
-        await attachment_budget.enforce(key["project_key"], key["session_id"], attachments)
-    except attachment_budget.OverBudget as exc:
-        return {"type": "error", "error": "attachment_budget", "detail": str(exc)}
-    except Exception as exc:  # the store is unreachable: refuse loud, never guess the weight
-        return {"type": "error", "error": "attachment_budget",
-                "detail": f"session attachment budget unreadable: {type(exc).__name__}"}
-    return None
-
-
 async def _serve(engine: Any, project: str, session: str, prompt: str,
                  attachments: tuple[dict[str, Any], ...], client: Any, born_with: Slot,
                  state: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
@@ -104,7 +85,8 @@ async def _serve(engine: Any, project: str, session: str, prompt: str,
     tells the caller whether the client spent its cap or hit a usage limit. The
     notice is the result's TEXT for Claude (a lying success) and its ERROR for
     Codex (a `turn.failed` whose message names the limit) — same predicate."""
-    if (refusal := await _weigh_under_lock(engine, project, session, attachments)) is not None:
+    weighed = await attachment_budget.weigh(engine.session_key(project, session), attachments)
+    if (refusal := weighed) is not None:
         yield refusal
         return
     state["dirty"] = True
@@ -115,11 +97,14 @@ async def _serve(engine: Any, project: str, session: str, prompt: str,
             event = {**event, "metered": born_with.metered, "billed_usd": billed}
             result = event["result"]
             notice = result.error or result.text
-            if limit_hit(notice, result.usage):
-                state["notice"] = notice
+            if limit_hit(notice, result.usage) or envelope.credential_failed(result):
+                state["notice"], state["cool"] = notice or "", envelope.cooldown_s(result)
                 continue
+            state["fault"] = envelope.provider_error(result)
         yield event
     state["dirty"] = False
+    if state["fault"]:
+        yield state["fault"]
     if state["spent"]:
         yield engine.ledger.cut_event()
 
@@ -131,7 +116,7 @@ async def _attempt(engine: Any, project: str, session: str, prompt: str,
     # A pooled client binds mode/tools/model at birth; a turn that asks for a
     # different shape must not be answered by the old one in silence (#38).
     await engine._rebind(project, session, spec)
-    state: dict[str, Any] = {"spent": False, "notice": None, "dirty": False}
+    state: dict[str, Any] = {"spent": False, "notice": None, "dirty": False, "cool": None, "fault": None}
     born_with = slot
     try:
         client, lock = await engine._client_for(project, session, spec, slot)
@@ -146,5 +131,5 @@ async def _attempt(engine: Any, project: str, session: str, prompt: str,
         if state["spent"] or state["dirty"] or state["notice"] is not None:
             await shielded(engine._retire(project, session))
     if state["notice"] is not None:
-        engine.rotor.burn(born_with.name, state["notice"])
+        engine.rotor.burn(born_with.name, state["notice"], state["cool"])
         yield _ROTATE

@@ -119,13 +119,13 @@ class Rotor:
                 return slot
         return None
 
-    def burn(self, name: str, text: str | None = None) -> None:
+    def burn(self, name: str, text: str | None = None, cool_s: float | None = None) -> None:
         """Mark a slot exhausted, VISIBLY — the failure is seen in the log like
         the whitelist's DENIED lines, never swallowed ([[log-is-the-truth]]).
         The slot cools until the reset its notice names, else COOLDOWN_S."""
-        delay = reset_delay_s(text)
-        source = "notice" if delay is not None else "default"
-        delay = COOLDOWN_S if delay is None else delay
+        hinted = reset_delay_s(text) if cool_s is None else cool_s
+        source = "notice" if hinted is not None else "default"
+        delay = COOLDOWN_S if hinted is None else hinted
         self.cooling[name] = time.monotonic() + delay
         line = f"{_now()} - CREDENTIAL-EXHAUSTED {name} cools {round(delay)}s ({source})"
         print(line, flush=True)

@@ -118,3 +118,21 @@ async def enforce(project_key: str, session_id: str, attachments: tuple[dict[str
         check(n, size, images, [len(block["source"]["data"]) for block in attachments])
         await check_pdf_pages(project_key, session_id,
                               [b["source"]["data"] for b in attachments if _is_pdf(b)])
+
+
+async def weigh(key: dict[str, str], attachments: tuple[dict[str, Any], ...]) -> dict[str, Any] | None:
+    """The AUTHORITATIVE session-weight check (#50), run by the turn while it
+    holds the lock that serializes the session: the door's check runs before the
+    lock, so two concurrent turns could both pass there. Here the second waits
+    for the first to land in the store and is weighed with it. Returns the
+    refusal event, or None. Refused BEFORE spending."""
+    if not attachments:
+        return None
+    try:
+        await enforce(key["project_key"], key["session_id"], attachments)
+    except OverBudget as exc:
+        return {"type": "error", "error": "attachment_budget", "detail": str(exc)}
+    except Exception as exc:  # noqa: BLE001 — the store is unreachable: refuse loud, never guess
+        return {"type": "error", "error": "attachment_budget",
+                "detail": f"session attachment budget unreadable: {type(exc).__name__}"}
+    return None

@@ -281,6 +281,19 @@ memory. To contradict anything here, verify it first the same way.
   transcript. A background turn's `status` reads `running: false` after a
   restart whether it finished or was cut; the log line is what tells them apart.
 
+- **The rotor reads the provider's label before its wording** (2026-12-05,
+  `engine/envelope.py`). The SDK names a failure itself: `AssistantMessage.error`
+  (`authentication_failed`, `billing_error`, `rate_limit`, `invalid_request`,
+  `server_error`, `unknown`), `ResultMessage.api_error_status`, and a
+  `RateLimitEvent` whose `rejected` status carries `resets_at`. Verified present
+  in the box's SDK 0.2.123 (bundled CLI 2.1.215). A labelled error message never
+  streams as `text`: its sentence rides `TurnResult.error` and the labels ride
+  `TurnResult.fault`. A credential label on a turn that spent nothing cools the
+  slot (until `resets_at` when the provider said) and retries on the next one;
+  any other labelled failure reaches the caller as a `provider_error` frame
+  after the result. `LIMIT_PHRASE` stays as the fallback. Not yet observed
+  live: which label each real limit carries.
+
 ## Discarded routes (don't re-propose them)
 
 - **Ephemeral VM with SSH** (the original `air-lite`): the Agent SDK reinvented with
