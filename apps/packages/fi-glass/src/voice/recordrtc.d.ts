@@ -1,7 +1,19 @@
-// recordrtc ships no type declarations and is not on DefinitelyTyped in a form
-// we depend on. fi-glass only touches it through a lazy `await import('recordrtc')`
-// in makeRecorder.ts (already cast to `any`), so an ambient module declaration is
-// enough to make the package type-check cleanly without pulling a new dependency.
-// recordrtc itself is an OPTIONAL peer (see package.json peerDependenciesMeta):
-// only apps that use the recorder engine need it installed at runtime.
-declare module 'recordrtc';
+// recordrtc ships no declarations; this is the slice fi-glass uses. It is an optional peer.
+declare module 'recordrtc' {
+  export interface RecordRtcInstance {
+    startRecording(): void;
+    pauseRecording(): void;
+    resumeRecording(): void;
+    stopRecording(onStopped: () => void): void;
+    getBlob(): Blob;
+    getState(): string;
+  }
+
+  export interface RecordRtcConstructor {
+    new (stream: MediaStream, options: Record<string, unknown>): RecordRtcInstance;
+    StereoAudioRecorder: unknown;
+  }
+
+  const RecordRTC: RecordRtcConstructor;
+  export default RecordRTC;
+}

@@ -17,6 +17,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useLatestRef } from '../shell/useLatestRef';
 import { createResonanceCallController } from './resonanceCallController';
 import type { ResonanceDriver } from './resonanceEffects';
 import type { ResonanceCallEvent, ResonanceCallState } from './resonanceCallMachine';
@@ -179,6 +180,7 @@ export function useResonanceCallLoop(
   // never go stale without re-creating the controller mid-call.
   const adaptersRef = useRef(adapters);
   adaptersRef.current = adapters;
+  const onEventRef = useLatestRef(onEvent);
 
   const pushDebug = useCallback(
     (record: ResonanceEventRecord) => {
@@ -245,12 +247,11 @@ export function useResonanceCallLoop(
         // thinking loop stops before TTS starts.
         cueApplyRef.current?.({ previousState: ctrl.state(), nextState: s, event }, String(cueSeqRef.current++));
         pushDebug({ type: event, state: s, timestamp: Date.now() });
-        onEvent?.(event, s);
+        onEventRef.current?.(event, s);
       },
     });
     return ctrl;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pushDebug]);
+  }, [pushDebug, onEventRef]);
 
   // --- Robust VAD gate (stable 50ms timer, ref-driven) ---------------------
   const stateRef = useRef(state);
@@ -277,7 +278,7 @@ export function useResonanceCallLoop(
   const autoResumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const sleepTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const callTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const clearTimer = (t: React.MutableRefObject<ReturnType<typeof setTimeout> | undefined>) => {
+  const clearTimer = (t: React.RefObject<ReturnType<typeof setTimeout> | undefined>) => {
     if (t.current) { clearTimeout(t.current); t.current = undefined; }
   };
 

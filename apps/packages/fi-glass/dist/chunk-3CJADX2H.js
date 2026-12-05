@@ -5,7 +5,7 @@ import {
 } from "./chunk-LO4SF24V.js";
 import {
   useLatestRef
-} from "./chunk-C2ZG6GEV.js";
+} from "./chunk-OLIIDM7Q.js";
 import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
@@ -138,7 +138,7 @@ function trapTab(e) {
   if (e.key !== "Tab" || e.target.closest('[role="dialog"]') !== e.currentTarget) return;
   const items = [...e.currentTarget.querySelectorAll(FOCUSABLE)];
   const first = items[0];
-  const last = items[items.length - 1];
+  const last = items.at(-1);
   if (!first || !last) {
     e.preventDefault();
     return;
@@ -177,7 +177,7 @@ function AdminSheet({
     const token = /* @__PURE__ */ Symbol("admin-sheet");
     openSheets.push(token);
     const onKey = (e) => {
-      if (e.key === "Escape" && openSheets[openSheets.length - 1] === token) dismissRef.current();
+      if (e.key === "Escape" && openSheets.at(-1) === token) dismissRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
@@ -214,4 +214,4 @@ export {
   AdminAlert,
   AdminSheet
 };
-//# sourceMappingURL=chunk-54S6GFSO.js.map
+//# sourceMappingURL=chunk-3CJADX2H.js.map

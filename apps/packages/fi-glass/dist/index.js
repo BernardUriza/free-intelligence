@@ -57,11 +57,11 @@ import {
   useResourceStyle
 } from "./chunk-XWUHAQDP.js";
 import {
-  ChatFilePreview
-} from "./chunk-QMCGAVAB.js";
-import {
   glassTheme
 } from "./chunk-EBUEQEPO.js";
+import {
+  ChatFilePreview
+} from "./chunk-QMCGAVAB.js";
 import {
   AgentConversationSurface,
   AgentPanel,
@@ -102,7 +102,28 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-XZOG37GF.js";
+} from "./chunk-RUBV7SQK.js";
+import {
+  CollapsibleText,
+  CopyButton,
+  FI_MSG_ACTIONS_CLASS,
+  FI_MSG_BADGE_CLASS,
+  FI_MSG_FOOTER_CLASS,
+  MessageAuthorHeader,
+  MessageBubble,
+  MessageContent,
+  MessageImages,
+  MessageList,
+  MessageModelBadge,
+  MessageReactions,
+  defaultMessageBadge,
+  defaultMessageHeader,
+  ensureMessageActionsStyle,
+  markdownStyles,
+  messageStyles,
+  normalizeStreamedMarkdown,
+  useMessageActionsStyle
+} from "./chunk-4ZTFLRJI.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
@@ -162,9 +183,8 @@ import {
   useRecorder,
   useResonanceCallLoop,
   useVoice
-} from "./chunk-SUFF5OBP.js";
-import "./chunk-LO4SF24V.js";
-import "./chunk-SYOBLV7C.js";
+} from "./chunk-PK74IBQT.js";
+import "./chunk-Q3QMY3NK.js";
 import {
   ActionMenu,
   AutoResizeTextarea,
@@ -188,30 +208,10 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-RHPNBMPV.js";
-import "./chunk-C2ZG6GEV.js";
-import {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-} from "./chunk-4ZTFLRJI.js";
-import "./chunk-Q3QMY3NK.js";
+} from "./chunk-NN7OY6AJ.js";
+import "./chunk-SYOBLV7C.js";
+import "./chunk-LO4SF24V.js";
+import "./chunk-OLIIDM7Q.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureTouchTargetStyle,

@@ -334,7 +334,7 @@ function ExceptionsTab({ form, disabled, zone }) {
     ] }),
     isTaken && /* @__PURE__ */ jsx3(ErrorNote, { children: "Ya existe una excepci\xF3n para esta fecha" }),
     form.overrides.length === 0 && /* @__PURE__ */ jsx3(EmptyState, { title: "No hay excepciones.", children: "El horario semanal aplica sin cambios." }),
-    /* @__PURE__ */ jsx3("ul", { className: "fi-availability-list", children: [...form.overrides].sort(upcomingFirst(today)).map((override) => /* @__PURE__ */ jsx3(OverrideCard, { override, isPast: override.date < today, form, disabled }, override.date)) })
+    /* @__PURE__ */ jsx3("ul", { className: "fi-availability-list", children: form.overrides.toSorted(upcomingFirst(today)).map((override) => /* @__PURE__ */ jsx3(OverrideCard, { override, isPast: override.date < today, form, disabled }, override.date)) })
   ] });
 }
 
@@ -686,7 +686,7 @@ function useAvailabilityForm(initial) {
       slots: schedule.slots.map((slot, i) => i === index ? { ...slot, ...changes } : slot)
     })),
     addOverride: (override) => edit(
-      ({ overrides }) => overrides.some(({ date }) => date === override.date) ? {} : { overrides: [...overrides, override].sort(byDate) }
+      ({ overrides }) => overrides.some(({ date }) => date === override.date) ? {} : { overrides: [...overrides, override].toSorted(byDate) }
     ),
     removeOverride: (date) => edit(({ overrides }) => ({ overrides: overrides.filter((o) => o.date !== date) })),
     updateOverride: (date, changes) => edit(({ overrides }) => ({ overrides: overrides.map((o) => o.date === date ? { ...o, ...changes } : o) })),

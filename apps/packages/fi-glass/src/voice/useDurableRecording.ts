@@ -14,6 +14,7 @@
 // discard, or save.
 
 import { useState, useRef, useCallback, useEffect } from 'react';
+import type { RecordRtcConstructor, RecordRtcInstance } from 'recordrtc';
 import type { AudioQueueStore } from './AudioQueueStore';
 import type { AudioArtifact, AudioQueuePolicy } from './audioArtifact';
 import {
@@ -21,6 +22,7 @@ import {
   AUDIO_QUEUE_DEFAULTS,
 } from './audioArtifact';
 import { isQueueAtCapacity } from './durableRecordingMachine';
+import { loadRecordRtc } from './loadRecordRtc';
 import { useAudioAnalysis } from './useAudioAnalysis';
 import { mergeWavBlobs } from './wav';
 
@@ -56,26 +58,6 @@ export interface UseDurableRecordingReturn {
 
 const MIC_TIMEOUT_MS = 15000;
 
-// RecordRTC instance type (lib has no TS declarations — kept minimal).
-interface RTCInstance {
-  startRecording(): void;
-  pauseRecording(): void;
-  resumeRecording(): void;
-  stopRecording(cb: () => void): void;
-  getBlob(): Blob;
-  getState(): string;
-}
-
-// RecordRTC is loaded lazily (optional peer dep) only when actually recording.
-async function loadRecordRTC(): Promise<{ new(stream: MediaStream, opts: Record<string, unknown>): RTCInstance; StereoAudioRecorder: unknown }> {
-  const mod: any = await import('recordrtc');
-  const RTC = mod.default ?? mod.RecordRTC ?? mod;
-  if (!RTC || typeof RTC !== 'function') {
-    throw new Error('[useDurableRecording] RecordRTC not available');
-  }
-  return RTC;
-}
-
 export function useDurableRecording(
   opts: UseDurableRecordingOptions,
 ): UseDurableRecordingReturn {
@@ -94,7 +76,7 @@ export function useDurableRecording(
   const [isStarting, setIsStarting] = useState(false);
   const [pausedPreviewBlob, setPausedPreviewBlob] = useState<Blob | null>(null);
 
-  const recorderRef = useRef<RTCInstance | null>(null);
+  const recorderRef = useRef<RecordRtcInstance | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
@@ -105,7 +87,7 @@ export function useDurableRecording(
   // resume/stop await it so a segment is never lost to the async RecordRTC
   // callback racing the next action.
   const segmentsRef = useRef<Blob[]>([]);
-  const rtcCtorRef = useRef<Awaited<ReturnType<typeof loadRecordRTC>> | null>(null);
+  const rtcCtorRef = useRef<RecordRtcConstructor | null>(null);
   const pauseOpRef = useRef<Promise<void>>(Promise.resolve());
   // One start at a time; bumping the attempt disowns a getUserMedia still in flight.
   const startingRef = useRef(false);
@@ -175,7 +157,7 @@ export function useDurableRecording(
 
   // Build and start a recorder on the live stream. Used at start and again on
   // every resume (segmented pause stops the previous instance for its blob).
-  const startNewRecorderSegment = useCallback((stream: MediaStream): RTCInstance => {
+  const startNewRecorderSegment = useCallback((stream: MediaStream): RecordRtcInstance => {
     const RecordRTC = rtcCtorRef.current;
     if (!RecordRTC) throw new Error('[useDurableRecording] RecordRTC not loaded');
     const recorder = new RecordRTC(stream, {
@@ -238,7 +220,7 @@ export function useDurableRecording(
       streamRef.current = stream;
       setCurrentStream(stream);
 
-      rtcCtorRef.current = await loadRecordRTC();
+      rtcCtorRef.current = await loadRecordRtc();
       if (attempt !== attemptRef.current) return;
       segmentsRef.current = [];
       pauseOpRef.current = Promise.resolve();

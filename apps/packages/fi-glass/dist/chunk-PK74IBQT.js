@@ -1,12 +1,6 @@
 'use client';
 
 import {
-  scopedStoreName
-} from "./chunk-SYOBLV7C.js";
-import {
-  useLatestRef
-} from "./chunk-C2ZG6GEV.js";
-import {
   ACCENT_BG_SOFT,
   ACCENT_BG_SOFT_HOVER,
   ACCENT_TEXT,
@@ -14,6 +8,12 @@ import {
   ACCENT_TEXT_LIGHT,
   ACCENT_TEXT_MUTED
 } from "./chunk-Q3QMY3NK.js";
+import {
+  scopedStoreName
+} from "./chunk-SYOBLV7C.js";
+import {
+  useLatestRef
+} from "./chunk-OLIIDM7Q.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureStyleSheet,
@@ -660,21 +660,15 @@ function createAudioPlayer(options = {}) {
 }
 
 // src/voice/useAudioPlayer.ts
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 function useAudioPlayer(opts = {}) {
   const cbRef = useLatestRef(opts);
-  const controller = useMemo(
-    () => (
-      // eslint-disable-next-line react-hooks/refs -- the controller stores these callbacks and calls them on media events only
-      createAudioPlayer({
-        onError: (e, ctx) => cbRef.current.onError?.(e, ctx),
-        onEnded: () => cbRef.current.onEnded?.(),
-        ...opts.deps
-      })
-    ),
-    // One controller for the component's lifetime; deps are read once by design.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+  const [controller] = useState(
+    () => createAudioPlayer({
+      onError: (e, ctx) => cbRef.current.onError?.(e, ctx),
+      onEnded: () => cbRef.current.onEnded?.(),
+      ...opts.deps
+    })
   );
   useEffect(() => () => controller.dispose(), [controller]);
   const state = useSyncExternalStore(
@@ -719,7 +713,7 @@ function AudioPlayer({
     if (!source) return;
     load(source);
     if (autoPlay) void play();
-  }, [source, autoPlay]);
+  }, [source, autoPlay, load, play]);
   const hasSource = currentSrc !== null;
   const btnClass = buttonClassName ?? BTN;
   const iconClass = iconClassName ?? ICON;
@@ -1108,7 +1102,7 @@ function ComposerMicSlot({
 }
 
 // src/voice/useVoice.ts
-import { useCallback, useEffect as useEffect4, useRef, useState } from "react";
+import { useCallback, useEffect as useEffect4, useRef, useState as useState2 } from "react";
 function toUrl(src) {
   return src instanceof Blob ? URL.createObjectURL(src) : src.url;
 }
@@ -1119,13 +1113,13 @@ var TTS_CACHE_MAX_CLIPS = 8;
 var clipKey = (text, voice) => `${voice}\0${text}`;
 function useVoice(adapter, opts = {}) {
   const { onError } = opts;
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(null);
-  const [voiceName, setVoiceName] = useState("nova");
-  const [isUserMessage, setIsUserMessage] = useState(false);
-  const [currentVoice, setCurrentVoice] = useState("nova");
-  const [currentText, setCurrentText] = useState("");
+  const [isOpen, setIsOpen] = useState2(false);
+  const [isLoading, setIsLoading] = useState2(false);
+  const [audioUrl, setAudioUrl] = useState2(null);
+  const [voiceName, setVoiceName] = useState2("nova");
+  const [isUserMessage, setIsUserMessage] = useState2(false);
+  const [currentVoice, setCurrentVoice] = useState2("nova");
+  const [currentText, setCurrentText] = useState2("");
   const inFlight = useRef(false);
   const clipCache = useRef(/* @__PURE__ */ new Map());
   const audioUrlRef = useLatestRef(audioUrl);
@@ -1241,20 +1235,24 @@ function useVoice(adapter, opts = {}) {
 }
 
 // src/voice/useDictation.ts
-import { useCallback as useCallback3, useState as useState4 } from "react";
+import { useCallback as useCallback3, useState as useState5 } from "react";
 
 // src/voice/useRecorder.ts
-import { useState as useState2, useRef as useRef2, useCallback as useCallback2 } from "react";
+import { useState as useState3, useRef as useRef2, useCallback as useCallback2 } from "react";
+
+// src/voice/loadRecordRtc.ts
+async function loadRecordRtc() {
+  const mod = await import("recordrtc");
+  const candidate = mod.default ?? mod.RecordRTC ?? mod;
+  if (typeof candidate !== "function") throw new Error("RecordRTC is not available");
+  return candidate;
+}
 
 // src/voice/makeRecorder.ts
 async function makeRecorder(stream, onChunk, opts) {
   const timeSlice = opts?.timeSlice;
   const channels = opts?.channels ?? 1;
-  const mod = await import("recordrtc");
-  const RecordRTC = mod.default ?? mod;
-  if (!RecordRTC) {
-    throw new Error("[makeRecorder] RecordRTC library not available");
-  }
+  const RecordRTC = await loadRecordRtc();
   const mimeType = "audio/wav";
   let currentRecorder = null;
   let loopTimer = null;
@@ -1271,14 +1269,15 @@ async function makeRecorder(stream, onChunk, opts) {
   };
   const startLoop = async () => {
     if (!isActive) return;
-    currentRecorder = createRecorder();
-    currentRecorder.startRecording();
+    const recorder = createRecorder();
+    currentRecorder = recorder;
+    recorder.startRecording();
     if (timeSlice && timeSlice > 0) {
       loopTimer = setTimeout(async () => {
-        if (!currentRecorder || !isActive) return;
-        currentRecorder.stopRecording(() => {
+        if (currentRecorder !== recorder || !isActive) return;
+        recorder.stopRecording(() => {
           if (!isActive) return;
-          const blob = currentRecorder.getBlob();
+          const blob = recorder.getBlob();
           if (blob && blob.size > 0) {
             onChunk(blob);
           }
@@ -1300,11 +1299,9 @@ async function makeRecorder(stream, onChunk, opts) {
         clearTimeout(loopTimer);
         loopTimer = null;
       }
-      if (currentRecorder) {
-        currentRecorder.stopRecording(() => {
-          const finalBlob = currentRecorder.getBlob();
-          resolve(finalBlob);
-        });
+      const recorder = currentRecorder;
+      if (recorder) {
+        recorder.stopRecording(() => resolve(recorder.getBlob()));
       } else {
         resolve(new Blob([], { type: mimeType }));
       }
@@ -1334,11 +1331,11 @@ function useRecorder(config) {
     externalStream = null,
     deviceId = null
   } = config;
-  const [isRecording, setIsRecording] = useState2(false);
-  const [recordingTime, setRecordingTime] = useState2(0);
-  const [fullAudioBlob, setFullAudioBlob] = useState2(null);
-  const [fullAudioUrl, setFullAudioUrl] = useState2(null);
-  const [currentStream, setCurrentStream] = useState2(null);
+  const [isRecording, setIsRecording] = useState3(false);
+  const [recordingTime, setRecordingTime] = useState3(0);
+  const [fullAudioBlob, setFullAudioBlob] = useState3(null);
+  const [fullAudioUrl, setFullAudioUrl] = useState3(null);
+  const [currentStream, setCurrentStream] = useState3(null);
   const recorderRef = useRef2(null);
   const continuousRecorderRef = useRef2(null);
   const currentStreamRef = useRef2(null);
@@ -1499,7 +1496,7 @@ function useRecorder(config) {
 }
 
 // src/voice/useAudioAnalysis.ts
-import { useState as useState3, useRef as useRef3, useEffect as useEffect5 } from "react";
+import { useState as useState4, useRef as useRef3, useEffect as useEffect5 } from "react";
 var AUDIO_CONFIG = { SILENCE_THRESHOLD: 2, AUDIO_GAIN: 2.5 };
 function frequencyDataToBands(data, bandCount, gain) {
   if (bandCount <= 0 || data.length === 0) return new Array(Math.max(0, bandCount)).fill(0);
@@ -1527,8 +1524,8 @@ function useAudioAnalysis(stream, config) {
     isActive,
     bandCount = 24
   } = config;
-  const [audioLevel, setAudioLevel] = useState3(0);
-  const [bands, setBands] = useState3([]);
+  const [audioLevel, setAudioLevel] = useState4(0);
+  const [bands, setBands] = useState4([]);
   const analyserRef = useRef3(null);
   const audioContextRef = useRef3(null);
   const animationFrameRef = useRef3(null);
@@ -1575,8 +1572,8 @@ function useAudioAnalysis(stream, config) {
 // src/voice/useDictation.ts
 function useDictation(adapter, opts = {}) {
   const { timeSliceMs = 3e4, deviceId = null, onTranscriptUpdate, onError } = opts;
-  const [liveTranscript, setLiveTranscript] = useState4("");
-  const [isTranscribing, setIsTranscribing] = useState4(false);
+  const [liveTranscript, setLiveTranscript] = useState5("");
+  const [isTranscribing, setIsTranscribing] = useState5(false);
   const handleChunk = useCallback3(
     async (blob, chunkNumber) => {
       if (!adapter?.transcribe) return;
@@ -1686,8 +1683,10 @@ function unavailableError() {
   );
 }
 var AudioQueueStore = class {
+  dbName;
+  storeName;
+  dbPromise = null;
   constructor(opts = {}) {
-    this.dbPromise = null;
     this.dbName = opts.dbName ?? DEFAULT_DB_NAME;
     this.storeName = opts.storeName ?? DEFAULT_STORE_NAME;
   }
@@ -1750,11 +1749,11 @@ var AudioQueueStore = class {
 };
 
 // src/voice/useAudioQueueStore.ts
-import { useMemo as useMemo2 } from "react";
+import { useMemo } from "react";
 var BASE_DB_NAME = "free-intelligence-audio-queue";
 function useAudioQueueStore(identityKey, options = {}) {
   const { storeName } = options;
-  return useMemo2(
+  return useMemo(
     () => new AudioQueueStore({
       dbName: scopedStoreName(BASE_DB_NAME, identityKey),
       storeName
@@ -1764,7 +1763,7 @@ function useAudioQueueStore(identityKey, options = {}) {
 }
 
 // src/voice/useDurableRecording.ts
-import { useState as useState5, useRef as useRef4, useCallback as useCallback4, useEffect as useEffect6 } from "react";
+import { useState as useState6, useRef as useRef4, useCallback as useCallback4, useEffect as useEffect6 } from "react";
 
 // src/voice/durableRecordingMachine.ts
 function isQueueAtCapacity(artifacts, policy) {
@@ -1868,14 +1867,6 @@ async function mergeWavBlobs(blobs) {
 
 // src/voice/useDurableRecording.ts
 var MIC_TIMEOUT_MS = 15e3;
-async function loadRecordRTC() {
-  const mod = await import("recordrtc");
-  const RTC = mod.default ?? mod.RecordRTC ?? mod;
-  if (!RTC || typeof RTC !== "function") {
-    throw new Error("[useDurableRecording] RecordRTC not available");
-  }
-  return RTC;
-}
 function useDurableRecording(opts) {
   const {
     store,
@@ -1884,12 +1875,12 @@ function useDurableRecording(opts) {
     onSaved,
     onError
   } = opts;
-  const [artifact, setArtifact] = useState5(null);
-  const [recordingTime, setRecordingTime] = useState5(0);
-  const [currentStream, setCurrentStream] = useState5(null);
-  const [isAtCapacity, setIsAtCapacity] = useState5(false);
-  const [isStarting, setIsStarting] = useState5(false);
-  const [pausedPreviewBlob, setPausedPreviewBlob] = useState5(null);
+  const [artifact, setArtifact] = useState6(null);
+  const [recordingTime, setRecordingTime] = useState6(0);
+  const [currentStream, setCurrentStream] = useState6(null);
+  const [isAtCapacity, setIsAtCapacity] = useState6(false);
+  const [isStarting, setIsStarting] = useState6(false);
+  const [pausedPreviewBlob, setPausedPreviewBlob] = useState6(null);
   const recorderRef = useRef4(null);
   const streamRef = useRef4(null);
   const timerRef = useRef4(null);
@@ -2001,7 +1992,7 @@ function useDurableRecording(opts) {
       if (attempt !== attemptRef.current) return;
       streamRef.current = stream;
       setCurrentStream(stream);
-      rtcCtorRef.current = await loadRecordRTC();
+      rtcCtorRef.current = await loadRecordRtc();
       if (attempt !== attemptRef.current) return;
       segmentsRef.current = [];
       pauseOpRef.current = Promise.resolve();
@@ -2186,11 +2177,11 @@ function useDurableRecording(opts) {
 }
 
 // src/voice/useAudioQueue.ts
-import { useState as useState6, useEffect as useEffect7, useCallback as useCallback5 } from "react";
+import { useState as useState7, useEffect as useEffect7, useCallback as useCallback5 } from "react";
 function useAudioQueue(opts) {
   const { store, adapter, onTranscribed, onError } = opts;
-  const [artifacts, setArtifacts] = useState6([]);
-  const [isLoading, setIsLoading] = useState6(true);
+  const [artifacts, setArtifacts] = useState7([]);
+  const [isLoading, setIsLoading] = useState7(true);
   const loadFromStore = useCallback5(async () => {
     try {
       const stored = await store.list();
@@ -2309,11 +2300,11 @@ function useAudioQueue(opts) {
 }
 
 // src/voice/AudioQueuePanel.tsx
-import { useEffect as useEffect9, useState as useState8 } from "react";
+import { useEffect as useEffect9, useState as useState9 } from "react";
 import { Loader2 as Loader29, Trash2 as Trash22, Info } from "lucide-react";
 
 // src/voice/AudioQueueItem.tsx
-import { useState as useState7, useCallback as useCallback6, useEffect as useEffect8, useRef as useRef5 } from "react";
+import { useState as useState8, useCallback as useCallback6, useEffect as useEffect8, useRef as useRef5 } from "react";
 import {
   Mic as Mic3,
   PauseCircle,
@@ -2356,7 +2347,7 @@ function AudioQueueItem({
   onGetPlaybackUrl,
   className = ""
 }) {
-  const [playing, setPlaying] = useState7(false);
+  const [playing, setPlaying] = useState8(false);
   const clipRef = useRef5(null);
   const releaseClip = useCallback6(() => {
     const clip = clipRef.current;
@@ -2496,7 +2487,7 @@ function AudioQueuePanel({
     clearTranscribed,
     getPlaybackUrl
   } = queue;
-  const [showNotice, setShowNotice] = useState8(true);
+  const [showNotice, setShowNotice] = useState9(true);
   useEffect9(() => {
     if (!privacyNoticeMs) return;
     const t = setTimeout(() => setShowNotice(false), privacyNoticeMs);
@@ -2560,7 +2551,7 @@ function AudioQueuePanel({
 }
 
 // src/voice/AudioDraftPlayer.tsx
-import { useState as useState9, useEffect as useEffect10 } from "react";
+import { useState as useState10, useEffect as useEffect10 } from "react";
 import { Play as Play5, Trash2 as Trash23, Loader2 as Loader210, RotateCcw as RotateCcw3, ArrowUp } from "lucide-react";
 import { jsx as jsx13, jsxs as jsxs9 } from "react/jsx-runtime";
 function AudioDraftPlayer({
@@ -2582,7 +2573,7 @@ function AudioDraftPlayer({
   const isBusy = artifact.state === "transcribing" || artifact.state === "uploading";
   const isFailed = artifact.state === "failed";
   const hasBlob = artifact.size > 0 && !isSaving && !isPaused;
-  const [playbackUrl, setPlaybackUrl] = useState9(null);
+  const [playbackUrl, setPlaybackUrl] = useState10(null);
   useEffect10(() => {
     if (!onGetPlaybackUrl || !hasBlob) return;
     let cancelled = false;
@@ -2926,7 +2917,7 @@ function createResonanceVadGate(config = DEFAULT_VAD_CONFIG) {
       }
       if (bargeLatched) return null;
       if (aboveOn) {
-        candidateStartedAt ?? (candidateStartedAt = nowMs);
+        candidateStartedAt ??= nowMs;
         if (nowMs - candidateStartedAt >= minSpeechMs) {
           candidateStartedAt = null;
           bargeLatched = true;
@@ -2938,7 +2929,7 @@ function createResonanceVadGate(config = DEFAULT_VAD_CONFIG) {
     const belowOff = level <= speechOffThreshold;
     if (!inSpeech) {
       if (aboveOn) {
-        candidateStartedAt ?? (candidateStartedAt = nowMs);
+        candidateStartedAt ??= nowMs;
         if (nowMs - candidateStartedAt >= minSpeechMs) {
           inSpeech = true;
           speechStartedAt = nowMs;
@@ -2968,7 +2959,7 @@ function createResonanceVadGate(config = DEFAULT_VAD_CONFIG) {
 }
 
 // src/voice/useResonanceCallLoop.ts
-import { useCallback as useCallback7, useEffect as useEffect11, useMemo as useMemo3, useRef as useRef6, useState as useState10 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect11, useMemo as useMemo2, useRef as useRef6, useState as useState11 } from "react";
 
 // src/voice/resonanceCuePolicy.ts
 function resonanceCuePolicy(input) {
@@ -3171,12 +3162,12 @@ function useResonanceCallLoop(params) {
   const getAudioLevelRef = useRef6(getAudioLevel);
   getAudioLevelRef.current = getAudioLevel;
   const cueEnabled = audioCues?.enabled ?? false;
-  const cuePlayer = useMemo3(
+  const cuePlayer = useMemo2(
     () => cueEnabled && audioCues ? createAudioCuePlayer(audioCues.assets, { volume: audioCues.volume }) : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [cueEnabled, audioCues?.assets.thinking, audioCues?.assets.crystalline, audioCues?.assets.ready, audioCues?.volume]
   );
-  const cueController = useMemo3(() => cuePlayer ? createResonanceCueController(cuePlayer) : null, [cuePlayer]);
+  const cueController = useMemo2(() => cuePlayer ? createResonanceCueController(cuePlayer) : null, [cuePlayer]);
   const cueApplyRef = useRef6(void 0);
   cueApplyRef.current = cueController?.applyTransition;
   const cueSeqRef = useRef6(0);
@@ -3186,19 +3177,20 @@ function useResonanceCallLoop(params) {
   useEffect11(() => () => {
     cuePlayer?.dispose();
   }, [cuePlayer]);
-  const [state, setState] = useState10("idle");
-  const [lastTranscript, setLastTranscript] = useState10();
-  const [lastAssistantText, setLastAssistantText] = useState10();
+  const [state, setState] = useState11("idle");
+  const [lastTranscript, setLastTranscript] = useState11();
+  const [lastAssistantText, setLastAssistantText] = useState11();
   const adaptersRef = useRef6(adapters);
   adaptersRef.current = adapters;
+  const onEventRef = useLatestRef(onEvent);
   const pushDebug = useCallback7(
     (record) => {
       if (!debug || typeof window === "undefined") return;
-      (window.__RESONANCE_EVENTS__ || (window.__RESONANCE_EVENTS__ = [])).push(record);
+      (window.__RESONANCE_EVENTS__ ||= []).push(record);
     },
     [debug]
   );
-  const controller = useMemo3(() => {
+  const controller = useMemo2(() => {
     const recover = (phase, e) => {
       pushDebug({ type: `error.${phase}`, state: "idle", timestamp: Date.now() });
       console.warn(`[resonance] ${phase} failed, recovering`, e);
@@ -3262,14 +3254,14 @@ function useResonanceCallLoop(params) {
       onEvent: (event, s) => {
         cueApplyRef.current?.({ previousState: ctrl.state(), nextState: s, event }, String(cueSeqRef.current++));
         pushDebug({ type: event, state: s, timestamp: Date.now() });
-        onEvent?.(event, s);
+        onEventRef.current?.(event, s);
       }
     });
     return ctrl;
-  }, [pushDebug]);
+  }, [pushDebug, onEventRef]);
   const stateRef = useRef6(state);
   stateRef.current = state;
-  const gate = useMemo3(() => createResonanceVadGate(vadConfig), [vadConfig]);
+  const gate = useMemo2(() => createResonanceVadGate(vadConfig), [vadConfig]);
   useEffect11(() => {
     if (!enabled) return void 0;
     const id = setInterval(() => {
@@ -3414,4 +3406,4 @@ export {
   createAudioCuePlayer,
   useResonanceCallLoop
 };
-//# sourceMappingURL=chunk-SUFF5OBP.js.map
+//# sourceMappingURL=chunk-PK74IBQT.js.map

@@ -64,7 +64,7 @@ function trapTab(e: ReactKeyboardEvent<HTMLDivElement>) {
   if (e.key !== 'Tab' || (e.target as HTMLElement).closest('[role="dialog"]') !== e.currentTarget) return;
   const items = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
   const first = items[0];
-  const last = items[items.length - 1];
+  const last = items.at(-1);
   if (!first || !last) {
     e.preventDefault();
     return;
@@ -117,7 +117,7 @@ export function AdminSheet({
     const token = Symbol('admin-sheet');
     openSheets.push(token);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && openSheets[openSheets.length - 1] === token) dismissRef.current();
+      if (e.key === 'Escape' && openSheets.at(-1) === token) dismissRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
