@@ -1,6 +1,6 @@
 # The Claude chain has one live credential
 
-Status: **Proposed** — measured, waiting on the owner
+Status: **In progress** — the new seat exists and answers; it is not on the box yet
 Proposed: 2026-12-05 by Claude (the first run of `POST /credentials/probe`)
 
 ## What it is
@@ -49,6 +49,14 @@ working, not a regression.
 
 ## Status / next step
 
-Nothing to build. Next: Bernard picks the account; the token goes to
-`~/.secrets/aire-claude-oauth-backup.txt`, a provisioning run installs it, and
-`POST /credentials/probe` must answer `alive` for the slot before this closes.
+2026-12-05 22:45 UTC: Bernard chose bernardurizadev. A new token was minted with
+`claude setup-token` (consent given in an isolated browser context, because the
+debug browser's own session is the primary's account and minting there would
+have revoked the one live credential). It is saved as
+`CLAUDE_CODE_OAUTH_TOKEN_BACKUP=` in `~/.secrets/aire-claude-oauth-backup.txt`
+and answers Anthropic 200 as org `7b946828`; the primary still answers 200.
+
+Open: the box. `/etc/aire/env` still holds the revoked token until a
+provisioning run installs the new one, and that run needs Bernard's SSH door.
+This closes when `POST /credentials/probe` answers `alive` for
+`claude/oauth/backup`. The metered fallback (decision 2) is untouched.
