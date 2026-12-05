@@ -83,3 +83,13 @@ def test_the_owner_sees_how_many_slots_are_busy_and_for_how_long(client):
     body = client.get("/health", headers={"authorization": f"Bearer {TOKEN}"}).json()
     assert body["slots_busy"] == 0 and body["oldest_turn_s"] == 0
     assert "slots_busy" not in client.get("/health").json()
+
+
+def test_the_owner_sees_what_the_process_really_runs(client):
+    """requirements.txt says what to install; this says what got installed."""
+    versions = client.get("/health", headers={"authorization": f"Bearer {TOKEN}"}).json()["versions"]
+    assert versions["python"].count(".") == 2
+    assert versions["claude-agent-sdk"][0].isdigit(), "the SDK the engine drives must be named"
+    assert versions["uvicorn"][0].isdigit(), "an extras marker must not hide the package"
+    assert "absent" not in versions.values(), "a required package this process cannot import"
+    assert "versions" not in client.get("/health").json()

@@ -21,7 +21,13 @@ process describing itself, not a waiter read ([[write-only-daemon]]).
 from __future__ import annotations
 
 import os
+import platform
+import re
+from importlib import metadata
+from pathlib import Path
 from typing import Any
+
+REQUIREMENTS = Path(__file__).resolve().parent.parent / "requirements.txt"
 
 # guard name → (what proves it armed, why its absence is not merely cosmetic)
 _GUARDS: tuple[tuple[str, str], ...] = (
@@ -59,6 +65,27 @@ def _lending() -> bool:
     return bool(os.environ.get("AIRE_LEND_API_KEY") or os.environ.get("AIRE_LEND_OAUTH_TOKEN"))
 
 
+def versions() -> dict[str, str]:
+    """What this process REALLY runs, for every package `requirements.txt`
+    names. The file said what to install and nothing said what got installed,
+    so CI could test one SDK while the box served another. Derived from the
+    file, so a new dependency reports itself the day it is added."""
+    found = {"python": platform.python_version()}
+    try:
+        lines = REQUIREMENTS.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return found
+    for line in lines:
+        name = re.split(r"[\[<>=!~; ]", line.strip(), maxsplit=1)[0]
+        if not name or name.startswith("#"):
+            continue
+        try:
+            found[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            found[name] = "absent"
+    return found
+
+
 def report() -> dict[str, object]:
     """Every guard's state, plus the disarmed ones gathered into one list an
     operator (or costwatch) can assert against without parsing the rest."""
@@ -79,4 +106,5 @@ def report() -> dict[str, object]:
         "door_tokens": len(ACCEPTED_TOKENS),
         "credential_slots": len(slots),
         "credential_slots_armed": [slot.name for slot in slots],
+        "versions": versions(),
     }
