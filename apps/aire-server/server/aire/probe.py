@@ -19,6 +19,7 @@ reconnaissance the gated half of `/health` exists to withhold.
 
 from __future__ import annotations
 
+import asyncio
 import os
 from typing import Any
 
@@ -82,7 +83,7 @@ async def _one(client: httpx.AsyncClient, slot: Any) -> dict[str, Any]:
 
 async def probe_all(slots: list[Any]) -> list[dict[str, Any]]:
     async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
-        return [await _one(client, slot) for slot in slots]
+        return list(await asyncio.gather(*(_one(client, slot) for slot in slots)))
 
 
 @router.post("/probe")

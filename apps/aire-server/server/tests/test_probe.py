@@ -80,6 +80,17 @@ async def test_a_codex_key_is_asked_of_openai():
     assert result["state"] == "alive" and request.url.host == "api.openai.com"
 
 
+@pytest.mark.asyncio
+async def test_every_slot_is_asked_at_once_and_answered_in_chain_order(monkeypatch):
+    """One slow provider must not make the nightly watch wait once per slot."""
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={}))
+    real = httpx.AsyncClient
+    monkeypatch.setattr(probe.httpx, "AsyncClient", lambda **_k: real(transport=transport))
+    results = await probe.probe_all([OAUTH, SEAT, CARD, CODEX_KEY])
+    assert [r["slot"] for r in results] == [OAUTH.name, SEAT.name, CARD.name, CODEX_KEY.name]
+    assert [r["state"] for r in results] == ["alive", "unprobed", "alive", "alive"]
+
+
 def test_the_probe_answers_to_the_owner_only(monkeypatch):
     monkeypatch.setenv("AIRE_AUTH_TOKEN", OWNER)
     monkeypatch.setattr(bearer, "ACCEPTED_TOKENS", (OWNER, CANARY))
