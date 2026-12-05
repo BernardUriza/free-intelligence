@@ -1,10 +1,12 @@
-fastapi
-httpx
-anyio
-uvicorn[standard]
-sse-starlette
-claude-agent-sdk
-asyncpg
-agent-client-protocol<1
-pillow
-pypdf
+# Pinned to what the droplet serves, read from the gated /health `versions` on 2026-12-05.
+# Bump one line in a PR: CI then tests the version the deploy installs.
+fastapi==0.139.2
+httpx==0.28.1
+anyio==4.14.2
+uvicorn[standard]==0.51.0
+sse-starlette==3.4.6
+claude-agent-sdk==0.2.123
+asyncpg==0.31.0
+agent-client-protocol==0.12.1
+pillow==12.3.0
+pypdf==6.19.0
