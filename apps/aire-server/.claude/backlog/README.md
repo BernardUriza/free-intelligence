@@ -18,7 +18,7 @@ kept honest, a status flipped the day it changes.
 | [28](28-per-token-budget.md) | Per-token budget | Done for INVITED keys 2026-08-11 (#32d); the 2 CONSTANT keys stay uncapped |
 | [31](31-credential-failover.md) | Credential failover | **Rotated live 2026-09-03** on a 5-h session limit the detector had missed (fixed `1fecad8`); open: cooldown ignores the reset time, $1 cap does not bound a turn |
 | [37](37-the-mode-dial-is-coarse.md) | The mode dial is coarse | **In progress** 2026-09-25: `builtins:[…]` narrowing field, PR open (not merged); first consumer bair |
-| [39](39-two-slots-for-a-fleet.md) | Two slots for a fleet | Proposed 2026-08-22, MEASURED the same day |
+| [39](39-two-slots-for-a-fleet.md) | Two slots for a fleet | Proposed 2026-08-22, MEASURED the same day; **seen live 2026-12-05** (BAIR abstained on `slot_busy`) |
 | [40](40-every-guard-fails-quietly.md) | Every guard fails quietly | All 8 leftovers shipped 2026-08-22; 2 decisions open (Bernard's) |
 | [42](42-the-guards-are-observational.md) | The guards ride observational | Observational half Done 2026-08-22; the buffered half Proposed |
 | [43](43-nothing-ever-proved-the-door-serves.md) | Nothing ever proved the door can complete a turn | **Done 2026-08-24** — both notches, plus a 5-min external pulse |
@@ -29,6 +29,11 @@ kept honest, a status flipped the day it changes.
 | [54](54-the-judge-lives-in-a-casita.md) | The Stop judge lives in a casita — one fixed casita with persona + memory that learns every turn, instead of stateless `/openai/v1` calls | In progress 2026-11-12 (Codex + MCP, session per day, every verdict through the casita) — Codex `memory` LIVE on the droplet 2026-11-12 (#639–#642, `required=true`: a new session recalled the previous one's word); the Mac judge moved to the message door; the ThinkPad judge (OpenAI door) remembers without a Codex turn since 2026-11-13 (`openai_memory.py`: corrections injected, verdicts appended to casita `stop-judge-infios`) |
 | [55](55-a-project-reads-its-own-corpus-and-chats.md) | A project keeps its research in AIRE, versioned, and two MCP servers (projects, persona) reach it; Codex gets `rag_store` | **Done 2026-11-17** (PR #674, deployed) — measured 2026-12-04: `videopipe/research` holds 130 documents, 38 Codex sessions |
 | [56](56-a-chat-has-nowhere-to-keep-a-file.md) | A chat has nowhere to keep a file — casita disk is mortal, the corpus is text only, attachments are turn input | In progress 2026-11-17 — og118 chats save, list and read files through a remote MCP on the Azure Files volume that already existed, with a download sheet in the web; droplet half untouched |
+| [57](57-the-memory-depends-on-one-azure-invoice.md) | The memory depends on one Azure invoice | Proposed 2026-12-05 |
+| [58](58-every-unit-runs-as-root.md) | Every unit runs as root | Proposed 2026-12-05 |
+| [59](59-a-token-is-not-bound-to-a-project.md) | A token is not bound to a project | Proposed 2026-12-05 |
+| [60](60-the-claude-chain-has-one-live-credential.md) | The Claude chain has one live credential | **Measured 2026-12-05**: backup 401, metered fallback 400 (no credit); waiting on Bernard |
+| [61](61-the-box-is-67-sdk-releases-behind.md) | The box is 67 SDK releases behind, and only the direct dependencies are pinned | Proposed 2026-12-05; direct pins shipped in PR #783 |
 
 ## Closed
 

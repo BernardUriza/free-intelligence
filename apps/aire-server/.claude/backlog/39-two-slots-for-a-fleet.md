@@ -134,6 +134,17 @@ The measurement it asked for is **done** (above, 2026-08-22): the engine peaks a
 4 casitas/hour today, and the traffic that stage 2 would add peaks at 9. The
 remaining step is Bernard's call, and only when the flag is up for flipping.
 
+## Seen live, 2026-12-05
+
+Three pull requests opened in the same minute sent three gatekeeper reviews
+through the door at once. Two took the slots; the third waited out
+`SLOT_WAIT_S` and BAIR abstained on PR #785 with
+`aire: AIRE turn error [slot_busy]: all 2 slots busy for >45s`. A deploy running
+in those same minutes found both slots taken: `scripts/drain.sh` logged
+`2 turns in flight` for 45 s, then `1` for 42 s, before the restart. Whose turns
+those were is not established. The ceiling this card measured in August is now a
+failure a consumer has reported.
+
 See also [[do-budget]] (the $20 ceiling and its prohibition on unilateral spend),
 [#36](36-the-living-casita-prompt.md) (casita-per-chat, which grew the key
 space), [#38](38-the-model-is-ignored-on-a-warm-session.md) (the other
