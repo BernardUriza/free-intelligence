@@ -45,9 +45,9 @@ below, because everything else still reads the committed copy.
 ## Enforcement
 
 Since 2026-12-03 the PR gate's `fi-glass: tests` job runs `node scripts/dist-matches-src.mjs`: it
-rebuilds core and fi-glass and fails if the committed `dist/` differs from the build of `src/`. tsup's
-split chunks change name and import order between identical builds, so the script compares content
-as a multiset of lines with chunk names masked; a byte comparison would be red at random.
+rebuilds core and fi-glass and fails if the committed `dist/` differs from the build of `src/`. Since
+2026-12-05 both build with tsdown, one file per module and no hashed names, so the comparison is exact, file by
+file; under tsup's split chunks it had to be a multiset of lines.
 
 ## Why this rule exists
 

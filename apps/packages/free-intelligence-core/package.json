@@ -39,7 +39,7 @@
     "react-dom": ">=18"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsdown",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "gen:events": "node scripts/gen-wire-events.mjs",
@@ -63,7 +63,7 @@
   },
   "devDependencies": {
     "json-schema-to-typescript": "^15.0.4",
-    "tsup": "^8.5.1",
+    "tsdown": "0.23.8",
     "vitest": "^4.0.16"
   }
 }

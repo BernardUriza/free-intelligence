@@ -1,0 +1,2 @@
+import { IndexedDBConversationLibrary, IndexedDBConversationLibraryOptions } from "./IndexedDBConversationLibrary.js";
+export declare function useIndexedDBConversationLibrary(identityKey: string | null | undefined, options?: Omit<IndexedDBConversationLibraryOptions, 'dbName'>): IndexedDBConversationLibrary;

@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreBinaries": [
     "vitest",
-    "tsup"
+    "tsdown"
   ],
   "workspaces": {
     "apps/packages/free-intelligence-core": {

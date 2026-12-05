@@ -1,114 +1,36 @@
-import {
-  AUDIO_QUEUE_DEFAULTS,
-  AudioDraftPlayer,
-  AudioPlayer,
-  AudioQueueItem,
-  AudioQueuePanel,
-  AudioQueueStore,
-  AudioVisualizer,
-  BUTTON_SIZES,
-  COLOR_THEMES,
-  ComposerMicSlot,
-  DEFAULT_VAD_CONFIG,
-  PulseRings,
-  RESONANCE_INITIAL_STATE,
-  RecordingButton,
-  RecordingTimer,
-  RichAudioPlayer,
-  STATUS_TEXT_EN,
-  STATUS_TEXT_ES,
-  SpeakButton,
-  StatusText,
-  VoiceMicButton,
-  artifactLabel,
-  createAudioCuePlayer,
-  createAudioPlayer,
-  createResonanceCallController,
-  createResonanceCueController,
-  createResonanceVadGate,
-  dispatchEffect,
-  effectForState,
-  formatArtifactDuration,
-  formatArtifactSize,
-  formatPlaybackTime,
-  formatRecordingTime,
-  isPending,
-  isTerminal,
-  isTerminal2,
-  makeArtifactId,
-  makeRecorder,
-  mergeWavBlobs,
-  normalizeLevels,
-  resampleLevels,
-  resonanceCallReducer,
-  resonanceCuePolicy,
-  useAudioAnalysis,
-  useAudioPlayer,
-  useAudioQueue,
-  useAudioQueueStore,
-  useDictation,
-  useDurableRecording,
-  useRecorder,
-  useResonanceCallLoop,
-  useVoice
-} from "../chunk-UWGWGM5I.js";
-import "../chunk-OLIIDM7Q.js";
-import "../chunk-SYOBLV7C.js";
-import "../chunk-Q3QMY3NK.js";
-import "../chunk-EDRUAHZV.js";
-import "../chunk-HJ2CVNCV.js";
-export {
-  AUDIO_QUEUE_DEFAULTS,
-  AudioDraftPlayer,
-  AudioPlayer,
-  AudioQueueItem,
-  AudioQueuePanel,
-  AudioQueueStore,
-  AudioVisualizer,
-  BUTTON_SIZES,
-  COLOR_THEMES,
-  ComposerMicSlot,
-  DEFAULT_VAD_CONFIG,
-  PulseRings,
-  RESONANCE_INITIAL_STATE,
-  RecordingButton,
-  RecordingTimer,
-  RichAudioPlayer,
-  STATUS_TEXT_EN,
-  STATUS_TEXT_ES,
-  SpeakButton,
-  StatusText,
-  VoiceMicButton,
-  artifactLabel,
-  createAudioCuePlayer,
-  createAudioPlayer,
-  createResonanceCallController,
-  createResonanceCueController,
-  createResonanceVadGate,
-  dispatchEffect,
-  effectForState,
-  formatArtifactDuration,
-  formatArtifactSize,
-  formatPlaybackTime,
-  formatRecordingTime,
-  isPending,
-  isTerminal2 as isResonanceTerminal,
-  isTerminal,
-  makeArtifactId,
-  makeRecorder,
-  mergeWavBlobs,
-  normalizeLevels,
-  resampleLevels,
-  resonanceCallReducer,
-  resonanceCuePolicy,
-  useAudioAnalysis,
-  useAudioPlayer,
-  useAudioQueue,
-  useAudioQueueStore,
-  useDictation,
-  useDurableRecording,
-  useRecorder,
-  useResonanceCallLoop,
-  useVoice
-};
-//# sourceMappingURL=index.js.map
+import { BUTTON_SIZES, COLOR_THEMES, STATUS_TEXT_EN, STATUS_TEXT_ES } from "./recording/types.js";
+import { RecordingButton } from "./recording/RecordingButton.js";
+import { PulseRings } from "./recording/PulseRings.js";
+import { RecordingTimer, formatRecordingTime } from "./recording/RecordingTimer.js";
+import { StatusText } from "./recording/StatusText.js";
+import { VoiceMicButton } from "./VoiceMicButton.js";
+import { SpeakButton } from "./SpeakButton.js";
+import { createAudioPlayer } from "./createAudioPlayer.js";
+import { useAudioPlayer } from "./useAudioPlayer.js";
+import { AudioPlayer } from "./AudioPlayer.js";
+import { RichAudioPlayer, formatPlaybackTime } from "./RichAudioPlayer.js";
+import { AudioVisualizer, normalizeLevels, resampleLevels } from "./AudioVisualizer.js";
+import { ComposerMicSlot } from "./ComposerMicSlot.js";
+import { useVoice } from "./useVoice.js";
+import { useDictation } from "./useDictation.js";
+import { useRecorder } from "./useRecorder.js";
+import { useAudioAnalysis } from "./useAudioAnalysis.js";
+import { makeRecorder } from "./makeRecorder.js";
+import { AUDIO_QUEUE_DEFAULTS, artifactLabel, formatArtifactDuration, formatArtifactSize, isPending, isTerminal as isTerminal$1, makeArtifactId } from "./audioArtifact.js";
+import { AudioQueueStore } from "./AudioQueueStore.js";
+import { useAudioQueueStore } from "./useAudioQueueStore.js";
+import { useDurableRecording } from "./useDurableRecording.js";
+import { useAudioQueue } from "./useAudioQueue.js";
+import { AudioQueuePanel } from "./AudioQueuePanel.js";
+import { AudioQueueItem } from "./AudioQueueItem.js";
+import { AudioDraftPlayer } from "./AudioDraftPlayer.js";
+import { mergeWavBlobs } from "./wav.js";
+import { RESONANCE_INITIAL_STATE, isTerminal, resonanceCallReducer } from "./resonanceCallMachine.js";
+import { dispatchEffect, effectForState } from "./resonanceEffects.js";
+import { createResonanceCallController } from "./resonanceCallController.js";
+import { DEFAULT_VAD_CONFIG, createResonanceVadGate } from "./resonanceVadGate.js";
+import { useResonanceCallLoop } from "./useResonanceCallLoop.js";
+import { resonanceCuePolicy } from "./resonanceCuePolicy.js";
+import { createResonanceCueController } from "./resonanceCueController.js";
+import { createAudioCuePlayer } from "./createAudioCuePlayer.js";
+export { AUDIO_QUEUE_DEFAULTS, AudioDraftPlayer, AudioPlayer, AudioQueueItem, AudioQueuePanel, AudioQueueStore, AudioVisualizer, BUTTON_SIZES, COLOR_THEMES, ComposerMicSlot, DEFAULT_VAD_CONFIG, PulseRings, RESONANCE_INITIAL_STATE, RecordingButton, RecordingTimer, RichAudioPlayer, STATUS_TEXT_EN, STATUS_TEXT_ES, SpeakButton, StatusText, VoiceMicButton, artifactLabel, createAudioCuePlayer, createAudioPlayer, createResonanceCallController, createResonanceCueController, createResonanceVadGate, dispatchEffect, effectForState, formatArtifactDuration, formatArtifactSize, formatPlaybackTime, formatRecordingTime, isPending, isTerminal as isResonanceTerminal, isTerminal$1 as isTerminal, makeArtifactId, makeRecorder, mergeWavBlobs, normalizeLevels, resampleLevels, resonanceCallReducer, resonanceCuePolicy, useAudioAnalysis, useAudioPlayer, useAudioQueue, useAudioQueueStore, useDictation, useDurableRecording, useRecorder, useResonanceCallLoop, useVoice };

@@ -1,0 +1,2 @@
+import { AudioQueueStore, AudioQueueStoreOptions } from "./AudioQueueStore.js";
+export declare function useAudioQueueStore(identityKey: string | null | undefined, options?: Omit<AudioQueueStoreOptions, 'dbName'>): AudioQueueStore;

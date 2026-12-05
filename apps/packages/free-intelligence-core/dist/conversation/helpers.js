@@ -1,0 +1,233 @@
+import { COPY } from "../copy.generated.js";
+// src/conversation/helpers.ts
+/**
+* Conversation helpers — pure, deterministic primitives for building and
+* summarizing ConversationRecords. No React, no browser, no transport.
+*
+* Privacy by structure: `sanitizeConversationMessage` builds a NEW message with
+* exactly the allowed subset (role / content / timestamp). Any other field a
+* ChatMessage may carry now or later — `id`, `thinking`, `metadata`, a future
+* tool payload or token — is dropped by construction, not by an allow/deny list
+* someone must remember to update. The initial privacy guarantee is the
+* restriction, not PII heuristics.
+*
+* Determinism: helpers that stamp a time accept an optional `now` so tests are
+* reproducible; they fall back to the wall clock only when it is omitted.
+*/
+/** Schema version stamped on every record created here. */
+const CONVERSATION_SCHEMA_VERSION = 1;
+/** Fallback title when there is no usable user message yet. */
+const DEFAULT_TITLE = COPY.conversationDefaultTitle;
+const TITLE_MAX = 60;
+const PREVIEW_MAX = 120;
+/** Collapse whitespace and truncate to `max` chars with an ellipsis. Pure. */
+function truncate(text, max) {
+	const t = text.trim().replace(/\s+/g, " ");
+	if (t.length <= max) return t;
+	return `${t.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+}
+/**
+* Reduce a ChatMessage to the fields safe to persist: role, author, content,
+* timestamp, plus the glass-box `trace` when present (B3-FIGLASS-TRACE-
+* PERSISTENCE-1).
+*
+* Privacy by structure: `metadata` is DROPPED on purpose — apps stuff secrets
+* there (a `Bearer` token, tool payloads), so it must never reach durable
+* storage. `trace` and `author` are the deliberate exceptions, not holes in that
+* boundary: both carry only non-sensitive, already-user-visible provenance —
+* plan-step labels/summaries (model-authored, rendered live), tool NAMES (core's
+* ToolCall is {id,name,server,isError} — no arguments/payloads), source URLs,
+* and the public name of the persona that spoke. Persisting what the live turn
+* already showed leaks nothing new — and dropping the author would re-anonymize
+* every bubble on reload, which is the bug the contract exists to prevent.
+* Included only when present, so a plain message stays minimal; id, thinking and
+* metadata are still dropped by construction.
+*/
+function sanitizeConversationMessage(message) {
+	return {
+		role: message.role,
+		content: message.content,
+		timestamp: message.timestamp,
+		...message.author ? { author: message.author } : {},
+		...message.trace ? { trace: message.trace } : {},
+		...message.images && message.images.length > 0 ? { images: message.images.map((i) => ({
+			mediaType: i.mediaType,
+			data: i.data
+		})) } : {},
+		...message.reactions && message.reactions.length > 0 ? { reactions: message.reactions.map(String) } : {}
+	};
+}
+/** Title from the first non-empty user message; `DEFAULT_TITLE` otherwise. */
+function deriveConversationTitle(messages, max = TITLE_MAX) {
+	const firstUser = messages.find((m) => m.role === "user" && m.content.trim() !== "");
+	if (!firstUser) return DEFAULT_TITLE;
+	return truncate(firstUser.content, max) || DEFAULT_TITLE;
+}
+/** Preview from the last non-empty message of any role; `''` otherwise. */
+function deriveConversationPreview(messages, max = PREVIEW_MAX) {
+	for (let i = messages.length - 1; i >= 0; i--) if (messages[i].content.trim() !== "") return truncate(messages[i].content, max);
+	return "";
+}
+/** Build a fresh, sanitized record with derived title + preview. */
+function createConversationRecord(args) {
+	const now = args.now ?? (/* @__PURE__ */ new Date()).toISOString();
+	const messages = (args.messages ?? []).map(sanitizeConversationMessage);
+	return {
+		id: args.id,
+		title: deriveConversationTitle(messages),
+		createdAt: now,
+		updatedAt: now,
+		messages,
+		preview: deriveConversationPreview(messages),
+		schemaVersion: 1
+	};
+}
+/**
+* Resolve the title to stamp when persisting messages: a user-set (custom)
+* title is preserved; otherwise it is derived from the messages. This is the
+* SSOT that keeps `persist` from clobbering a rename on the next message.
+*/
+function resolveConversationTitle(messages, prev) {
+	if (prev?.titleCustom && prev.title.trim() !== "") return prev.title;
+	return deriveConversationTitle(messages);
+}
+/**
+* Apply a metadata delta to a record. `null` clears the field, an omitted key
+* leaves it untouched. Pure — the single place the merge rule is written, so the
+* local (apply-then-put) and remote (send-the-delta) paths cannot drift.
+*/
+function applyConversationMetadataPatch(record, patch) {
+	const next = { ...record };
+	if (patch.title !== void 0) next.title = patch.title;
+	if (patch.titleCustom !== void 0) next.titleCustom = patch.titleCustom;
+	if (patch.updatedAt !== void 0) next.updatedAt = patch.updatedAt;
+	if (patch.pinnedAt !== void 0) {
+		if (patch.pinnedAt === null) delete next.pinnedAt;
+		else next.pinnedAt = patch.pinnedAt;
+	}
+	if (patch.archivedAt !== void 0) {
+		if (patch.archivedAt === null) delete next.archivedAt;
+		else next.archivedAt = patch.archivedAt;
+	}
+	return next;
+}
+/**
+* The delta of a user rename. A non-empty title is stored verbatim (trimmed,
+* whitespace-collapsed, capped at TITLE_MAX) and marks the record `titleCustom`
+* so future persists never re-derive it. An empty/whitespace title reverts to
+* the derived title and clears the custom flag (emptyTitlePolicy:
+* revert-to-derived). Needs the record because reverting has to re-derive from
+* its messages.
+*/
+function conversationRenamePatch(record, rawTitle, now) {
+	const trimmed = rawTitle.trim().replace(/\s+/g, " ");
+	const ts = now ?? (/* @__PURE__ */ new Date()).toISOString();
+	if (trimmed === "") return {
+		title: deriveConversationTitle(record.messages),
+		titleCustom: false,
+		updatedAt: ts
+	};
+	return {
+		title: trimmed.slice(0, TITLE_MAX),
+		titleCustom: true,
+		updatedAt: ts
+	};
+}
+/**
+* The delta of a pin/unpin. Pinning lifts the record out of the archive — a pin
+* is an explicit "keep this in front of me", incompatible with archived.
+* `updatedAt` is deliberately absent: pinning is organization, not content, and
+* must not fake recency in the active list.
+*/
+function conversationPinPatch(pinned, now) {
+	if (pinned) return {
+		pinnedAt: now ?? (/* @__PURE__ */ new Date()).toISOString(),
+		archivedAt: null
+	};
+	return { pinnedAt: null };
+}
+/**
+* The delta of an archive/unarchive. Archiving clears any pin (an archived
+* conversation cannot stay in the pinned section). Unarchiving rejoins the
+* active list at the record's own `updatedAt`, which — like pinning — is not
+* touched.
+*/
+function conversationArchivePatch(archived, now) {
+	if (archived) return {
+		archivedAt: now ?? (/* @__PURE__ */ new Date()).toISOString(),
+		pinnedAt: null
+	};
+	return { archivedAt: null };
+}
+/**
+* Apply a user rename to a record. Thin composition of the delta and the merge
+* rule above — kept so callers holding a whole record (the local, single-writer
+* path) do not each re-implement it.
+*/
+function renameConversationRecord(record, rawTitle, now) {
+	return applyConversationMetadataPatch(record, conversationRenamePatch(record, rawTitle, now));
+}
+/** Pin or unpin a record (whole-record form of `conversationPinPatch`). */
+function setConversationPinned(record, pinned, now) {
+	return applyConversationMetadataPatch(record, conversationPinPatch(pinned, now));
+}
+/** Archive or unarchive a record (whole-record form of `conversationArchivePatch`). */
+function setConversationArchived(record, archived, now) {
+	return applyConversationMetadataPatch(record, conversationArchivePatch(archived, now));
+}
+/** Project a record to its light summary — excludes `messages`. */
+function summarizeConversation(record) {
+	return {
+		id: record.id,
+		title: record.title,
+		createdAt: record.createdAt,
+		updatedAt: record.updatedAt,
+		preview: record.preview,
+		...record.pinnedAt ? { pinnedAt: record.pinnedAt } : {},
+		...record.archivedAt ? { archivedAt: record.archivedAt } : {},
+		...record.projectId ? { projectId: record.projectId } : {}
+	};
+}
+/** Lowercase + strip diacritics, so "métodos" matches "metodos" (es-MX). */
+function normalizeForSearch(text) {
+	return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+/**
+* Filter summaries by a free-text query over title + preview (CONV-SEARCH-1).
+* Case- and diacritic-insensitive; every whitespace-separated term must match
+* somewhere (AND semantics). An empty/whitespace query returns the input
+* untouched. Pure — feed the result to {@link organizeConversationSummaries}.
+*/
+function filterConversationSummaries(summaries, query) {
+	const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
+	if (terms.length === 0) return summaries;
+	return summaries.filter((s) => {
+		const haystack = normalizeForSearch(`${s.title} ${s.preview}`);
+		return terms.every((t) => haystack.includes(t));
+	});
+}
+/**
+* Split summaries into the pinned / active / archived sections every sidebar
+* renders. Pure and total: a summary lands in exactly one section (`archivedAt`
+* wins over a stray `pinnedAt`, though the pin/archive transformers never
+* produce that state). ISO 8601 timestamps sort lexicographically.
+*/
+function organizeConversationSummaries(summaries) {
+	const pinned = [];
+	const active = [];
+	const archived = [];
+	for (const s of summaries) if (s.archivedAt) archived.push(s);
+	else if (s.pinnedAt) pinned.push(s);
+	else active.push(s);
+	pinned.sort((a, b) => (b.pinnedAt ?? "").localeCompare(a.pinnedAt ?? ""));
+	active.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+	archived.sort((a, b) => (b.archivedAt ?? "").localeCompare(a.archivedAt ?? ""));
+	return {
+		pinned,
+		active,
+		archived
+	};
+}
+export { CONVERSATION_SCHEMA_VERSION, applyConversationMetadataPatch, conversationArchivePatch, conversationPinPatch, conversationRenamePatch, createConversationRecord, deriveConversationPreview, deriveConversationTitle, filterConversationSummaries, organizeConversationSummaries, renameConversationRecord, resolveConversationTitle, sanitizeConversationMessage, setConversationArchived, setConversationPinned, summarizeConversation };
+
+//# sourceMappingURL=helpers.js.map

@@ -1,28 +1,5 @@
-import {
-  ChatFilePreview
-} from "../chunk-QMCGAVAB.js";
-import {
-  clearMediaQueryCache,
-  useBreakpoints,
-  useEdgeSwipe,
-  useMediaQuery
-} from "../chunk-73PGKNII.js";
-import {
-  FI_TOUCH_TARGET_CLASS,
-  ensureTouchTargetStyle,
-  useTouchTargetStyle,
-  withTouchTarget
-} from "../chunk-EDRUAHZV.js";
-import "../chunk-HJ2CVNCV.js";
-export {
-  ChatFilePreview,
-  FI_TOUCH_TARGET_CLASS,
-  clearMediaQueryCache,
-  ensureTouchTargetStyle,
-  useBreakpoints,
-  useEdgeSwipe,
-  useMediaQuery,
-  useTouchTargetStyle,
-  withTouchTarget
-};
-//# sourceMappingURL=index.js.map
+import { ChatFilePreview } from "./ChatFilePreview.js";
+import { clearMediaQueryCache, useBreakpoints, useMediaQuery } from "./useMediaQuery.js";
+import { useEdgeSwipe } from "./useEdgeSwipe.js";
+import { FI_TOUCH_TARGET_CLASS, ensureTouchTargetStyle, useTouchTargetStyle, withTouchTarget } from "./touchTarget.js";
+export { ChatFilePreview, FI_TOUCH_TARGET_CLASS, clearMediaQueryCache, ensureTouchTargetStyle, useBreakpoints, useEdgeSwipe, useMediaQuery, useTouchTargetStyle, withTouchTarget };
