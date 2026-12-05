@@ -1,4 +1,5 @@
 import * as react from 'react';
+import { Ref } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { AudioSource, VoiceAdapter } from '@free-intelligence/core';
 
@@ -77,8 +78,9 @@ interface RecordingButtonProps {
     borderStyle?: string;
     /** Animation classes (e.g., animate-heartbeat) */
     animate?: string;
+    ref?: Ref<HTMLButtonElement>;
 }
-declare const RecordingButton: react.ForwardRefExoticComponent<RecordingButtonProps & react.RefAttributes<HTMLButtonElement>>;
+declare function RecordingButton({ size, bgColor, icon: Icon, iconSpin, iconColor, disabled, onClick, ariaLabel, className, borderStyle, animate, ref, }: RecordingButtonProps): react.JSX.Element;
 
 interface PulseRingsProps {
     /** Animation style */

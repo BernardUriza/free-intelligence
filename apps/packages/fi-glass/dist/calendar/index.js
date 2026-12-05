@@ -1,7 +1,7 @@
 'use client';
 
 // src/calendar/FiCalendar.tsx
-import { forwardRef, useMemo } from "react";
+import { useMemo } from "react";
 import esLocale from "@fullcalendar/core/locales/es";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -91,7 +91,7 @@ function inZone(zone, own) {
 import { jsx } from "react/jsx-runtime";
 var PLUGINS = [timeGridPlugin, dayGridPlugin, interactionPlugin];
 var LOCALES = [esLocale];
-var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "dark", zone, className, ...options }, ref) {
+function FiCalendar({ hours = "business", theme = "dark", zone, className, ref, ...options }) {
   const isClickable = Boolean(options.dateClick || options.selectable);
   const { eventDataTransform } = options;
   const zoned = useMemo(
@@ -118,7 +118,7 @@ var FiCalendar = forwardRef(function FiCalendar2({ hours = "business", theme = "
       )
     }
   );
-});
+}
 
 // src/calendar/useCalendarNavigation.ts
 import { useMemo as useMemo2, useRef } from "react";

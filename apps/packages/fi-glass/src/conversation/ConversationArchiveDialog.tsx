@@ -3,7 +3,7 @@
 // Pick many chats and archive them at once, on the native <dialog> (focus trap, Escape,
 // backdrop for free). Archive is reversible, so everything but pinned starts selected.
 
-import { useEffect, useInsertionEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useInsertionEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { organizeConversationSummaries, type ConversationSummary } from '@free-intelligence/core';
 import { FI_MOBILE_QUERY } from '../theme/breakpoints';
 import { glassTokens } from '../theme/glass-tokens.generated';
@@ -209,18 +209,20 @@ export function ConversationArchiveDialog({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ failed: number; total: number } | null>(null);
 
+  // Re-seed the selection only when the dialog opens, not on every list refresh.
+  const seedSelection = useEffectEvent(() => {
+    setSelected(initialSelection(conversations));
+    setFailure(null);
+  });
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
-      setSelected(initialSelection(conversations));
-      setFailure(null);
+      seedSelection();
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
     }
-    // Re-seed the selection only when the dialog opens, not on every list refresh.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const selectedIds = conversations.filter((c) => selected.has(c.id)).map((c) => c.id);

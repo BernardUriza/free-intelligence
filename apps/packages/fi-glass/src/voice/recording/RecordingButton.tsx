@@ -14,7 +14,7 @@
 
 'use client';
 
-import { forwardRef } from 'react';
+import type { Ref } from 'react';
 import { Loader2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { BUTTON_SIZES, type ButtonSize } from './types';
@@ -42,40 +42,37 @@ export interface RecordingButtonProps {
   borderStyle?: string;
   /** Animation classes (e.g., animate-heartbeat) */
   animate?: string;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-export const RecordingButton = forwardRef<HTMLButtonElement, RecordingButtonProps>(
-  function RecordingButton(
-    {
-      size = 'md',
-      bgColor,
-      icon: Icon,
-      iconSpin = false,
-      iconColor = 'rec-icon-white',
-      disabled = false,
-      onClick,
-      ariaLabel,
-      className = '',
-      borderStyle = '',
-      animate = '',
-    },
-    ref
-  ) {
-    const sizeConfig = BUTTON_SIZES[size];
-    const DisplayIcon = iconSpin ? Loader2 : Icon;
+export function RecordingButton({
+    size = 'md',
+    bgColor,
+    icon: Icon,
+    iconSpin = false,
+    iconColor = 'rec-icon-white',
+    disabled = false,
+    onClick,
+    ariaLabel,
+    className = '',
+    borderStyle = '',
+    animate = '',
+    ref,
+}: RecordingButtonProps) {
+  const sizeConfig = BUTTON_SIZES[size];
+  const DisplayIcon = iconSpin ? Loader2 : Icon;
 
-    return (
-      <button
-        ref={ref}
-        onClick={onClick}
-        disabled={disabled}
-        aria-label={ariaLabel}
-        className={`fi-recording-btn-base ${sizeConfig.button} ${bgColor} ${borderStyle} ${animate} ${disabled ? 'rec-btn-disabled' : 'rec-btn-enabled'} ${className}`}
-      >
-        <DisplayIcon
-          className={`${sizeConfig.icon} ${iconColor} ${iconSpin ? 'rec-icon-spin' : ''}`}
-        />
-      </button>
-    );
-  }
-);
+  return (
+    <button
+      ref={ref}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      className={`fi-recording-btn-base ${sizeConfig.button} ${bgColor} ${borderStyle} ${animate} ${disabled ? 'rec-btn-disabled' : 'rec-btn-enabled'} ${className}`}
+    >
+      <DisplayIcon
+        className={`${sizeConfig.icon} ${iconColor} ${iconSpin ? 'rec-icon-spin' : ''}`}
+      />
+    </button>
+  );
+}

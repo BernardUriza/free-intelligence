@@ -58,6 +58,7 @@ interface ComposerProps {
 declare function Composer({ message, loading, disabled, placeholder, onMessageChange, onSend, onPaste, maxRows, areaClassName, wrapperClassName, wrapperStyle, textareaClassName, id, name, textareaRef, }: ComposerProps): react.JSX.Element;
 
 interface AutoResizeTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+    ref?: Ref<HTMLTextAreaElement>;
     /** Max rows before scrolling */
     maxRows?: number;
     /** Show character counter */
@@ -78,7 +79,7 @@ interface AutoResizeTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaEle
  * conversation surface) can manage focus through a TYPED handle instead of
  * reaching into this component's internal DOM.
  */
-declare const AutoResizeTextarea: react.ForwardRefExoticComponent<AutoResizeTextareaProps & react.RefAttributes<HTMLTextAreaElement>>;
+declare function AutoResizeTextarea({ value, onChange, maxRows, showCounter, maxLength, wrapperClassName, wrapperStyle, className, id, name, ref, ...props }: AutoResizeTextareaProps): react.JSX.Element;
 
 /** Base class for a composer control — compose it, never replace the consumer's class. */
 declare const FI_COMPOSER_ACTION_CLASS = "fi-composer-action";

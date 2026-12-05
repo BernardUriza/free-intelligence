@@ -1,14 +1,14 @@
 'use client';
 
 import {
-  scopedStoreName
-} from "../chunk-SYOBLV7C.js";
-import {
   glassTokens
 } from "../chunk-LO4SF24V.js";
 import {
   useLatestRef
 } from "../chunk-OLIIDM7Q.js";
+import {
+  scopedStoreName
+} from "../chunk-SYOBLV7C.js";
 import {
   ensureStyleSheet,
   ensureTouchTargetStyle,
@@ -613,7 +613,7 @@ function useIndexedDBConversationLibrary(identityKey, options = {}) {
 }
 
 // src/conversation/ConversationArchiveDialog.tsx
-import { useEffect as useEffect2, useInsertionEffect, useMemo as useMemo2, useRef as useRef2, useState as useState2 } from "react";
+import { useEffect as useEffect2, useEffectEvent, useInsertionEffect, useMemo as useMemo2, useRef as useRef2, useState as useState2 } from "react";
 import { organizeConversationSummaries } from "@free-intelligence/core";
 import { jsx, jsxs } from "react/jsx-runtime";
 var DEFAULT_LABELS = {
@@ -782,12 +782,15 @@ function ConversationArchiveDialog({
   const [selected, setSelected] = useState2(() => initialSelection(conversations));
   const [busy, setBusy] = useState2(false);
   const [failure, setFailure] = useState2(null);
+  const seedSelection = useEffectEvent(() => {
+    setSelected(initialSelection(conversations));
+    setFailure(null);
+  });
   useEffect2(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
-      setSelected(initialSelection(conversations));
-      setFailure(null);
+      seedSelection();
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
@@ -886,7 +889,7 @@ function ConversationArchiveDialog({
 }
 
 // src/conversation/useConversationUrl.ts
-import { useEffect as useEffect3, useRef as useRef3 } from "react";
+import { useEffect as useEffect3, useEffectEvent as useEffectEvent2, useRef as useRef3 } from "react";
 var DEFAULT_CONVERSATION_PATH_PREFIX = "/c/";
 function readConversationIdFromPath(pathname, prefix = DEFAULT_CONVERSATION_PATH_PREFIX) {
   if (!pathname.startsWith(prefix)) return null;
@@ -904,7 +907,7 @@ function useConversationUrl({
   prefix = DEFAULT_CONVERSATION_PATH_PREFIX,
   rootPath = "/"
 }) {
-  const onNavigateRef = useLatestRef(onNavigate);
+  const navigate = useEffectEvent2(onNavigate);
   const shownId = useRef3(void 0);
   const shownForActive = useRef3(null);
   const saved = activeId !== null && conversations.some((c) => c.id === activeId);
@@ -928,11 +931,11 @@ function useConversationUrl({
     const onPop = () => {
       const id = readConversationIdFromPath(window.location.pathname, prefix);
       shownId.current = id;
-      onNavigateRef.current(id);
+      navigate(id);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [onNavigateRef, prefix]);
+  }, [prefix]);
 }
 
 // src/conversation/useCloudConversationLibrary.ts

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { ConversationSummary } from '@free-intelligence/core';
-import { useLatestRef } from '../shell/useLatestRef';
 
 export const DEFAULT_CONVERSATION_PATH_PREFIX = '/c/';
 
@@ -45,7 +44,7 @@ export function useConversationUrl({
   prefix = DEFAULT_CONVERSATION_PATH_PREFIX,
   rootPath = '/',
 }: UseConversationUrlOptions): void {
-  const onNavigateRef = useLatestRef(onNavigate);
+  const navigate = useEffectEvent(onNavigate);
   const shownId = useRef<string | null | undefined>(undefined);
   const shownForActive = useRef<string | null>(null);
 
@@ -73,9 +72,9 @@ export function useConversationUrl({
     const onPop = () => {
       const id = readConversationIdFromPath(window.location.pathname, prefix);
       shownId.current = id;
-      onNavigateRef.current(id);
+      navigate(id);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [onNavigateRef, prefix]);
+  }, [prefix]);
 }

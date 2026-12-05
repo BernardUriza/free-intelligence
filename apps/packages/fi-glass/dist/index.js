@@ -1,4 +1,7 @@
 import {
+  ChatFilePreview
+} from "./chunk-QMCGAVAB.js";
+import {
   PersonaSelector
 } from "./chunk-PKN5MNLB.js";
 import {
@@ -60,9 +63,6 @@ import {
   glassTheme
 } from "./chunk-EBUEQEPO.js";
 import {
-  ChatFilePreview
-} from "./chunk-QMCGAVAB.js";
-import {
   AgentConversationSurface,
   AgentPanel,
   AgentSidebarItem,
@@ -102,28 +102,7 @@ import {
   useInlineRename,
   useSidebarItemStyle,
   useSidebarSectionStyle
-} from "./chunk-RUBV7SQK.js";
-import {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-} from "./chunk-4ZTFLRJI.js";
+} from "./chunk-TRGHRFVN.js";
 import {
   clearMediaQueryCache,
   useBreakpoints,
@@ -183,8 +162,7 @@ import {
   useRecorder,
   useResonanceCallLoop,
   useVoice
-} from "./chunk-PK74IBQT.js";
-import "./chunk-Q3QMY3NK.js";
+} from "./chunk-UWGWGM5I.js";
 import {
   ActionMenu,
   AutoResizeTextarea,
@@ -208,10 +186,32 @@ import {
   useDensityStyle,
   useImagePicker,
   withComposerAction
-} from "./chunk-NN7OY6AJ.js";
-import "./chunk-SYOBLV7C.js";
+} from "./chunk-SLDZTJ3V.js";
 import "./chunk-LO4SF24V.js";
 import "./chunk-OLIIDM7Q.js";
+import "./chunk-SYOBLV7C.js";
+import {
+  CollapsibleText,
+  CopyButton,
+  FI_MSG_ACTIONS_CLASS,
+  FI_MSG_BADGE_CLASS,
+  FI_MSG_FOOTER_CLASS,
+  MessageAuthorHeader,
+  MessageBubble,
+  MessageContent,
+  MessageImages,
+  MessageList,
+  MessageModelBadge,
+  MessageReactions,
+  defaultMessageBadge,
+  defaultMessageHeader,
+  ensureMessageActionsStyle,
+  markdownStyles,
+  messageStyles,
+  normalizeStreamedMarkdown,
+  useMessageActionsStyle
+} from "./chunk-4ZTFLRJI.js";
+import "./chunk-Q3QMY3NK.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureTouchTargetStyle,

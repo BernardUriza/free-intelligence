@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo } from 'react';
+import { useMemo, type Ref } from 'react';
 import type { CalendarOptions } from '@fullcalendar/core';
 import esLocale from '@fullcalendar/core/locales/es';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -23,12 +23,10 @@ export interface FiCalendarProps extends CalendarOptions {
   /** `inherit` takes the tokens of the surface around it. */
   theme?: 'dark' | 'light' | 'inherit';
   className?: string;
+  ref?: Ref<FiCalendarHandle>;
 }
 
-export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function FiCalendar(
-  { hours = 'business', theme = 'dark', zone, className, ...options },
-  ref,
-) {
+export function FiCalendar({ hours = 'business', theme = 'dark', zone, className, ref, ...options }: FiCalendarProps) {
   const isClickable = Boolean(options.dateClick || options.selectable);
   const { eventDataTransform } = options;
   const zoned = useMemo(
@@ -52,4 +50,4 @@ export const FiCalendar = forwardRef<FiCalendarHandle, FiCalendarProps>(function
       />
     </div>
   );
-});
+}

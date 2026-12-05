@@ -1,6 +1,12 @@
 'use client';
 
 import {
+  useLatestRef
+} from "./chunk-OLIIDM7Q.js";
+import {
+  scopedStoreName
+} from "./chunk-SYOBLV7C.js";
+import {
   ACCENT_BG_SOFT,
   ACCENT_BG_SOFT_HOVER,
   ACCENT_TEXT,
@@ -8,12 +14,6 @@ import {
   ACCENT_TEXT_LIGHT,
   ACCENT_TEXT_MUTED
 } from "./chunk-Q3QMY3NK.js";
-import {
-  scopedStoreName
-} from "./chunk-SYOBLV7C.js";
-import {
-  useLatestRef
-} from "./chunk-OLIIDM7Q.js";
 import {
   FI_TOUCH_TARGET_CLASS,
   ensureStyleSheet,
@@ -24,7 +24,6 @@ import {
 } from "./chunk-HJ2CVNCV.js";
 
 // src/voice/recording/RecordingButton.tsx
-import { forwardRef } from "react";
 import { Loader2 } from "lucide-react";
 
 // src/voice/recording/types.ts
@@ -110,40 +109,39 @@ var STATUS_TEXT_EN = {
 
 // src/voice/recording/RecordingButton.tsx
 import { jsx } from "react/jsx-runtime";
-var RecordingButton = forwardRef(
-  function RecordingButton2({
-    size = "md",
-    bgColor,
-    icon: Icon,
-    iconSpin = false,
-    iconColor = "rec-icon-white",
-    disabled = false,
-    onClick,
-    ariaLabel,
-    className = "",
-    borderStyle = "",
-    animate = ""
-  }, ref) {
-    const sizeConfig = BUTTON_SIZES[size];
-    const DisplayIcon = iconSpin ? Loader2 : Icon;
-    return /* @__PURE__ */ jsx(
-      "button",
-      {
-        ref,
-        onClick,
-        disabled,
-        "aria-label": ariaLabel,
-        className: `fi-recording-btn-base ${sizeConfig.button} ${bgColor} ${borderStyle} ${animate} ${disabled ? "rec-btn-disabled" : "rec-btn-enabled"} ${className}`,
-        children: /* @__PURE__ */ jsx(
-          DisplayIcon,
-          {
-            className: `${sizeConfig.icon} ${iconColor} ${iconSpin ? "rec-icon-spin" : ""}`
-          }
-        )
-      }
-    );
-  }
-);
+function RecordingButton({
+  size = "md",
+  bgColor,
+  icon: Icon,
+  iconSpin = false,
+  iconColor = "rec-icon-white",
+  disabled = false,
+  onClick,
+  ariaLabel,
+  className = "",
+  borderStyle = "",
+  animate = "",
+  ref
+}) {
+  const sizeConfig = BUTTON_SIZES[size];
+  const DisplayIcon = iconSpin ? Loader2 : Icon;
+  return /* @__PURE__ */ jsx(
+    "button",
+    {
+      ref,
+      onClick,
+      disabled,
+      "aria-label": ariaLabel,
+      className: `fi-recording-btn-base ${sizeConfig.button} ${bgColor} ${borderStyle} ${animate} ${disabled ? "rec-btn-disabled" : "rec-btn-enabled"} ${className}`,
+      children: /* @__PURE__ */ jsx(
+        DisplayIcon,
+        {
+          className: `${sizeConfig.icon} ${iconColor} ${iconSpin ? "rec-icon-spin" : ""}`
+        }
+      )
+    }
+  );
+}
 
 // src/voice/recording/PulseRings.tsx
 import { motion } from "framer-motion";
@@ -758,7 +756,7 @@ import {
   RotateCcw,
   RotateCw
 } from "lucide-react";
-import { useEffect as useEffect3, useInsertionEffect } from "react";
+import { useEffect as useEffect3, useEffectEvent, useInsertionEffect } from "react";
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 var SCRUBBER_STYLE_ID = "fi-audio-scrubber-style";
 function ensureAudioScrubberStyle() {
@@ -858,10 +856,13 @@ function RichAudioPlayer({
     currentTime
   } = player;
   const sourceKey = source == null ? null : source instanceof Blob ? source : source.url;
-  useEffect3(() => {
+  const loadCurrentSource = useEffectEvent(() => {
     if (!source) return;
     load(source);
     if (autoPlay) void play();
+  });
+  useEffect3(() => {
+    loadCurrentSource();
   }, [sourceKey, autoPlay]);
   const hasSource = currentSrc !== null;
   const canSeek = hasSource && duration > 0;
@@ -3406,4 +3407,4 @@ export {
   createAudioCuePlayer,
   useResonanceCallLoop
 };
-//# sourceMappingURL=chunk-PK74IBQT.js.map
+//# sourceMappingURL=chunk-UWGWGM5I.js.map

@@ -1,5 +1,5 @@
 import * as react from 'react';
-import { RefObject } from 'react';
+import { Ref, RefObject } from 'react';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import FullCalendar from '@fullcalendar/react';
 import { DoctorAvailability, WeeklySlot, DateOverride, WeekSchedule, SchedulingRules, AvailabilityError } from '@free-intelligence/core/availability';
@@ -74,8 +74,9 @@ interface FiCalendarProps extends CalendarOptions {
     /** `inherit` takes the tokens of the surface around it. */
     theme?: 'dark' | 'light' | 'inherit';
     className?: string;
+    ref?: Ref<FiCalendarHandle>;
 }
-declare const FiCalendar: react.ForwardRefExoticComponent<FiCalendarProps & react.RefAttributes<FullCalendar>>;
+declare function FiCalendar({ hours, theme, zone, className, ref, ...options }: FiCalendarProps): react.JSX.Element;
 
 /** What a clock on the wall shows in a zone at this instant: `2026-12-01T10:30:00`, with no offset. */
 declare function wallClock(instant: string | number | Date, zone: string): string;
