@@ -32,7 +32,7 @@ kept honest, a status flipped the day it changes.
 | [57](57-the-memory-depends-on-one-azure-invoice.md) | The memory depends on one Azure invoice | Proposed 2026-12-05 |
 | [58](58-every-unit-runs-as-root.md) | Every unit runs as root | Proposed 2026-12-05 |
 | [59](59-a-token-is-not-bound-to-a-project.md) | A token is not bound to a project | Proposed 2026-12-05 |
-| [60](60-the-claude-chain-has-one-live-credential.md) | The Claude chain has one live credential | **Measured 2026-12-05**: backup 401, metered fallback 400 (no credit); waiting on Bernard |
+| [60](60-the-claude-chain-has-one-live-credential.md) | The Claude chain has one live credential | **In progress 2026-12-05**: new bernardurizadev seat minted and alive in `~/.secrets`; not installed on the box yet (needs a provisioning run); metered fallback still 400 |
 | [61](61-the-box-is-67-sdk-releases-behind.md) | The box is 67 SDK releases behind, and only the direct dependencies are pinned | Proposed 2026-12-05; direct pins shipped in PR #783 |
 
 ## Closed
