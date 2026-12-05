@@ -1,420 +1,90 @@
-import {
-  ChatFilePreview
-} from "./chunk-QMCGAVAB.js";
-import {
-  PersonaSelector
-} from "./chunk-PKN5MNLB.js";
-import {
-  CapacityMeter,
-  DocCard,
-  DocCardGrid,
-  EditableSection,
-  FI_BREADCRUMB_CLASS,
-  FI_CARD_CLASS,
-  FI_CARD_DESC_CLASS,
-  FI_CARD_GRID_CLASS,
-  FI_CARD_META_CLASS,
-  FI_CARD_TITLE_CLASS,
-  FI_DETAIL_CLASS,
-  FI_DETAIL_MAIN_CLASS,
-  FI_DETAIL_RAIL_CLASS,
-  FI_DOC_CARD_BADGE_CLASS,
-  FI_DOC_CARD_CLASS,
-  FI_DOC_CARD_META_CLASS,
-  FI_DOC_CARD_TITLE_CLASS,
-  FI_DOC_GRID_CLASS,
-  FI_EDITABLE_ACTIONS_CLASS,
-  FI_EDITABLE_CLASS,
-  FI_EDITABLE_ERROR_CLASS,
-  FI_INDEX_ACTIONS_CLASS,
-  FI_INDEX_HEADER_CLASS,
-  FI_INDEX_TITLE_CLASS,
-  FI_LIST_CLASS,
-  FI_LIST_HEAD_CLASS,
-  FI_LIST_ITEMS_CLASS,
-  FI_LIST_ROW_CLASS,
-  FI_LIST_ROW_META_CLASS,
-  FI_LIST_ROW_TITLE_CLASS,
-  FI_METER_CLASS,
-  FI_METER_FILL_CLASS,
-  FI_METER_LABEL_CLASS,
-  FI_METER_TRACK_CLASS,
-  FI_RAIL_PANEL_CLASS,
-  FI_RAIL_PANEL_HEAD_CLASS,
-  FI_RAIL_PANEL_TITLE_CLASS,
-  FI_RAIL_STACK_CLASS,
-  FI_SEARCH_CLASS,
-  RailPanel,
-  RailPanelStack,
-  ResourceCard,
-  ResourceCardGrid,
-  ResourceIndexHeader,
-  ResourceListItems,
-  ResourceListRow,
-  ResourceListSection,
-  ResourceSearchInput,
-  WorkspaceBreadcrumb,
-  WorkspaceDetailLayout,
-  ensureResourceStyle,
-  filterByQuery,
-  useResourceStyle
-} from "./chunk-XWUHAQDP.js";
-import {
-  glassTheme
-} from "./chunk-EBUEQEPO.js";
-import {
-  AgentConversationSurface,
-  AgentPanel,
-  AgentSidebarItem,
-  AgentSidebarSection,
-  AgentWorkspaceShell,
-  DEFAULT_TURN_TIMEOUT_MS,
-  DestructiveActionSlot,
-  EditableResourceItem,
-  FI_ITEM_ACTION_CLASS,
-  FI_ITEM_META_CLASS,
-  FI_ITEM_SUBTITLE_CLASS,
-  FI_ITEM_TITLE_CLASS,
-  FI_RESOURCE_RENAME_INPUT_CLASS,
-  FI_SECTION_CARD_CLASS,
-  FI_SECTION_FOOTER_CLASS,
-  FI_SECTION_HEAD_CLASS,
-  FI_SECTION_SCROLL_CLASS,
-  FI_SECTION_TITLE_CLASS,
-  FI_SIDEBAR_ITEM_CLASS,
-  FI_SIDEBAR_SECTION_CLASS,
-  ItemActionSlot,
-  PlanChecklist,
-  ScrollToBottomButton,
-  SourcesPanel,
-  StepsPanel,
-  TurnErrorBanner,
-  classifyTool,
-  defaultAgentIcons,
-  ensureSidebarItemStyle,
-  ensureSidebarSectionStyle,
-  latestOpenToolIndex,
-  resolveIcons,
-  shortToolName,
-  toolIcon,
-  toolVisualStatus,
-  useAgentConversation,
-  useInlineRename,
-  useSidebarItemStyle,
-  useSidebarSectionStyle
-} from "./chunk-TRGHRFVN.js";
-import {
-  clearMediaQueryCache,
-  useBreakpoints,
-  useEdgeSwipe,
-  useMediaQuery
-} from "./chunk-73PGKNII.js";
-import {
-  AUDIO_QUEUE_DEFAULTS,
-  AudioDraftPlayer,
-  AudioPlayer,
-  AudioQueueItem,
-  AudioQueuePanel,
-  AudioQueueStore,
-  AudioVisualizer,
-  BUTTON_SIZES,
-  COLOR_THEMES,
-  ComposerMicSlot,
-  DEFAULT_VAD_CONFIG,
-  PulseRings,
-  RESONANCE_INITIAL_STATE,
-  RecordingButton,
-  RecordingTimer,
-  RichAudioPlayer,
-  STATUS_TEXT_EN,
-  STATUS_TEXT_ES,
-  SpeakButton,
-  StatusText,
-  VoiceMicButton,
-  artifactLabel,
-  createAudioCuePlayer,
-  createAudioPlayer,
-  createResonanceCallController,
-  createResonanceCueController,
-  createResonanceVadGate,
-  dispatchEffect,
-  effectForState,
-  formatArtifactDuration,
-  formatArtifactSize,
-  formatPlaybackTime,
-  formatRecordingTime,
-  isPending,
-  isTerminal,
-  isTerminal2,
-  makeArtifactId,
-  makeRecorder,
-  mergeWavBlobs,
-  normalizeLevels,
-  resampleLevels,
-  resonanceCallReducer,
-  resonanceCuePolicy,
-  useAudioAnalysis,
-  useAudioPlayer,
-  useAudioQueue,
-  useAudioQueueStore,
-  useDictation,
-  useDurableRecording,
-  useRecorder,
-  useResonanceCallLoop,
-  useVoice
-} from "./chunk-UWGWGM5I.js";
-import {
-  ActionMenu,
-  AutoResizeTextarea,
-  COMPOSER_IMAGE_ACCEPT,
-  COMPOSER_IMAGE_MEDIA_TYPES,
-  Composer,
-  ComposerActionSlot,
-  ComposerActions,
-  ComposerFrame,
-  ComposerImageChips,
-  DEFAULT_MAX_IMAGES,
-  FI_COMPOSER_ACTION_CLASS,
-  FI_COMPOSER_ACTION_LABEL_CLASS,
-  FI_COMPOSER_ACTION_VARIANT_CLASS,
-  ensureComposerActionStyle,
-  ensureComposerFrameStyle,
-  ensureDensityStyle,
-  useComposerActionStyle,
-  useComposerFrameStyle,
-  useComposerImages,
-  useDensityStyle,
-  useImagePicker,
-  withComposerAction
-} from "./chunk-SLDZTJ3V.js";
-import "./chunk-LO4SF24V.js";
-import "./chunk-OLIIDM7Q.js";
-import "./chunk-SYOBLV7C.js";
-import {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-} from "./chunk-4ZTFLRJI.js";
-import "./chunk-Q3QMY3NK.js";
-import {
-  FI_TOUCH_TARGET_CLASS,
-  ensureTouchTargetStyle,
-  useTouchTargetStyle,
-  withTouchTarget
-} from "./chunk-EDRUAHZV.js";
-import "./chunk-HJ2CVNCV.js";
-export {
-  AUDIO_QUEUE_DEFAULTS,
-  ActionMenu,
-  AgentConversationSurface,
-  AgentPanel,
-  AgentSidebarItem,
-  AgentSidebarSection,
-  AgentWorkspaceShell,
-  AudioDraftPlayer,
-  AudioPlayer,
-  AudioQueueItem,
-  AudioQueuePanel,
-  AudioQueueStore,
-  AudioVisualizer,
-  AutoResizeTextarea,
-  BUTTON_SIZES,
-  COLOR_THEMES,
-  COMPOSER_IMAGE_ACCEPT,
-  COMPOSER_IMAGE_MEDIA_TYPES,
-  CapacityMeter,
-  ChatFilePreview,
-  CollapsibleText,
-  Composer,
-  ComposerActionSlot,
-  ComposerActions,
-  ComposerFrame,
-  ComposerImageChips,
-  ComposerMicSlot,
-  CopyButton,
-  DEFAULT_MAX_IMAGES,
-  DEFAULT_TURN_TIMEOUT_MS,
-  DEFAULT_VAD_CONFIG,
-  DestructiveActionSlot,
-  DocCard,
-  DocCardGrid,
-  EditableResourceItem,
-  EditableSection,
-  FI_BREADCRUMB_CLASS,
-  FI_CARD_CLASS,
-  FI_CARD_DESC_CLASS,
-  FI_CARD_GRID_CLASS,
-  FI_CARD_META_CLASS,
-  FI_CARD_TITLE_CLASS,
-  FI_COMPOSER_ACTION_CLASS,
-  FI_COMPOSER_ACTION_LABEL_CLASS,
-  FI_COMPOSER_ACTION_VARIANT_CLASS,
-  FI_DETAIL_CLASS,
-  FI_DETAIL_MAIN_CLASS,
-  FI_DETAIL_RAIL_CLASS,
-  FI_DOC_CARD_BADGE_CLASS,
-  FI_DOC_CARD_CLASS,
-  FI_DOC_CARD_META_CLASS,
-  FI_DOC_CARD_TITLE_CLASS,
-  FI_DOC_GRID_CLASS,
-  FI_EDITABLE_ACTIONS_CLASS,
-  FI_EDITABLE_CLASS,
-  FI_EDITABLE_ERROR_CLASS,
-  FI_INDEX_ACTIONS_CLASS,
-  FI_INDEX_HEADER_CLASS,
-  FI_INDEX_TITLE_CLASS,
-  FI_ITEM_ACTION_CLASS,
-  FI_ITEM_META_CLASS,
-  FI_ITEM_SUBTITLE_CLASS,
-  FI_ITEM_TITLE_CLASS,
-  FI_LIST_CLASS,
-  FI_LIST_HEAD_CLASS,
-  FI_LIST_ITEMS_CLASS,
-  FI_LIST_ROW_CLASS,
-  FI_LIST_ROW_META_CLASS,
-  FI_LIST_ROW_TITLE_CLASS,
-  FI_METER_CLASS,
-  FI_METER_FILL_CLASS,
-  FI_METER_LABEL_CLASS,
-  FI_METER_TRACK_CLASS,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  FI_RAIL_PANEL_CLASS,
-  FI_RAIL_PANEL_HEAD_CLASS,
-  FI_RAIL_PANEL_TITLE_CLASS,
-  FI_RAIL_STACK_CLASS,
-  FI_RESOURCE_RENAME_INPUT_CLASS,
-  FI_SEARCH_CLASS,
-  FI_SECTION_CARD_CLASS,
-  FI_SECTION_FOOTER_CLASS,
-  FI_SECTION_HEAD_CLASS,
-  FI_SECTION_SCROLL_CLASS,
-  FI_SECTION_TITLE_CLASS,
-  FI_SIDEBAR_ITEM_CLASS,
-  FI_SIDEBAR_SECTION_CLASS,
-  FI_TOUCH_TARGET_CLASS,
-  ItemActionSlot,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  PersonaSelector,
-  PlanChecklist,
-  PulseRings,
-  RESONANCE_INITIAL_STATE,
-  RailPanel,
-  RailPanelStack,
-  RecordingButton,
-  RecordingTimer,
-  ResourceCard,
-  ResourceCardGrid,
-  ResourceIndexHeader,
-  ResourceListItems,
-  ResourceListRow,
-  ResourceListSection,
-  ResourceSearchInput,
-  RichAudioPlayer,
-  STATUS_TEXT_EN,
-  STATUS_TEXT_ES,
-  ScrollToBottomButton,
-  SourcesPanel,
-  SpeakButton,
-  StatusText,
-  StepsPanel,
-  TurnErrorBanner,
-  VoiceMicButton,
-  WorkspaceBreadcrumb,
-  WorkspaceDetailLayout,
-  artifactLabel,
-  classifyTool,
-  clearMediaQueryCache,
-  createAudioCuePlayer,
-  createAudioPlayer,
-  createResonanceCallController,
-  createResonanceCueController,
-  createResonanceVadGate,
-  defaultAgentIcons,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  dispatchEffect,
-  effectForState,
-  ensureComposerActionStyle,
-  ensureComposerFrameStyle,
-  ensureDensityStyle,
-  ensureMessageActionsStyle,
-  ensureResourceStyle,
-  ensureSidebarItemStyle,
-  ensureSidebarSectionStyle,
-  ensureTouchTargetStyle,
-  filterByQuery,
-  formatArtifactDuration,
-  formatArtifactSize,
-  formatPlaybackTime,
-  formatRecordingTime,
-  glassTheme,
-  isPending,
-  isTerminal2 as isResonanceTerminal,
-  isTerminal,
-  latestOpenToolIndex,
-  makeArtifactId,
-  makeRecorder,
-  markdownStyles,
-  mergeWavBlobs,
-  messageStyles,
-  normalizeLevels,
-  normalizeStreamedMarkdown,
-  resampleLevels,
-  resolveIcons,
-  resonanceCallReducer,
-  resonanceCuePolicy,
-  shortToolName,
-  toolIcon,
-  toolVisualStatus,
-  useAgentConversation,
-  useAudioAnalysis,
-  useAudioPlayer,
-  useAudioQueue,
-  useAudioQueueStore,
-  useBreakpoints,
-  useComposerActionStyle,
-  useComposerFrameStyle,
-  useComposerImages,
-  useDensityStyle,
-  useDictation,
-  useDurableRecording,
-  useEdgeSwipe,
-  useImagePicker,
-  useInlineRename,
-  useMediaQuery,
-  useMessageActionsStyle,
-  useRecorder,
-  useResonanceCallLoop,
-  useResourceStyle,
-  useSidebarItemStyle,
-  useSidebarSectionStyle,
-  useTouchTargetStyle,
-  useVoice,
-  withComposerAction,
-  withTouchTarget
-};
-//# sourceMappingURL=index.js.map
+import { glassTheme } from "./theme/glass-theme.js";
+import { markdownStyles, messageStyles } from "./messages/styles.js";
+import { normalizeStreamedMarkdown } from "./messages/normalizeStreamedMarkdown.js";
+import { FI_TOUCH_TARGET_CLASS, ensureTouchTargetStyle, useTouchTargetStyle, withTouchTarget } from "./shell/touchTarget.js";
+import { CollapsibleText } from "./messages/CollapsibleText.js";
+import { MessageContent } from "./messages/MessageContent.js";
+import { CopyButton } from "./messages/CopyButton.js";
+import { FI_MSG_ACTIONS_CLASS, FI_MSG_BADGE_CLASS, FI_MSG_FOOTER_CLASS, ensureMessageActionsStyle, useMessageActionsStyle } from "./messages/messageActionsStyle.js";
+import { MessageBubble } from "./messages/MessageBubble.js";
+import { MessageImages } from "./messages/MessageImages.js";
+import { MessageReactions } from "./messages/MessageReactions.js";
+import { MessageAuthorHeader, defaultMessageHeader } from "./messages/MessageAuthorHeader.js";
+import { MessageModelBadge, defaultMessageBadge } from "./messages/MessageModelBadge.js";
+import { MessageList } from "./messages/MessageList.js";
+import { AutoResizeTextarea } from "./composer/AutoResizeTextarea.js";
+import { Composer } from "./composer/Composer.js";
+import { FI_COMPOSER_ACTION_CLASS, FI_COMPOSER_ACTION_LABEL_CLASS, FI_COMPOSER_ACTION_VARIANT_CLASS, ensureComposerActionStyle, useComposerActionStyle, withComposerAction } from "./composer/composerActionStyle.js";
+import { ComposerActionSlot } from "./composer/ComposerActionSlot.js";
+import { ensureDensityStyle, useDensityStyle } from "./agent/densityStyle.js";
+import { ComposerFrame, ensureComposerFrameStyle, useComposerFrameStyle } from "./composer/ComposerFrame.js";
+import { COMPOSER_IMAGE_ACCEPT, COMPOSER_IMAGE_MEDIA_TYPES, DEFAULT_MAX_IMAGES, useComposerImages } from "./composer/useComposerImages.js";
+import { ComposerImageChips, useImagePicker } from "./composer/ComposerImageAttachments.js";
+import { ActionMenu } from "./menu/ActionMenu.js";
+import { ComposerActions } from "./composer/ComposerActions.js";
+import { BUTTON_SIZES, COLOR_THEMES, STATUS_TEXT_EN, STATUS_TEXT_ES } from "./voice/recording/types.js";
+import { RecordingButton } from "./voice/recording/RecordingButton.js";
+import { PulseRings } from "./voice/recording/PulseRings.js";
+import { RecordingTimer, formatRecordingTime } from "./voice/recording/RecordingTimer.js";
+import { StatusText } from "./voice/recording/StatusText.js";
+import { VoiceMicButton } from "./voice/VoiceMicButton.js";
+import { SpeakButton } from "./voice/SpeakButton.js";
+import { createAudioPlayer } from "./voice/createAudioPlayer.js";
+import { useAudioPlayer } from "./voice/useAudioPlayer.js";
+import { AudioPlayer } from "./voice/AudioPlayer.js";
+import { RichAudioPlayer, formatPlaybackTime } from "./voice/RichAudioPlayer.js";
+import { AudioVisualizer, normalizeLevels, resampleLevels } from "./voice/AudioVisualizer.js";
+import { ComposerMicSlot } from "./voice/ComposerMicSlot.js";
+import { useVoice } from "./voice/useVoice.js";
+import { makeRecorder } from "./voice/makeRecorder.js";
+import { useRecorder } from "./voice/useRecorder.js";
+import { useAudioAnalysis } from "./voice/useAudioAnalysis.js";
+import { useDictation } from "./voice/useDictation.js";
+import { AUDIO_QUEUE_DEFAULTS, artifactLabel, formatArtifactDuration, formatArtifactSize, isPending, isTerminal as isTerminal$1, makeArtifactId } from "./voice/audioArtifact.js";
+import { AudioQueueStore } from "./voice/AudioQueueStore.js";
+import { useAudioQueueStore } from "./voice/useAudioQueueStore.js";
+import { mergeWavBlobs } from "./voice/wav.js";
+import { useDurableRecording } from "./voice/useDurableRecording.js";
+import { useAudioQueue } from "./voice/useAudioQueue.js";
+import { AudioQueueItem } from "./voice/AudioQueueItem.js";
+import { AudioQueuePanel } from "./voice/AudioQueuePanel.js";
+import { AudioDraftPlayer } from "./voice/AudioDraftPlayer.js";
+import { RESONANCE_INITIAL_STATE, isTerminal, resonanceCallReducer } from "./voice/resonanceCallMachine.js";
+import { dispatchEffect, effectForState } from "./voice/resonanceEffects.js";
+import { createResonanceCallController } from "./voice/resonanceCallController.js";
+import { DEFAULT_VAD_CONFIG, createResonanceVadGate } from "./voice/resonanceVadGate.js";
+import { resonanceCuePolicy } from "./voice/resonanceCuePolicy.js";
+import { createResonanceCueController } from "./voice/resonanceCueController.js";
+import { createAudioCuePlayer } from "./voice/createAudioCuePlayer.js";
+import { useResonanceCallLoop } from "./voice/useResonanceCallLoop.js";
+import { ChatFilePreview } from "./shell/ChatFilePreview.js";
+import { clearMediaQueryCache, useBreakpoints, useMediaQuery } from "./shell/useMediaQuery.js";
+import { useEdgeSwipe } from "./shell/useEdgeSwipe.js";
+import { classifyTool, latestOpenToolIndex, shortToolName, toolVisualStatus } from "./agent/toolClassify.js";
+import { defaultAgentIcons, resolveIcons, toolIcon } from "./agent/icons.js";
+import { PlanChecklist } from "./agent/PlanChecklist.js";
+import { StepsPanel } from "./agent/StepsPanel.js";
+import { SourcesPanel } from "./agent/SourcesPanel.js";
+import { AgentPanel } from "./agent/AgentPanel.js";
+import { DEFAULT_TURN_TIMEOUT_MS, useAgentConversation } from "./agent/useAgentConversation.js";
+import { TurnErrorBanner } from "./agent/conversation-surface/components/transcript/TurnErrorBanner.js";
+import { ScrollToBottomButton } from "./agent/ScrollToBottomButton.js";
+import { AgentConversationSurface } from "./agent/AgentConversationSurface.js";
+import { AgentWorkspaceShell } from "./agent/AgentWorkspaceShell.js";
+import { FI_ITEM_ACTION_CLASS, FI_ITEM_META_CLASS, FI_ITEM_SUBTITLE_CLASS, FI_ITEM_TITLE_CLASS, FI_RESOURCE_RENAME_INPUT_CLASS, FI_SIDEBAR_ITEM_CLASS, ensureSidebarItemStyle, useSidebarItemStyle } from "./agent/sidebarItemStyle.js";
+import { AgentSidebarItem, DestructiveActionSlot, EditableResourceItem, ItemActionSlot, useInlineRename } from "./agent/AgentSidebarItem.js";
+import { FI_SECTION_CARD_CLASS, FI_SECTION_FOOTER_CLASS, FI_SECTION_HEAD_CLASS, FI_SECTION_SCROLL_CLASS, FI_SECTION_TITLE_CLASS, FI_SIDEBAR_SECTION_CLASS, ensureSidebarSectionStyle, useSidebarSectionStyle } from "./agent/sidebarSectionStyle.js";
+import { AgentSidebarSection } from "./agent/AgentSidebarSection.js";
+import { PersonaSelector } from "./persona-selector/PersonaSelector.js";
+import { FI_BREADCRUMB_CLASS, FI_CARD_CLASS, FI_CARD_DESC_CLASS, FI_CARD_GRID_CLASS, FI_CARD_META_CLASS, FI_CARD_TITLE_CLASS, FI_DETAIL_CLASS, FI_DETAIL_MAIN_CLASS, FI_DETAIL_RAIL_CLASS, FI_DOC_CARD_BADGE_CLASS, FI_DOC_CARD_CLASS, FI_DOC_CARD_META_CLASS, FI_DOC_CARD_TITLE_CLASS, FI_DOC_GRID_CLASS, FI_EDITABLE_ACTIONS_CLASS, FI_EDITABLE_CLASS, FI_EDITABLE_ERROR_CLASS, FI_INDEX_ACTIONS_CLASS, FI_INDEX_HEADER_CLASS, FI_INDEX_TITLE_CLASS, FI_LIST_CLASS, FI_LIST_HEAD_CLASS, FI_LIST_ITEMS_CLASS, FI_LIST_ROW_CLASS, FI_LIST_ROW_META_CLASS, FI_LIST_ROW_TITLE_CLASS, FI_METER_CLASS, FI_METER_FILL_CLASS, FI_METER_LABEL_CLASS, FI_METER_TRACK_CLASS, FI_RAIL_PANEL_CLASS, FI_RAIL_PANEL_HEAD_CLASS, FI_RAIL_PANEL_TITLE_CLASS, FI_RAIL_STACK_CLASS, FI_SEARCH_CLASS, ensureResourceStyle, useResourceStyle } from "./resource/resourceStyle.js";
+import { ResourceIndexHeader } from "./resource/ResourceIndexHeader.js";
+import { ResourceSearchInput, filterByQuery } from "./resource/ResourceSearchInput.js";
+import { ResourceCard, ResourceCardGrid } from "./resource/ResourceCardGrid.js";
+import { WorkspaceDetailLayout } from "./resource/WorkspaceDetailLayout.js";
+import { RailPanel, RailPanelStack } from "./resource/RailPanel.js";
+import { CapacityMeter } from "./resource/CapacityMeter.js";
+import { EditableSection } from "./resource/EditableSection.js";
+import { ResourceListItems, ResourceListRow, ResourceListSection } from "./resource/ResourceListSection.js";
+import { DocCard, DocCardGrid } from "./resource/DocCard.js";
+import { WorkspaceBreadcrumb } from "./resource/WorkspaceBreadcrumb.js";
+export { AUDIO_QUEUE_DEFAULTS, ActionMenu, AgentConversationSurface, AgentPanel, AgentSidebarItem, AgentSidebarSection, AgentWorkspaceShell, AudioDraftPlayer, AudioPlayer, AudioQueueItem, AudioQueuePanel, AudioQueueStore, AudioVisualizer, AutoResizeTextarea, BUTTON_SIZES, COLOR_THEMES, COMPOSER_IMAGE_ACCEPT, COMPOSER_IMAGE_MEDIA_TYPES, CapacityMeter, ChatFilePreview, CollapsibleText, Composer, ComposerActionSlot, ComposerActions, ComposerFrame, ComposerImageChips, ComposerMicSlot, CopyButton, DEFAULT_MAX_IMAGES, DEFAULT_TURN_TIMEOUT_MS, DEFAULT_VAD_CONFIG, DestructiveActionSlot, DocCard, DocCardGrid, EditableResourceItem, EditableSection, FI_BREADCRUMB_CLASS, FI_CARD_CLASS, FI_CARD_DESC_CLASS, FI_CARD_GRID_CLASS, FI_CARD_META_CLASS, FI_CARD_TITLE_CLASS, FI_COMPOSER_ACTION_CLASS, FI_COMPOSER_ACTION_LABEL_CLASS, FI_COMPOSER_ACTION_VARIANT_CLASS, FI_DETAIL_CLASS, FI_DETAIL_MAIN_CLASS, FI_DETAIL_RAIL_CLASS, FI_DOC_CARD_BADGE_CLASS, FI_DOC_CARD_CLASS, FI_DOC_CARD_META_CLASS, FI_DOC_CARD_TITLE_CLASS, FI_DOC_GRID_CLASS, FI_EDITABLE_ACTIONS_CLASS, FI_EDITABLE_CLASS, FI_EDITABLE_ERROR_CLASS, FI_INDEX_ACTIONS_CLASS, FI_INDEX_HEADER_CLASS, FI_INDEX_TITLE_CLASS, FI_ITEM_ACTION_CLASS, FI_ITEM_META_CLASS, FI_ITEM_SUBTITLE_CLASS, FI_ITEM_TITLE_CLASS, FI_LIST_CLASS, FI_LIST_HEAD_CLASS, FI_LIST_ITEMS_CLASS, FI_LIST_ROW_CLASS, FI_LIST_ROW_META_CLASS, FI_LIST_ROW_TITLE_CLASS, FI_METER_CLASS, FI_METER_FILL_CLASS, FI_METER_LABEL_CLASS, FI_METER_TRACK_CLASS, FI_MSG_ACTIONS_CLASS, FI_MSG_BADGE_CLASS, FI_MSG_FOOTER_CLASS, FI_RAIL_PANEL_CLASS, FI_RAIL_PANEL_HEAD_CLASS, FI_RAIL_PANEL_TITLE_CLASS, FI_RAIL_STACK_CLASS, FI_RESOURCE_RENAME_INPUT_CLASS, FI_SEARCH_CLASS, FI_SECTION_CARD_CLASS, FI_SECTION_FOOTER_CLASS, FI_SECTION_HEAD_CLASS, FI_SECTION_SCROLL_CLASS, FI_SECTION_TITLE_CLASS, FI_SIDEBAR_ITEM_CLASS, FI_SIDEBAR_SECTION_CLASS, FI_TOUCH_TARGET_CLASS, ItemActionSlot, MessageAuthorHeader, MessageBubble, MessageContent, MessageImages, MessageList, MessageModelBadge, MessageReactions, PersonaSelector, PlanChecklist, PulseRings, RESONANCE_INITIAL_STATE, RailPanel, RailPanelStack, RecordingButton, RecordingTimer, ResourceCard, ResourceCardGrid, ResourceIndexHeader, ResourceListItems, ResourceListRow, ResourceListSection, ResourceSearchInput, RichAudioPlayer, STATUS_TEXT_EN, STATUS_TEXT_ES, ScrollToBottomButton, SourcesPanel, SpeakButton, StatusText, StepsPanel, TurnErrorBanner, VoiceMicButton, WorkspaceBreadcrumb, WorkspaceDetailLayout, artifactLabel, classifyTool, clearMediaQueryCache, createAudioCuePlayer, createAudioPlayer, createResonanceCallController, createResonanceCueController, createResonanceVadGate, defaultAgentIcons, defaultMessageBadge, defaultMessageHeader, dispatchEffect, effectForState, ensureComposerActionStyle, ensureComposerFrameStyle, ensureDensityStyle, ensureMessageActionsStyle, ensureResourceStyle, ensureSidebarItemStyle, ensureSidebarSectionStyle, ensureTouchTargetStyle, filterByQuery, formatArtifactDuration, formatArtifactSize, formatPlaybackTime, formatRecordingTime, glassTheme, isPending, isTerminal as isResonanceTerminal, isTerminal$1 as isTerminal, latestOpenToolIndex, makeArtifactId, makeRecorder, markdownStyles, mergeWavBlobs, messageStyles, normalizeLevels, normalizeStreamedMarkdown, resampleLevels, resolveIcons, resonanceCallReducer, resonanceCuePolicy, shortToolName, toolIcon, toolVisualStatus, useAgentConversation, useAudioAnalysis, useAudioPlayer, useAudioQueue, useAudioQueueStore, useBreakpoints, useComposerActionStyle, useComposerFrameStyle, useComposerImages, useDensityStyle, useDictation, useDurableRecording, useEdgeSwipe, useImagePicker, useInlineRename, useMediaQuery, useMessageActionsStyle, useRecorder, useResonanceCallLoop, useResourceStyle, useSidebarItemStyle, useSidebarSectionStyle, useTouchTargetStyle, useVoice, withComposerAction, withTouchTarget };

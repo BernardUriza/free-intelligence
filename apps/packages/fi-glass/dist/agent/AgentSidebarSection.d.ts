@@ -1,0 +1,59 @@
+/**
+ * fi-glass · sidebar section primitive (B3-FIGLASS-SHELL-PRIMITIVES-1C).
+ *
+ * The labelled group that holds a list of {@link AgentSidebarItem} rows: a header
+ * (title + an action affordance) over either the rows or an empty state. og118
+ * hand-wrote this header twice (`og-sidebar-head` for conversations,
+ * `og-projects-head` for projects — structural twins per the audit); this lifts
+ * the *anatomy* (the head layout, the count→empty gate) into the framework so
+ * og118/slate/paper render a sidebar section without re-authoring the skeleton.
+ *
+ * The framework owns the header layout and the empty gate; the consumer owns the
+ * *meaning* — the section title copy/branding, the action button copy, the list
+ * of rows, and the empty-state message. Deliberately free of product nouns
+ * (no `projectCount`, `newProjectLabel`, `conversationCount`): those live in the
+ * consumer and reach the section through the generic slots below.
+ */
+import { ReactNode } from "react";
+export interface AgentSidebarSectionProps {
+  /** A plain string is wrapped in the title slot; a node (e.g. branded markup) is used as-is. */
+  title: ReactNode;
+  /** The rows (e.g. a `<nav>` of {@link AgentSidebarItem}). Shown when `count > 0`. */
+  children: ReactNode;
+  /** Header action affordance rendered at the end of the head row (e.g. a "+ Nuevo" button). */
+  actionSlot?: ReactNode;
+  /** Shown instead of `children` when `count === 0`. Omit to always render `children`. */
+  emptyState?: ReactNode;
+  /** Number of rows; gates whether `emptyState` (0) or `children` (>0) renders. */
+  count: number;
+  /** Replaces the default head (title + actionSlot) entirely when the consumer needs a custom header. */
+  headerSlot?: ReactNode;
+  /**
+   * Distribution variant. `"plain"` (default) is the original borderless section —
+   * unchanged for existing consumers. `"card"` wraps the section in a padded,
+   * bordered, rounded card (token-driven via `--fi-section-card-*` + `--fi-radius-section`)
+   * so a sidebar group reads as a distinct surface with breathing room.
+   */
+  variant?: 'plain' | 'card';
+  /**
+   * Content rendered BELOW the rows/empty-state, separated by a divider + gap (e.g.
+   * an upload dropzone that must not collide with the list). Omit for no footer.
+   */
+  footerSlot?: ReactNode;
+  /**
+   * How the rows region sizes. `"none"` (default) lets the rows take their natural
+   * height (the original behavior). `"content"` wraps the rows in a content-aware
+   * scroll region: they grow by content and only scroll past `maxBlockSize` — a
+   * rem-based cap, NOT a viewport `vh` that crushes a few rows on short screens.
+   */
+  scrollBehavior?: 'none' | 'content';
+  /**
+   * The scroll cap for `scrollBehavior="content"` (number → px). Default `18rem`
+   * (~6 rows). Sets the `--fi-section-scroll-max` token on the scroll region.
+   */
+  maxBlockSize?: number | string;
+  /** Accessible label for the section element. */
+  ariaLabel?: string;
+  className?: string;
+}
+export declare function AgentSidebarSection({ title, children, actionSlot, emptyState, count, headerSlot, variant, footerSlot, scrollBehavior, maxBlockSize, ariaLabel, className }: AgentSidebarSectionProps): import("react").JSX.Element;

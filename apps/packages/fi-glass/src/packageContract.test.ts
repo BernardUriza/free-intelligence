@@ -58,7 +58,7 @@ describe('fi-glass declares what it uses', () => {
 });
 
 describe('every JS subpath export is built and shipped', () => {
-  const tsup = readFileSync(join(ROOT, 'tsup.config.ts'), 'utf8');
+  const buildConfig = readFileSync(join(ROOT, 'tsdown.config.ts'), 'utf8');
   const subpaths = Object.entries(pkg.exports as Record<string, { import?: string }>)
     .filter(([, target]) => typeof target === 'object' && target.import?.startsWith('./dist/'))
     .map(([key, target]) => ({ key, src: target.import!.replace('./dist/', 'src/').replace(/\.js$/, '.ts') }));
@@ -67,8 +67,8 @@ describe('every JS subpath export is built and shipped', () => {
     expect(subpaths.map((s) => s.key)).toEqual(expect.arrayContaining(['./admin-kit', './persona-admin', './model-catalog', './calendar']));
   });
 
-  it.each(subpaths)('$key has a tsup entry and a built dist', ({ key, src }) => {
-    expect(tsup).toContain(`'${src}'`);
+  it.each(subpaths)('$key has a build entry and a built dist', ({ key, src }) => {
+    expect(buildConfig).toContain(`'${src}'`);
     expect(readdirSync(join(ROOT, 'dist', key === '.' ? '' : key.slice(2)))).toContain('index.js');
   });
 });
@@ -79,7 +79,8 @@ describe('the calendar subpath', () => {
     const importers = jsFiles(join(ROOT, 'dist'))
       .filter((file) => readFileSync(file, 'utf8').includes('@fullcalendar/'))
       .map((file) => file.replace(join(ROOT, 'dist/'), ''));
-    expect(importers).toEqual(['calendar/index.js']);
+    expect(importers.filter((file) => !file.startsWith('calendar/'))).toEqual([]);
+    expect(importers).not.toEqual([]);
   });
 
   it('has a rule for every class it emits', () => {
@@ -107,7 +108,7 @@ describe('the Tailwind contract is declared, not folklore', () => {
   });
 });
 
-describe('the dist bundles each module once, with its client boundary', () => {
+describe('the dist ships each module once, with its client boundary', () => {
   const dist = () => jsFiles(join(ROOT, 'dist')).map((file) => ({ file, code: readFileSync(file, 'utf8') }));
 
   it('module state is not duplicated across subpaths: one useMediaQuery cache', () => {

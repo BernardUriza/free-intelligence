@@ -36,7 +36,7 @@ nobody calls is dead (astral-sh/ruff#872, open). These three do, each over its o
 
 ## The trap already paid
 
-`free-intelligence-core` and `fi-glass` build with tsup and their tsconfig has `noEmit` and no `outDir`, so
+`free-intelligence-core` and `fi-glass` build with tsdown and their tsconfig has `noEmit` and no `outDir`, so
 knip cannot map `dist/*` back to `src/`. `knip.json` gives each package its `src/` entries explicitly.
 
 ## Presence check

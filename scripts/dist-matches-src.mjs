@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Fails when a package's committed dist is not the build of its src (.claude/rules/committed-dist-artifacts.md).
-// tsup's split chunks change name and import order between identical builds, so content is compared as a multiset of lines.
+// tsdown emits one file per module with no hashed names, so the comparison is exact, file by file.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 const PACKAGES = [
   { filter: '@free-intelligence/core', dist: 'apps/packages/free-intelligence-core/dist' },
   { filter: 'fi-glass', dist: 'apps/packages/fi-glass/dist' },
 ];
-const CHUNK_NAME = /chunk-[A-Z0-9]{8}/g;
 
 function filesUnder(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -17,33 +17,28 @@ function filesUnder(dir) {
   );
 }
 
-function lineCounts(dir) {
-  const counts = new Map();
-  for (const file of filesUnder(dir)) {
-    if (file.endsWith('.map')) continue;
-    for (const line of readFileSync(file, 'utf8').split('\n')) {
-      const key = line.trimEnd().replace(CHUNK_NAME, 'chunk-X');
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-  }
-  return counts;
+function fingerprints(dir) {
+  return new Map(
+    filesUnder(dir).map((file) => [relative(dir, file), createHash('sha256').update(readFileSync(file)).digest('hex')]),
+  );
 }
 
 function difference(before, after) {
   const lines = [];
-  for (const key of new Set([...before.keys(), ...after.keys()])) {
-    const delta = (after.get(key) ?? 0) - (before.get(key) ?? 0);
-    if (delta !== 0) lines.push(`${delta > 0 ? '+' : '-'}${Math.abs(delta)}  ${key.slice(0, 160)}`);
+  for (const file of [...new Set([...before.keys(), ...after.keys()])].sort()) {
+    if (!after.has(file)) lines.push(`stale    ${file}`);
+    else if (!before.has(file)) lines.push(`missing  ${file}`);
+    else if (before.get(file) !== after.get(file)) lines.push(`differs  ${file}`);
   }
   return lines;
 }
 
-const committed = PACKAGES.map(({ dist }) => lineCounts(dist));
+const committed = PACKAGES.map(({ dist }) => fingerprints(dist));
 for (const { filter } of PACKAGES) execFileSync('pnpm', ['--filter', filter, 'build'], { stdio: 'inherit' });
 
 let drifted = false;
 PACKAGES.forEach(({ filter, dist }, index) => {
-  const lines = difference(committed[index], lineCounts(dist));
+  const lines = difference(committed[index], fingerprints(dist));
   if (lines.length === 0) return console.log(`${filter}: dist is the build of src`);
   drifted = true;
   console.error(`::error::${filter}: the committed dist is not the build of src. Run \`pnpm --filter ${filter} build\` and commit ${dist}.`);

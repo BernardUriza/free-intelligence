@@ -1,46 +1,13 @@
-import {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-} from "../chunk-4ZTFLRJI.js";
-import "../chunk-Q3QMY3NK.js";
-import "../chunk-EDRUAHZV.js";
-import "../chunk-HJ2CVNCV.js";
-export {
-  CollapsibleText,
-  CopyButton,
-  FI_MSG_ACTIONS_CLASS,
-  FI_MSG_BADGE_CLASS,
-  FI_MSG_FOOTER_CLASS,
-  MessageAuthorHeader,
-  MessageBubble,
-  MessageContent,
-  MessageImages,
-  MessageList,
-  MessageModelBadge,
-  MessageReactions,
-  defaultMessageBadge,
-  defaultMessageHeader,
-  ensureMessageActionsStyle,
-  markdownStyles,
-  messageStyles,
-  normalizeStreamedMarkdown,
-  useMessageActionsStyle
-};
-//# sourceMappingURL=index.js.map
+import { markdownStyles, messageStyles } from "./styles.js";
+import { MessageContent } from "./MessageContent.js";
+import { normalizeStreamedMarkdown } from "./normalizeStreamedMarkdown.js";
+import { CopyButton } from "./CopyButton.js";
+import { MessageBubble } from "./MessageBubble.js";
+import { FI_MSG_ACTIONS_CLASS, FI_MSG_BADGE_CLASS, FI_MSG_FOOTER_CLASS, ensureMessageActionsStyle, useMessageActionsStyle } from "./messageActionsStyle.js";
+import { MessageImages } from "./MessageImages.js";
+import { MessageReactions } from "./MessageReactions.js";
+import { MessageAuthorHeader, defaultMessageHeader } from "./MessageAuthorHeader.js";
+import { MessageModelBadge, defaultMessageBadge } from "./MessageModelBadge.js";
+import { CollapsibleText } from "./CollapsibleText.js";
+import { MessageList } from "./MessageList.js";
+export { CollapsibleText, CopyButton, FI_MSG_ACTIONS_CLASS, FI_MSG_BADGE_CLASS, FI_MSG_FOOTER_CLASS, MessageAuthorHeader, MessageBubble, MessageContent, MessageImages, MessageList, MessageModelBadge, MessageReactions, defaultMessageBadge, defaultMessageHeader, ensureMessageActionsStyle, markdownStyles, messageStyles, normalizeStreamedMarkdown, useMessageActionsStyle };
