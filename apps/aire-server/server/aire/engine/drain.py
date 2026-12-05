@@ -11,6 +11,7 @@ from typing import Any
 
 from .billing import _usage, turn_cost, turn_tokens  # noqa: F401 — re-exported for the door and the ledger
 from .contract import ToolCall, TurnResult
+from .deadline import bounded
 from .deltas import LiveText
 
 
@@ -114,7 +115,7 @@ def _on_result(message: Any, st: _State) -> None:
 async def drain(client: Any) -> AsyncIterator[dict[str, Any]]:
     """Drains the SDK's response and emits {"type": ...} events as they happen."""
     st = _State()
-    async for message in client.receive_response():
+    async for message in bounded(client.receive_response()):
         kind = type(message).__name__
         content = getattr(message, "content", None)
         if kind == "StreamEvent":

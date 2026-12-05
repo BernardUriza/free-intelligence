@@ -14,11 +14,13 @@ an active session rides the cheap `cache_read` instead of re-caching cold."""
 
 import asyncio
 import os
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 from .contract import SlotBusy
+from .deadline import spawn
 
 # 2, not 8: 129 MB/client on a 458 MB box. POOL_IDLE_S≈55min aligns with the 1h
 # prompt cache so a warm client is not evicted while its paid cache is still live.
@@ -37,6 +39,7 @@ class Pool:
         # One permit per RAM slot: at most POOL_MAX turns run at once, so at most
         # POOL_MAX live clients (#9 — a 3rd device queues, it does not OOM the box).
         self.slots = asyncio.Semaphore(POOL_MAX)
+        self.flying: dict[object, float] = {}  # one entry per turn holding a slot → when it took it
 
     @asynccontextmanager
     async def slot(self) -> AsyncIterator[None]:
@@ -46,10 +49,23 @@ class Pool:
             await asyncio.wait_for(self.slots.acquire(), timeout=SLOT_WAIT_S)
         except asyncio.TimeoutError as exc:
             raise SlotBusy(f"all {POOL_MAX} slots busy for >{SLOT_WAIT_S:.0f}s") from exc
+        turn = object()
+        self.flying[turn] = time.monotonic()
         try:
             yield
         finally:
+            self.flying.pop(turn, None)
             self.slots.release()
+
+    def oldest_s(self) -> int:
+        """How long the longest-running turn has held its slot; 0 when idle."""
+        return round(time.monotonic() - min(self.flying.values())) if self.flying else 0
+
+    async def admit(self, key: str, client: Any) -> None:
+        """Start `client` and hold it. It joins the pool only once its process
+        answered, so a spawn that stalls leaves nothing behind to reuse."""
+        await spawn(client)
+        self.clients[key] = client
 
     async def make_space(self) -> None:
         """Close the LRU idle client so a NEW one fits under POOL_MAX. The slot

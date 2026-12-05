@@ -260,6 +260,18 @@ memory. To contradict anything here, verify it first the same way.
   `metered=false`, a fallback turn a real one. `/health` reports
   `credential_failover_<provider>` for each provider the box arms.
 
+- **A turn has two clocks, and a turn that leaves dirty takes its client with it**
+  (2026-12-05, `engine/deadline.py`). Silence, never duration: `bounded` gives the
+  backend `AIRE_TURN_IDLE_S` (900) between two messages, so a book that runs an
+  hour is untouched and a hung `claude` or `codex` process ends as a real
+  `turn_stalled` error instead of holding its session lock and one of the two RAM
+  slots until the next restart. Birth gets `AIRE_SPAWN_TIMEOUT_S` (120), because
+  the client spawns under the pool's guard. Any turn that exits between `query`
+  and its result (a stall, an exception, a caller that hung up) retires its
+  client under a cancel shield: the pool is a cache, and a client still speaking
+  the previous turn would hand that answer to the next one. The gated `/health`
+  reports `slots_busy` and `oldest_turn_s`.
+
 ## Discarded routes (don't re-propose them)
 
 - **Ephemeral VM with SSH** (the original `air-lite`): the Agent SDK reinvented with

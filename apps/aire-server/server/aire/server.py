@@ -86,6 +86,8 @@ async def _alive(detail: dict) -> dict:
         # for 2.5 days on 2026-09-15 — costwatch alarms on it.
         detail["credentials_cooling"] = engine.rotor.cooling_names()
         detail["credentials_all_dry"] = engine.rotor.all_dry()
+        detail["slots_busy"] = len(engine.pool.flying)
+        detail["oldest_turn_s"] = engine.pool.oldest_s()
     return {"status": "ok", "memory": "postgres", "modes": list(MODES), **detail}
 
 

@@ -15,6 +15,7 @@ from ..agent_sdk import backend_for
 from . import attachment_budget, lanes
 from .contract import BudgetExceeded, TurnSpec
 from .credentials import Slot, limit_hit
+from .deadline import TurnStalled, shielded, stalled_event
 from .drain import drain, turn_cost, turn_tokens
 from .vision import send_turn
 
@@ -106,6 +107,7 @@ async def _serve(engine: Any, project: str, session: str, prompt: str,
     if (refusal := await _weigh_under_lock(engine, project, session, attachments)) is not None:
         yield refusal
         return
+    state["dirty"] = True
     await send_turn(client, prompt, attachments)
     async for event in drain(client):
         if event.get("type") == "result":
@@ -117,6 +119,7 @@ async def _serve(engine: Any, project: str, session: str, prompt: str,
                 state["notice"] = notice
                 continue
         yield event
+    state["dirty"] = False
     if state["spent"]:
         yield engine.ledger.cut_event()
 
@@ -128,16 +131,20 @@ async def _attempt(engine: Any, project: str, session: str, prompt: str,
     # A pooled client binds mode/tools/model at birth; a turn that asks for a
     # different shape must not be answered by the old one in silence (#38).
     await engine._rebind(project, session, spec)
-    client, lock = await engine._client_for(project, session, spec, slot)
-    born_with = engine.slot_of.get(key, slot)
-    state: dict[str, Any] = {"spent": False, "notice": None}
+    state: dict[str, Any] = {"spent": False, "notice": None, "dirty": False}
+    born_with = slot
     try:
+        client, lock = await engine._client_for(project, session, spec, slot)
+        born_with = engine.slot_of.get(key, slot)
         async with lock:
             async for event in _serve(engine, project, session, prompt, attachments, client, born_with, state):
                 yield event
+    except TurnStalled as exc:
+        state["dirty"] = True
+        yield stalled_event(exc)
     finally:
-        if state["spent"] or state["notice"] is not None:
-            await engine._retire(project, session)
+        if state["spent"] or state["dirty"] or state["notice"] is not None:
+            await shielded(engine._retire(project, session))
     if state["notice"] is not None:
         engine.rotor.burn(born_with.name, state["notice"])
         yield _ROTATE
