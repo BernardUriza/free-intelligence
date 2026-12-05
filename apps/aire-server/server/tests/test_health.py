@@ -23,6 +23,9 @@ def client(monkeypatch):
     import aire.bearer
 
     monkeypatch.setattr(aire.bearer, "ACCEPTED_TOKENS", (TOKEN,))
+    # The test client runs each request on a new event loop, and an engine left by an
+    # earlier request holds a pool bound to a dead one: /health then answers degraded.
+    monkeypatch.setattr("aire.deps._engine", None)
     from aire.server import app
 
     return TestClient(app, raise_server_exceptions=False)
