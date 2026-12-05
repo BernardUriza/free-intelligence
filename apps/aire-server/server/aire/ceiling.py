@@ -11,9 +11,7 @@ stays as it is: only the limit moves.
 
 from __future__ import annotations
 
-import hmac
 import math
-import os
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -21,13 +19,6 @@ from fastapi.responses import JSONResponse
 from . import bearer, db, tokens
 
 router = APIRouter(prefix="/access")
-
-
-def _is_owner(presented: str) -> bool:
-    owner = os.environ.get("AIRE_AUTH_TOKEN", "")
-    if not owner:
-        return False
-    return hmac.compare_digest(presented.encode("utf-8"), owner.encode("utf-8"))
 
 
 def _budget(raw: object) -> float | None:
@@ -54,7 +45,7 @@ async def _move(nickname: str, budget_usd: float) -> tokens.Holder | None:
 
 @router.post("/ceiling")
 async def set_ceiling(request: Request) -> JSONResponse:
-    if not _is_owner(bearer.presented_token(request)):
+    if not bearer.is_owner(bearer.presented_token(request)):
         return JSONResponse({"detail": "the ceiling answers to the owner only"}, status_code=401)
     body = await request.json()
     nickname = str(body.get("nickname", "")).strip()[:80]

@@ -294,6 +294,14 @@ memory. To contradict anything here, verify it first the same way.
   after the result. `LIMIT_PHRASE` stays as the fallback. Not yet observed
   live: which label each real limit carries.
 
+- **Armed is not alive** (2026-12-05, `aire/probe.py`). `/health` lists the rotor
+  slots whose env var is set; `POST /credentials/probe` (owner token only) asks
+  each one of its provider and answers `alive`, `limited` (429, a pool that
+  refills), `dead`, `unreachable` or `unprobed`. A Claude slot sends a one-token
+  message, since a key with no credit only fails there; a Codex key lists
+  models; a Codex plan seat has no cheap HTTP probe and says so. It reports and
+  never moves the rotor. Costwatch runs it nightly and goes red on any `dead`.
+
 ## Discarded routes (don't re-propose them)
 
 - **Ephemeral VM with SSH** (the original `air-lite`): the Agent SDK reinvented with

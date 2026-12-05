@@ -259,6 +259,17 @@ jobs:
             FAIL=1
           fi
 
+          # Armed is not alive: each slot is asked of its provider (aire/probe.py), because a
+          # revoked backup reads "armed" until the night the primary burns and rotates onto it.
+          PROBE="$(curl -sS -m 120 -X POST -H "Authorization: Bearer ${AIRE_AUTH_TOKEN}" \
+                     http://127.0.0.1:8088/credentials/probe || true)"
+          echo "credential probe: $(echo "$PROBE" | jq -c '[.slots[] | {slot, state, status, kind}]' 2>/dev/null || echo unreadable)"
+          DEAD="$(echo "$PROBE" | jq -c '.dead // "unreadable"' 2>/dev/null || echo '"unreadable"')"
+          if [[ "$DEAD" != "[]" ]]; then
+            echo "::error::armed credentials that do not answer: ${DEAD} — the chain would rotate onto nothing"
+            FAIL=1
+          fi
+
           exit "$FAIL"
           REMOTE
 

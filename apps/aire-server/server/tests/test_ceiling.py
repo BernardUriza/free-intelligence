@@ -120,9 +120,9 @@ def test_the_owner_moves_the_ceiling_and_the_spend_survives(gate, wired):
 def test_is_owner_compares_the_whole_token():
     os.environ["AIRE_AUTH_TOKEN"] = "abcdef"
     try:
-        assert ceiling._is_owner("abcdef")
-        assert not ceiling._is_owner("abcde")
-        assert not ceiling._is_owner("abcdefg")
-        assert not ceiling._is_owner("")
+        assert bearer.is_owner("abcdef")
+        assert not bearer.is_owner("abcde")
+        assert not bearer.is_owner("abcdefg")
+        assert not bearer.is_owner("")
     finally:
         os.environ.pop("AIRE_AUTH_TOKEN")
