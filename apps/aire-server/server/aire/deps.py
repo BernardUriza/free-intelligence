@@ -5,9 +5,12 @@ rebuilds on the next call (the store is the truth, the pool a cache)."""
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import os
 
 from .engine import Engine
+from .listen.applog import _now, append
 from .store import create_postgres_session_store
 
 
@@ -26,6 +29,7 @@ def dsn() -> str:
 
 
 _engine: Engine | None = None
+CLOSE_S = 15.0
 
 
 async def get_engine() -> Engine:
@@ -40,3 +44,29 @@ def drop_engine() -> None:
     request rebuild it against the database once it's back up."""
     global _engine
     _engine = None
+
+
+def _say(line: str) -> None:
+    print(line, flush=True)
+    with contextlib.suppress(OSError):
+        append(line)
+
+
+async def shut_down() -> None:
+    """The daemon is stopping. Name every turn the stop is about to cut, then
+    close the pool so each client's last transcript entries reach the store.
+
+    A background turn has no caller left to notice: after the restart its
+    status reads `running: false`, which is also what a finished turn reads.
+    The line in the log is the only thing that tells the two apart."""
+    global _engine
+    engine, _engine = _engine, None
+    if engine is None:
+        return
+    for key in engine.detached.in_flight():
+        _say(f"{_now()} - TURN-CUT {key} background turn cut by a daemon stop")
+    if engine.pool.flying:
+        _say(f"{_now()} - STOP with {len(engine.pool.flying)} turns in flight")
+    with contextlib.suppress(Exception):
+        async with asyncio.timeout(CLOSE_S):
+            await engine.aclose()
