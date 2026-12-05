@@ -6,7 +6,7 @@ export default defineConfig({
   format: 'esm',
   unbundle: true,
   platform: 'neutral',
-  dts: true,
+  dts: { typecheck: true, tsc: { eager: true } },
   sourcemap: true,
   clean: true,
 });

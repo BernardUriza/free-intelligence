@@ -116,13 +116,22 @@ describe('the dist ships each module once, with its client boundary', () => {
     expect(owners.map(({ file }) => file.replace(ROOT, ''))).toHaveLength(1);
   });
 
+  const isClient = (srcPath: string) =>
+    /^\s*['"]use client['"]/.test(readFileSync(join(ROOT, srcPath), 'utf8').replace(/^\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/g, ''));
+
   it("every dist file that carries a 'use client' module opens with the directive", () => {
-    const isClient = (srcPath: string) =>
-      /^\s*['"]use client['"]/.test(readFileSync(join(ROOT, srcPath), 'utf8').replace(/^\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/g, ''));
     const missing = dist()
       .filter(({ code }) => [...code.matchAll(/^\/\/ (src\/\S+\.tsx?)$/gm)].some(([, src = '']) => isClient(src)))
       .filter(({ code }) => !/^['"]use client['"]/.test(code))
       .map(({ file }) => file.replace(ROOT, ''));
     expect(missing).toEqual([]);
+  });
+
+  it("no dist file carries 'use client' unless its source module does", () => {
+    const overmarked = dist()
+      .filter(({ code }) => /^['"]use client['"]/.test(code))
+      .filter(({ code }) => ![...code.matchAll(/^\/\/ (src\/\S+\.tsx?)$/gm)].some(([, src = '']) => isClient(src)))
+      .map(({ file }) => file.replace(ROOT, ''));
+    expect(overmarked).toEqual([]);
   });
 });
