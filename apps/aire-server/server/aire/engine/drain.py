@@ -13,6 +13,7 @@ from .billing import _usage, turn_cost, turn_tokens  # noqa: F401 — re-exporte
 from .contract import ToolCall, TurnResult
 from .deadline import bounded
 from .deltas import LiveText
+from .envelope import Envelope
 
 
 @dataclass
@@ -30,6 +31,7 @@ class _State:
     start_ts: dict[str, float] = field(default_factory=dict)
     answer_from: int = 0  #: index into `parts` where the answer starts (see contract.TurnResult)
     live: LiveText = field(default_factory=LiveText)
+    envelope: Envelope = field(default_factory=Envelope)
 
 
 def _tokens_spent(usage: dict[str, Any] | None) -> bool:
@@ -116,6 +118,8 @@ async def drain(client: Any) -> AsyncIterator[dict[str, Any]]:
     """Drains the SDK's response and emits {"type": ...} events as they happen."""
     st = _State()
     async for message in bounded(client.receive_response()):
+        if st.envelope.took(message):
+            continue
         kind = type(message).__name__
         content = getattr(message, "content", None)
         if kind == "StreamEvent":
@@ -135,4 +139,5 @@ async def drain(client: Any) -> AsyncIterator[dict[str, Any]]:
            "result": TurnResult(text="".join(st.parts), usage=st.usage,
                                 answer="".join(st.parts[st.answer_from:]),
                                 session_id=st.session_id, tool_calls=tuple(st.tools),
-                                model=st.model, subtype=st.subtype, error=st.error)}
+                                model=st.model, subtype=st.subtype,
+                                error=st.error or st.envelope.said, fault=st.envelope.fault())}

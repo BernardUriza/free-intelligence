@@ -109,6 +109,7 @@ class TurnResult:
     """What a failed turn SAID (Codex's `turn.failed` message, #53) — never
     painted as text, because an error is not the persona's reply, but carried so
     the rotor can read a usage limit in it and a consumer can read why."""
+    fault: dict[str, Any] | None = None  # the provider's own label for a failure (engine/envelope.py)
 
 
 @dataclass(frozen=True)
