@@ -30,7 +30,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import (access, arming, artifacts, ceiling, chat_door, corpus, corpus_door, corpus_versions,
-               document_door, door, gateway, init_project, messages, openai_gateway, spend, tokens)
+               document_door, door, gateway, init_project, messages, openai_gateway, probe, spend, tokens)
 from .bearer import accepted, presented_token
 from .deps import drop_engine, get_engine, shut_down
 from .engine import MODES
@@ -130,3 +130,4 @@ app.include_router(document_door.router)  # #55 — a document back whole, and i
 app.include_router(chat_door.router)   # #55 — a project's chats, as turns, for the agent on it
 app.include_router(access.router)     # #32 — a stranger asks to be let in; Bernard's inbox decides
 app.include_router(ceiling.router)    # #51 — the owner moves one key's ceiling without re-minting it
+app.include_router(probe.router)      # the owner asks each provider whether an armed credential is alive

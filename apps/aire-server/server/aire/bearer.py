@@ -49,3 +49,12 @@ def accepted(presented: str) -> bool:
     for token in ACCEPTED_TOKENS:  # check every token — no short-circuit timing leak
         ok |= hmac.compare_digest(presented.encode("utf-8"), token.encode("utf-8"))
     return ok
+
+
+def is_owner(presented: str) -> bool:
+    """Bernard's own token and no other door token: the routes that move money
+    or read which credentials are alive answer to exactly one credential."""
+    owner = os.environ.get("AIRE_AUTH_TOKEN", "")
+    if not owner:
+        return False
+    return hmac.compare_digest(presented.encode("utf-8"), owner.encode("utf-8"))
