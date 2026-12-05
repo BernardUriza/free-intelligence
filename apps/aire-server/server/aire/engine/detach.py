@@ -44,6 +44,10 @@ class Detached:
         task = self._tasks.get(key)
         return task is not None and not task.done()
 
+    def in_flight(self) -> list[str]:
+        """The sessions whose background turn is still running, by name."""
+        return sorted(key for key in self._tasks if self.running(key))
+
     def launch(self, key: str, make_coro: Callable[[], Awaitable[Any]]) -> None:
         if self.running(key):
             raise RuntimeError(f"a turn is already running on {key}")

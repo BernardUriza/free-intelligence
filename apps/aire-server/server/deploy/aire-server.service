@@ -42,7 +42,10 @@ EnvironmentFile=-/etc/aire/env
 MemoryHigh=200M
 MemoryMax=280M
 OOMScoreAdjust=200
-ExecStart=/opt/aire/.venv/bin/uvicorn aire.server:app --host 127.0.0.1 --port 8088
+# Without the flag uvicorn waits on an open stream forever and systemd's SIGKILL skips
+# the app's shutdown (`deps.shut_down`), which names the turns a stop cuts.
+ExecStart=/opt/aire/.venv/bin/uvicorn aire.server:app --host 127.0.0.1 --port 8088 --timeout-graceful-shutdown 20
+TimeoutStopSec=60
 Restart=always
 RestartSec=2
 

@@ -32,7 +32,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from . import (access, arming, artifacts, ceiling, chat_door, corpus, corpus_door, corpus_versions,
                document_door, door, gateway, init_project, messages, openai_gateway, spend, tokens)
 from .bearer import accepted, presented_token
-from .deps import drop_engine, get_engine
+from .deps import drop_engine, get_engine, shut_down
 from .engine import MODES
 
 
@@ -58,6 +58,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     except Exception as exc:  # noqa: BLE001 — a corpus-less door still answers
         print(f"corpus store unavailable at startup: {exc!r}", flush=True)
     yield
+    await shut_down()
 
 
 app = FastAPI(

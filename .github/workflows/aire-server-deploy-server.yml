@@ -117,6 +117,7 @@ jobs:
           install -m 644 server/deploy/logrotate-aire /etc/logrotate.d/aire
           install -m 644 server/deploy/Caddyfile /etc/caddy/Caddyfile
           systemctl daemon-reload
+          bash server/scripts/drain.sh
           systemctl enable --now aire-server aire-nickname >/dev/null 2>&1 || true
           systemctl restart aire-listener aire-server aire-nickname
           systemctl reload caddy || systemctl restart caddy

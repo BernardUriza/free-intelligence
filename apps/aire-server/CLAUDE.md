@@ -272,6 +272,15 @@ memory. To contradict anything here, verify it first the same way.
   the previous turn would hand that answer to the next one. The gated `/health`
   reports `slots_busy` and `oldest_turn_s`.
 
+- **A deploy waits for the turns in flight, and a stop names the ones it cuts**
+  (2026-12-05). `scripts/drain.sh` runs on the box before the restart and polls
+  `slots_busy` for up to `AIRE_DRAIN_WAIT_S` (180). The unit stops with
+  `--timeout-graceful-shutdown 20` so the app's shutdown actually runs
+  (`deps.shut_down`): it appends `TURN-CUT <project>/<session>` for every
+  background turn still running and closes the pool so each client flushes its
+  transcript. A background turn's `status` reads `running: false` after a
+  restart whether it finished or was cut; the log line is what tells them apart.
+
 ## Discarded routes (don't re-propose them)
 
 - **Ephemeral VM with SSH** (the original `air-lite`): the Agent SDK reinvented with
