@@ -50,6 +50,16 @@ describe('admin-kit controls', () => {
     expect(onDismiss).toHaveBeenCalledTimes(2);
   });
 
+  it('Escape calls the onDismiss of the latest render, though the listener was registered once', () => {
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { rerender } = render(<AdminSheet onDismiss={first} labelledBy="t" header={<h2 id="t">Hola</h2>}>cuerpo</AdminSheet>);
+    rerender(<AdminSheet onDismiss={latest} labelledBy="t" header={<h2 id="t">Hola</h2>}>cuerpo</AdminSheet>);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(latest).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
   it('Escape dismisses only the sheet on top of the stack', () => {
     const under = vi.fn();
     const over = vi.fn();

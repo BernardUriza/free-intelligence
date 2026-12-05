@@ -22,7 +22,9 @@ export default defineConfig({
   format: 'esm',
   unbundle: true,
   platform: 'neutral',
-  dts: true,
+  dts: { typecheck: true, tsc: { eager: true } },
   sourcemap: true,
   clean: true,
+  // Rolldown warns about every 'use client' whatever the output mode; packageContract.test.ts asserts the directive instead.
+  checks: { moduleLevelDirective: false },
 });
