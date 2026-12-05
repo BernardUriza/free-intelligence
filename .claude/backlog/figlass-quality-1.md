@@ -1,12 +1,12 @@
 # FIGLASS-QUALITY-1 — lo que la investigación de calidad encontró en fi-glass, y lo que entró
 
-Status: **Done** 2026-12-04 — los cinco pasos en main; lo que quedó fuera espera decisión de Bernard
+Status: **Done** 2026-12-04 — los seis pasos en main; lo que quedó fuera espera decisión de Bernard
 Proposed: 2026-12-04 by Bernard («¿cómo mejorar más el código de fi-glass en particular?»)
 
 ## Qué es
 
 Cuatro investigaciones con fuentes oficiales más mediciones locales (2026-12-04) dieron cinco arreglos
-concretos para `apps/packages/fi-glass`. Cada uno fue su propio PR, con el `dist/` reconstruido.
+concretos, y una ronda de modernización después sumó el sexto, para `apps/packages/fi-glass`. Cada uno fue su propio PR, con el `dist/` reconstruido.
 
 ## Entregado
 
@@ -17,6 +17,7 @@ concretos para `apps/packages/fi-glass`. Cada uno fue su propio PR, con el `dist
 | publint + attw | `scripts/check-packages.sh` sobre los tarballs de core y fi-glass, en el PR gate; `tailwind.d.cts` | #766 |
 | El composer no deja una actualización por tecla | `AutoResizeTextarea` guardaba sus filas en estado desde un efecto; más de 50 teclas en una tarea lanzaban React #185. Medido en app.og118.ai con `36c43a4`: 120 eventos, 120 caracteres, cero errores | #773 |
 | tsconfig estricto | `noUncheckedIndexedAccess`, `noImplicitOverride`, `noUnusedLocals`: 104 errores a cero sin `!` ni casts nuevos | #774 |
+| ES2023 y menos supresiones | `target` ES2022 y `lib` ES2023 (`.at(-1)`, `toSorted`); `recordrtc` con tipos y un solo cargador en vez de tres `any`; tres `exhaustive-deps` menos arreglando la causa; `useResonanceCallLoop` llamaba al `onEvent` del montaje y no al del último render | #775 |
 
 El reducer puro de `useAgentConversation` ya existía: el hook usa `applyConversationEvent` de core desde
 2026-10-19. Ese paso del plan no pedía trabajo.
@@ -32,10 +33,12 @@ El reducer puro de `useAgentConversation` ya existía: el hook usa `applyConvers
 - **`useConversationLibrary` a un reducer.** Ocho hallazgos del lint salieron de ahí; ya están arreglados uno
   por uno, la reescritura no se hizo.
 - **`@layer fi-glass`.** Se reevalúa cuando og118 pase a Tailwind v4.
+- **Piso de React 19.** Quitar los tres `forwardRef` y usar `useEffectEvent` pide `react >=19.2` como peer.
+  fi-glass 1.17.0 está en npm con `react >=18`, así que es un 2.0.0.
 
 ## La decisión que es de Bernard
 
-Si alguno de los seis puntos de arriba se vuelve tarjeta propia. Los dos primeros son los que más cambian:
+Si alguno de los siete puntos de arriba se vuelve tarjeta propia. Los dos primeros son los que más cambian:
 el CSS en archivos toca a todo consumidor, y tsdown toca el build de los dos paquetes publicados.
 
 ## Status / next step
