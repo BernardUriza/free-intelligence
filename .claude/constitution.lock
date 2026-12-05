@@ -13,7 +13,7 @@ tree = "sha256:fc3c3e7ad8d74a26bf4f8be22ca0d5e33cdc295f7616959dc4e352590d174e49"
 id = "free-intelligence"
 surfaces = ["CLAUDE.md", ".claude/CLAUDE.md", ".claude/rules/**", ".claude/overrides/**"]
 imports = []
-surfaces_tree = "sha256:47faff52110910d0b80debc6c0ed6f85f1fd69bd0301bfaf8413882e1e6f4b3e"
+surfaces_tree = "sha256:c72b681a703b865e91a9509ab462f912ff5b9da5f834bd264d1f69680d95c34f"
 
 [hooks]
 entries = [
@@ -43,7 +43,7 @@ tree = "sha256:744a7d6e4c8536fbd0aa1330d5f01d7474a8169c5427b4926587aea6313ec689"
 rules = true
 
 [lock]
-canonical_sha256 = "4abe3090de6ff6eb576783e0522c6fe22658226843e0fa8c34ade1038548f9e6"
+canonical_sha256 = "95f6edc30f86298ea1d0a00f3cacf857d64fc4924e2c091942348f5de3e169d3"
 
 [[overlay]]
 id = "bernard"
