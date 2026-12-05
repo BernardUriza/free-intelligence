@@ -1,5 +1,6 @@
 fastapi
 httpx
+anyio
 uvicorn[standard]
 sse-starlette
 claude-agent-sdk

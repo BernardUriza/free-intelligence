@@ -75,3 +75,11 @@ def test_the_report_carries_no_secret_value(client):
     finally:
         del os.environ["AIRE_VERB_TOKEN"]
     assert "s3cr3t-verb-token" not in raw and TOKEN not in raw
+
+
+def test_the_owner_sees_how_many_slots_are_busy_and_for_how_long(client):
+    """A wedged turn held a slot with /health green. The flight list is what
+    lets a watchdog tell a busy engine from a stuck one."""
+    body = client.get("/health", headers={"authorization": f"Bearer {TOKEN}"}).json()
+    assert body["slots_busy"] == 0 and body["oldest_turn_s"] == 0
+    assert "slots_busy" not in client.get("/health").json()

@@ -67,8 +67,7 @@ class Engine:
                               await self.has_session(project, session, spec.provider),
                               slot.env if slot else None, slot.metered if slot else True)
                 client = SDKClient(spec.provider, options=build_options(birth))
-                await client.__aenter__()
-                self.pool.clients[key] = client
+                await self.pool.admit(key, client)
                 self.spec_of[key] = spec  # the shape it was born with (#38)
                 if slot is not None:
                     self.slot_of[key] = slot
