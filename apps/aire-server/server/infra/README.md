@@ -64,6 +64,22 @@ cat ~/.ssh/aire_vm | gh secret set AIRE_VM_SSH_KEY -R BernardUriza/aire-server
 While `AIRE_VM_HOST` is missing the deploy workflow skips green; once set, every
 push to `main` that touches the code redeploys on its own. **Never deploy by hand.**
 
+## Rotating one failover credential
+
+A re-provision rewrites every line of `/etc/aire/env` from one laptop's files. To
+replace only the backup OAuth or the metered fallback, save the new value in its
+`~/.secrets/` file first (so the next provision restores it), then:
+
+```bash
+grep '^CLAUDE_CODE_OAUTH_TOKEN_BACKUP=' ~/.secrets/aire-claude-oauth-backup.txt | cut -d= -f2- | tr -d '\n' \
+  | gh secret set AIRE_ENV_CLAUDE_CODE_OAUTH_TOKEN_BACKUP -R BernardUriza/free-intelligence
+gh workflow run aire-server-credential.yml -f name=CLAUDE_CODE_OAUTH_TOKEN_BACKUP
+```
+
+The run replaces that one line (`scripts/set_env.sh`), waits for turns in flight,
+restarts the engine and probes the slot. A slot that does not answer `alive` puts
+the previous file back and fails the run.
+
 ## Watch it work
 
 ```bash
