@@ -32,8 +32,8 @@ kept honest, a status flipped the day it changes.
 | [57](57-the-memory-depends-on-one-azure-invoice.md) | The memory depends on one Azure invoice | Proposed 2026-12-05 |
 | [58](58-every-unit-runs-as-root.md) | Every unit runs as root | Proposed 2026-12-05 |
 | [59](59-a-token-is-not-bound-to-a-project.md) | A token is not bound to a project | Proposed 2026-12-05 |
-| [60](60-the-claude-chain-has-one-live-credential.md) | The Claude chain has one live credential | **In progress 2026-12-05**: new bernardurizadev seat minted and alive in `~/.secrets`; not installed on the box yet (needs a provisioning run); metered fallback still 400 |
 | [61](61-the-box-is-67-sdk-releases-behind.md) | The box is 67 SDK releases behind, and only the direct dependencies are pinned | Proposed 2026-12-05; direct pins shipped in PR #783 |
+| [62](62-the-metered-claude-fallback-has-no-credit.md) | The metered Claude fallback has no credit | Proposed 2026-12-07; split from #60, costwatch stays red on it until credit or disarm |
 
 ## Closed
 
@@ -64,6 +64,7 @@ kept honest, a status flipped the day it changes.
 | [47](47-only-the-model-can-write-a-corpus.md) | Only the model could write a corpus — the door the upload was missing | Done 2026-08-24 |
 | [48](48-remote-tools.md) | Remote tools — the caller's own HTTP MCP | Done 2026-08-28 (E2E receipt: Insult via mcp_http); file corrected 2026-09-01 |
 | [49](49-a-second-provider-behind-the-frontier.md) | A second provider behind the frontier (Qwen Code), chosen per turn | In progress — ACP backend shipped 2026-09-17 (one adapter for 40+ agents, mirror `aire_agent_log`, E2E on the Mac via `claude-code-acp`); founding consumer waits for the NUC |
+| [60](60-the-claude-chain-has-one-live-credential.md) | The Claude chain has one live credential | **Done 2026-12-07**: bernardurizadev seat installed by the `aire-server-credential` workflow (PR #789), probe answers `alive` for primary and backup |
 
 ## Before #19
 

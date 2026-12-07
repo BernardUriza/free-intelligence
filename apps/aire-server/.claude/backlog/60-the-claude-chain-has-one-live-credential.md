@@ -1,6 +1,6 @@
 # The Claude chain has one live credential
 
-Status: **In progress** — the new seat exists and answers; it is not on the box yet
+Status: **Done** 2026-12-07 — the backup seat is on the box and answers; the metered fallback moved to #62
 Proposed: 2026-12-05 by Claude (the first run of `POST /credentials/probe`)
 
 ## What it is
@@ -60,3 +60,10 @@ Open: the box. `/etc/aire/env` still holds the revoked token until a
 provisioning run installs the new one, and that run needs Bernard's SSH door.
 This closes when `POST /credentials/probe` answers `alive` for
 `claude/oauth/backup`. The metered fallback (decision 2) is untouched.
+
+2026-12-07 17:06 UTC: installed without a hand on the box. PR #789 added
+`scripts/set_env.sh` and the `aire-server-credential` workflow; run 47874665653
+replaced the one line, found no turn in flight, restarted the engine and probed:
+`claude/oauth/primary` alive 200, `claude/oauth/backup` alive 200,
+`claude/apikey/fallback` dead 400. Decision 3 is answered by that workflow and
+decision 2 is card [#62](62-the-metered-claude-fallback-has-no-credit.md).
