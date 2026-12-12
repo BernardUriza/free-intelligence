@@ -77,13 +77,15 @@ def is_configured() -> bool:
     return bool(RUNNER_URL and RUNNER_TOKEN)
 
 
-def turn_job_id(session_uuid: str | None, user_text: str, history: list[dict] | None) -> str:
+def turn_job_id(session_uuid: str | None, user_text: str, history: list[dict] | None, images_seed: str = "") -> str:
     """The ticket id of THIS turn: the thread, its position and the text. A retry
     of the same send maps to the same job — the runner reuses the ticket instead
     of running the turn twice. Without a thread there is nothing to retry into."""
     if not session_uuid:
         return uuid.uuid4().hex
     seed = f"{session_uuid}\n{len(history or [])}\n{user_text}"
+    if images_seed:
+        seed = f"{seed}\n{images_seed}"
     return digest(seed)
 
 
@@ -253,7 +255,8 @@ def _deliver_when_done(task: asyncio.Task, deliver_late: LateDelivery, aclose: C
 
 
 def _payload(
-    *, persona_id: str, user_text: str, session_uuid: str | None, user_id: str | None, history, caller_tools=None
+    *, persona_id: str, user_text: str, session_uuid: str | None, user_id: str | None, history, caller_tools=None,
+    attachments: list[dict] | None = None, images_seed: str = "",
 ) -> dict:
     payload: dict = {
         # The engine's continuity key is channel_id (one long-lived SDK session
@@ -266,7 +269,7 @@ def _payload(
         # Which surface emitted `user_id`: the engine resolves (surface, id) to
         # its canonical principal before it reads memory (server-bot F2).
         "surface": "og118",
-        "job_id": turn_job_id(session_uuid, user_text, history),
+        "job_id": turn_job_id(session_uuid, user_text, history, images_seed),
     }
     if session_uuid:
         payload["session_uuid"] = session_uuid
@@ -291,6 +294,8 @@ def _payload(
     # og118's own remote MCP servers for this turn (the account's file store).
     if caller_tools:
         payload["caller_tools"] = [{"name": spec.name, "url": spec.url} for spec in caller_tools]
+    if attachments:
+        payload["attachments"] = attachments
     return payload
 
 
@@ -304,6 +309,8 @@ async def stream_external_turn(
     deliver_late: LateDelivery | None = None,
     live_wait_s: float = LIVE_WAIT_S,
     caller_tools: list | None = None,
+    attachments: list[dict] | None = None,
+    images_seed: str = "",
 ) -> AsyncIterator[dict]:
     """Run one turn on the external engine's ticket and yield og118 stream events.
 
@@ -326,7 +333,7 @@ async def stream_external_turn(
         client,
         _payload(
             persona_id=persona_id, user_text=user_text, session_uuid=session_uuid, user_id=user_id,
-            history=history, caller_tools=caller_tools,
+            history=history, caller_tools=caller_tools, attachments=attachments, images_seed=images_seed,
         ),
         headers,
     )

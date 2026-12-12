@@ -2,7 +2,8 @@
 document by reference (#50). A door that fetches what a caller names is an SSRF door, so
 every guard lives here, in this order:
 
-1. **Host allowlist** (`AIRE_IMAGE_HOSTS`, Discord's CDN by default), https only,
+1. **Host allowlist** (`AIRE_IMAGE_HOSTS`; by default Discord's CDN and og118's API, which serves
+   a chat's images by signed URL), https only,
    default port only. An off-list URL is refused before a DNS query leaves.
 2. **Resolve ONCE, check EVERY address, connect to the one checked.** An
    allowlist alone loses to DNS rebinding: the name resolves public when checked
@@ -25,8 +26,9 @@ from urllib.parse import urlsplit
 
 import httpx
 
+OG118_API_HOST = "og118-api.thankfulmoss-53b8b5c9.eastus2.azurecontainerapps.io"
 HOSTS = frozenset(h.strip().lower() for h in os.environ.get(
-    "AIRE_IMAGE_HOSTS", "cdn.discordapp.com,media.discordapp.net").split(",") if h.strip())
+    "AIRE_IMAGE_HOSTS", f"cdn.discordapp.com,media.discordapp.net,{OG118_API_HOST}").split(",") if h.strip())
 MAX_FETCH_BYTES = 10 * 1024 * 1024  # Discord's free upload cap; the shrink cuts it down after
 TOTAL_S = 15.0
 _TIMEOUT = httpx.Timeout(connect=5.0, read=10.0, write=5.0, pool=5.0)

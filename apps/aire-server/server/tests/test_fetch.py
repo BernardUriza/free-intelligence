@@ -103,3 +103,7 @@ async def test_a_hang_is_cut_by_the_total_timeout(monkeypatch):
         return ["162.159.130.233"]
     with pytest.raises(f.FetchRefused, match="timed out"):
         await f.fetch(URL, resolve=slow)
+
+
+def test_og118_api_serves_chat_images_and_is_on_the_default_allowlist():
+    assert f.check_url(f"https://{f.OG118_API_HOST}/chat-images/token") == f.OG118_API_HOST

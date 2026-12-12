@@ -98,7 +98,8 @@ def _external_client(monkeypatch, rag: _SpyRag):
     sent: dict = {}
 
     async def fake_external_turn(
-        *, persona_id, user_text, session_uuid, user_id, history=None, deliver_late=None, caller_tools=None
+        *, persona_id, user_text, session_uuid, user_id, history=None, deliver_late=None, caller_tools=None,
+        attachments=None, images_seed="",
     ):
         sent.update({"persona_id": persona_id, "user_text": user_text, "deliver_late": deliver_late})
         yield {"type": "text", "text": "ok"}
