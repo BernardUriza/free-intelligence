@@ -19,7 +19,9 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from fi_runner.auth import Principal
+from fi_core.text import digest
 from fi_runner.rag_store import RagStoreClient
+import chat_images
 import deps
 import detached_turn
 import push
@@ -62,6 +64,7 @@ class HistoryMessage(BaseModel):
 # Vision caps for a hostile or buggy client; the composer downscales, so a compliant one never hits them.
 # Anthropic's limit is 5 MB decoded; base64 inflates 4/3, hence the string cap.
 MAX_IMAGES_PER_MESSAGE = 4
+IMAGE_ONLY_TEXT = "[adjuntó solo imagen]"
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 _MAX_IMAGE_B64_CHARS = (MAX_IMAGE_BYTES * 4) // 3 + 4
 ALLOWED_IMAGE_MEDIA_TYPES = frozenset({"image/jpeg", "image/png", "image/webp", "image/gif"})
@@ -283,20 +286,25 @@ async def chat_stream(
                         "(recuperado por el sistema — fundamenta tu respuesta en él):\n"
                         f"{context_block}\n---\n{req.message}"
                     )
-            # The external-engine proxy is a text contract with no channel for images:
-            # refuse in-stream instead of answering without the picture.
+            # The engine takes images only by URL: without a public URL to serve them from, refuse rather than answer blind.
+            attachments: list[dict] | None = None
+            images_seed = ""
             if req.images:
-                yield _sse(
-                    {
-                        "type": "error",
-                        "message": (
-                            f"El elemento {element.display_name} corre en un motor externo "
-                            "y todavía no acepta imágenes. Quita la imagen o cambia de elemento."
-                        ),
-                    }
-                )
-                yield _sse({"type": "done"})
-                return
+                if not chat_images.available():
+                    yield _sse(
+                        {
+                            "type": "error",
+                            "message": (
+                                f"No puedo pasarle imágenes a {element.display_name}: el servidor no tiene "
+                                "URL pública configurada. Quita la imagen o avísale a Bernard."
+                            ),
+                        }
+                    )
+                    yield _sse({"type": "done"})
+                    return
+                attachments = chat_images.shelve([i.model_dump() for i in req.images])
+                images_seed = digest("\n".join(i.data for i in req.images))
+                outbound_text = outbound_text or IMAGE_ONLY_TEXT
             user_id = None if principal.is_legacy_bearer else principal.sub
             # The ticket proxy: the engine's tool_call frames arrive live from its event
             # log; the heartbeat covers the silences so the browser's 60s watchdog holds.
@@ -311,6 +319,8 @@ async def chat_stream(
                 history=history,
                 deliver_late=entregar_tarde,
                 caller_tools=files_tool_spec(principal.sub, req.session_id) if user_id else None,
+                attachments=attachments,
+                images_seed=images_seed,
             )
             if req.survive_disconnect and user_id and req.session_id:
                 turno_externo = detached_turn.surviving(

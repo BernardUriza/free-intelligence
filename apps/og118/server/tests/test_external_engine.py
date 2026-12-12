@@ -639,3 +639,14 @@ async def test_an_engine_that_predates_caller_tools_still_gets_the_turn(monkeypa
         assert await external_engine._submit(client, payload, {}) == "job-1"
     assert ["caller_tools" in body for body in seen] == [True, False]
 
+
+
+def test_payload_carries_the_image_blocks_and_keys_the_job_on_them() -> None:
+    block = {"type": "image", "source": {"type": "url", "url": "https://og118-api.example.io/chat-images/t"}}
+    common = {"persona_id": "insult", "user_text": "mira", "session_uuid": "c1", "user_id": "u1", "history": None}
+    with_image = external_engine._payload(**common, attachments=[block], images_seed="aaa")
+    other_image = external_engine._payload(**common, attachments=[block], images_seed="bbb")
+    text_only = external_engine._payload(**common)
+    assert with_image["attachments"] == [block]
+    assert "attachments" not in text_only
+    assert len({with_image["job_id"], other_image["job_id"], text_only["job_id"]}) == 3
