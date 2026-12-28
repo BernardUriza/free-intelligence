@@ -25,7 +25,8 @@ import contextlib
 import os
 from typing import Any, AsyncIterator
 
-CONNECT_TIMEOUT_S = int(os.environ.get("AIRE_DB_TIMEOUT", "10"))
+from .bounded_pool import open_pool
+
 POOL_MAX = int(os.environ.get("AIRE_DB_POOL_MAX", "4"))
 POOL_IDLE_S = float(os.environ.get("AIRE_DB_POOL_IDLE_S", "300"))
 
@@ -51,10 +52,8 @@ async def pool() -> Any:
         return _pool
     async with _lock:
         if _pool is None or _loop is not running:
-            import asyncpg
-
-            _pool = await asyncpg.create_pool(
-                dsn(), min_size=1, max_size=POOL_MAX, timeout=CONNECT_TIMEOUT_S,
+            _pool = await open_pool(
+                dsn(), min_size=1, max_size=POOL_MAX,
                 max_inactive_connection_lifetime=POOL_IDLE_S)
             _loop = running
     return _pool
@@ -92,14 +91,3 @@ async def close() -> None:
     if _loop is asyncio.get_running_loop():
         await _pool.close()
     _pool, _loop = None, None
-
-
-def drop() -> None:
-    """Abandon the pool without awaiting it: a pool whose sockets went dead
-    under it cannot be closed politely. `terminate` aborts them, which also
-    fails every query still parked on one, and the next caller builds anew."""
-    global _pool, _loop
-    stale, _pool, _loop = _pool, None, None
-    if stale is not None:
-        with contextlib.suppress(Exception):
-            stale.terminate()

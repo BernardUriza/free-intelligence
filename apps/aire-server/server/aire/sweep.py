@@ -54,6 +54,8 @@ GATEWAY_RETENTION_DAYS = int(
 # month is still being asked about. A row is ~100 bytes and a busy day is ~100
 # turns, so a year of it is single-digit MB — growth.py watches it like the rest.
 SPEND_RETENTION_DAYS = int(os.environ.get("AIRE_SPEND_RETENTION_DAYS", "400"))
+# A nightly delete may outlast the pool's per-query bound, which is sized for a turn.
+SWEEP_TIMEOUT_S = float(os.environ.get("AIRE_SWEEP_TIMEOUT_S", "900"))
 TABLES = (
     ("aire_log", "at", RETENTION_DAYS),
     ("aire_gateway_log", "ts", GATEWAY_RETENTION_DAYS),
@@ -70,7 +72,7 @@ async def _sweep_table(conn, table: str, column: str, days: int) -> int:
     try:
         tag = await conn.execute(
             f"DELETE FROM {table} WHERE {column} < now() - ($1::int * interval '1 day')",
-            days,
+            days, timeout=SWEEP_TIMEOUT_S,
         )
     except asyncpg.exceptions.UndefinedTableError:
         append(f"{_now()} - SWEEP {table} skipped (table does not exist yet)")
@@ -101,7 +103,7 @@ async def _sweep_blobs(conn, days: int) -> int:
             "     WHERE jsonb_typeof(l.body) = 'object'"
             "       AND jsonb_typeof(e.value) = 'object'"
             "       AND e.value ->> '$ref' = b.fingerprint)",
-            days,
+            days, timeout=SWEEP_TIMEOUT_S,
         )
     except asyncpg.exceptions.UndefinedTableError:
         append(f"{_now()} - SWEEP aire_gateway_blob skipped (table does not exist yet)")

@@ -31,11 +31,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from . import (access, arming, artifacts, ceiling, chat_door, corpus, corpus_door, corpus_versions,
-               db, document_door, door, gateway, gateway_store, init_project, messages, openai_gateway,
+from . import (access, arming, artifacts, bounded_pool, ceiling, chat_door, corpus, corpus_door,
+               corpus_versions, document_door, door, gateway, init_project, messages, openai_gateway,
                probe, spend, tokens)
 from .bearer import accepted, presented_token
-from .deps import drop_engine, get_engine, shut_down
+from .deps import get_engine, shut_down
 from .engine import MODES
 
 HEALTH_TIMEOUT_S = float(os.environ.get("AIRE_HEALTH_TIMEOUT_S", "8"))
@@ -120,9 +120,7 @@ async def health(request: Request) -> JSONResponse:
         async with asyncio.timeout(HEALTH_TIMEOUT_S):
             return JSONResponse(await _alive(detail))
     except Exception as exc:  # noqa: BLE001 — health catches EVERYTHING, that's its job
-        drop_engine()
-        db.drop()
-        gateway_store.drop()
+        await bounded_pool.expire_all()
         return JSONResponse(
             {"status": "degraded", "memory": "unreachable",
              "detail": type(exc).__name__, **detail},

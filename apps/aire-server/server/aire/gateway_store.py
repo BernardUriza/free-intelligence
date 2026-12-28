@@ -12,15 +12,18 @@ front reads deserves a home of its own, the way `deps.py` is the engine's.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
 from typing import Any
 
+from .bounded_pool import open_pool
 from .deps import dsn
 
 _pool: Any = None
 _loop: Any = None
+_lock = asyncio.Lock()
 # Fingerprint -> when this process last asserted it (#41). A cache, never memory.
 #
 # It EXPIRES, and the expiry is the whole point. Skipping the INSERT is worth
@@ -75,15 +78,14 @@ async def pool() -> Any:
     handed to a loop that did not create it awaits sockets nobody serves, and
     under uvloop that is a segfault, not an exception."""
     global _pool, _loop
-    import asyncio
-
     running = asyncio.get_running_loop()
-    if _pool is None or _loop is not running:
-        import asyncpg
-
-        _pool = await asyncpg.create_pool(dsn(), min_size=0, max_size=2)
-        _loop = running
-        await _pool.execute(DDL)
+    if _pool is not None and _loop is running:
+        return _pool
+    async with _lock:
+        if _pool is None or _loop is not running:
+            fresh = await open_pool(dsn(), min_size=0, max_size=2)
+            await fresh.execute(DDL)
+            _pool, _loop = fresh, running
     return _pool
 
 
@@ -91,25 +93,10 @@ async def reset() -> None:
     """Drop the cached pool and the fingerprint cache — a database that went
     away and came back, or a test that wants a cold process."""
     global _pool, _loop
-    import asyncio
-
     _stored.clear()
     if _pool is not None and _loop is asyncio.get_running_loop():
         await _pool.close()
     _pool, _loop = None, None
-
-
-def drop() -> None:
-    """`reset` for a database that hung instead of refusing: no await, because
-    closing a pool of dead sockets is the wait this exists to end."""
-    global _pool, _loop
-    stale, _pool, _loop = _pool, None, None
-    _stored.clear()
-    if stale is not None:
-        try:
-            stale.terminate()
-        except Exception:  # noqa: BLE001 — a pool from a dead loop has nothing left to abort
-            pass
 
 
 async def store_blobs(blobs: dict[str, Any]) -> bool:

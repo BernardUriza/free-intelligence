@@ -36,22 +36,22 @@ EXPEDIENTE = "# Sources — golf\n\n\n## Verified\n\n- El club Atlas tiene 391,4
 @pytest.fixture()
 def door(monkeypatch, tmp_path):
     import aire.bearer
+    import aire.deps
     import aire.door
-    from aire.deps import drop_engine
 
     monkeypatch.setattr(aire.bearer, "ACCEPTED_TOKENS", (TOKEN,))
     monkeypatch.setattr(aire.door, "ACCEPTED_TOKENS", (TOKEN,))
     for name, value in (("AIRE_CODEX_COMMAND", json.dumps([sys.executable, FAKE])),
                         ("FAKE_CODEX_STORE", str(tmp_path / "codex")), ("CODEX_HOME", str(tmp_path / "codex"))):
         monkeypatch.setenv(name, value)
-    drop_engine()
+    aire.deps._engine = None
     from aire.server import app
 
     project = f"mcp-{uuid.uuid4().hex[:8]}"
     with TestClient(app, raise_server_exceptions=False) as client:
         yield project, _http(client), _stream(client)
         _http(client)("DELETE", f"/projects/{project}/corpus/research")
-    drop_engine()
+    aire.deps._engine = None
     shutil.rmtree(WORKSPACES / project, ignore_errors=True)
 
 
