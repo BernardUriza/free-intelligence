@@ -99,6 +99,19 @@ async def reset() -> None:
     _pool, _loop = None, None
 
 
+def drop() -> None:
+    """`reset` for a database that hung instead of refusing: no await, because
+    closing a pool of dead sockets is the wait this exists to end."""
+    global _pool, _loop
+    stale, _pool, _loop = _pool, None, None
+    _stored.clear()
+    if stale is not None:
+        try:
+            stale.terminate()
+        except Exception:  # noqa: BLE001 — a pool from a dead loop has nothing left to abort
+            pass
+
+
 async def store_blobs(blobs: dict[str, Any]) -> bool:
     """Keep each repeated value once. False means the caller must inline them
     instead: a reference to a row that was never written is a dangling pointer,

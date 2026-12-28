@@ -92,3 +92,14 @@ async def close() -> None:
     if _loop is asyncio.get_running_loop():
         await _pool.close()
     _pool, _loop = None, None
+
+
+def drop() -> None:
+    """Abandon the pool without awaiting it: a pool whose sockets went dead
+    under it cannot be closed politely. `terminate` aborts them, which also
+    fails every query still parked on one, and the next caller builds anew."""
+    global _pool, _loop
+    stale, _pool, _loop = _pool, None, None
+    if stale is not None:
+        with contextlib.suppress(Exception):
+            stale.terminate()

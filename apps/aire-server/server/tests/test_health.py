@@ -96,3 +96,51 @@ def test_the_owner_sees_what_the_process_really_runs(client):
     assert versions["uvicorn"][0].isdigit(), "an extras marker must not hide the package"
     assert "absent" not in versions.values(), "a required package this process cannot import"
     assert "versions" not in client.get("/health").json()
+
+
+class DeadPool:
+    terminated = False
+
+    def terminate(self):
+        self.terminated = True
+
+
+def test_a_database_that_hangs_reads_degraded_and_its_pools_are_dropped(client, monkeypatch):
+    """2026-12-28: Azure cut the Postgres under the daemon and its sockets went
+    dead without an error. Nothing raised, so /health awaited forever, the pools
+    were never rebuilt and the door stayed deaf until a manual restart."""
+    import asyncio
+
+    import aire.server
+    from aire import db, deps, gateway_store
+
+    async def hang(_detail):
+        await asyncio.sleep(3600)
+
+    shared, mirror = DeadPool(), DeadPool()
+    monkeypatch.setattr(aire.server, "_alive", hang)
+    monkeypatch.setattr(aire.server, "HEALTH_TIMEOUT_S", 0.05)
+    monkeypatch.setattr(db, "_pool", shared)
+    monkeypatch.setattr(gateway_store, "_pool", mirror)
+
+    response = client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "TimeoutError"
+    assert deps._engine is None and db._pool is None and gateway_store._pool is None
+    assert shared.terminated and mirror.terminated
+
+
+def test_a_dropped_engine_aborts_the_sockets_of_its_store(monkeypatch):
+    """Forgetting the engine left its dead pool parked with every query still
+    waiting on it; aborting the sockets is what lets those callers fail."""
+    from types import SimpleNamespace
+
+    from aire import deps
+
+    pool = DeadPool()
+    monkeypatch.setattr(deps, "_engine", SimpleNamespace(session_store=SimpleNamespace(pool=pool)))
+
+    deps.drop_engine()
+
+    assert deps._engine is None and pool.terminated

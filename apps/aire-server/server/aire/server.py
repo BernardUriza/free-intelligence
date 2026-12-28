@@ -22,6 +22,8 @@ became per-key budgets, credential lending and a concurrency slot's lifetime.
 
 from __future__ import annotations
 
+import asyncio
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -30,10 +32,13 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import (access, arming, artifacts, ceiling, chat_door, corpus, corpus_door, corpus_versions,
-               document_door, door, gateway, init_project, messages, openai_gateway, probe, spend, tokens)
+               db, document_door, door, gateway, gateway_store, init_project, messages, openai_gateway,
+               probe, spend, tokens)
 from .bearer import accepted, presented_token
 from .deps import drop_engine, get_engine, shut_down
 from .engine import MODES
+
+HEALTH_TIMEOUT_S = float(os.environ.get("AIRE_HEALTH_TIMEOUT_S", "8"))
 
 
 @asynccontextmanager
@@ -110,9 +115,14 @@ async def health(request: Request) -> JSONResponse:
     always got; costwatch carries the token."""
     detail = arming.report() if accepted(presented_token(request)) else {}
     try:
-        return JSONResponse(await _alive(detail))
+        # A database that hangs is not one that refuses: no exception ever comes,
+        # so the wait is bounded here and a hang is treated as the outage it is.
+        async with asyncio.timeout(HEALTH_TIMEOUT_S):
+            return JSONResponse(await _alive(detail))
     except Exception as exc:  # noqa: BLE001 — health catches EVERYTHING, that's its job
         drop_engine()
+        db.drop()
+        gateway_store.drop()
         return JSONResponse(
             {"status": "degraded", "memory": "unreachable",
              "detail": type(exc).__name__, **detail},
