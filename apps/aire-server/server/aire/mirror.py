@@ -93,12 +93,10 @@ async def _offer_personas() -> int:
     """The casitas' CLAUDE.md, on the same tick (#36's soul, which nothing kept
     — see casita.py). Its own try: a persona that fails to store must not stop
     the door's transcripts from being mirrored, and vice versa."""
-    import asyncpg
-
-    from . import casita
+    from . import bounded_pool, casita
 
     try:
-        conn = await asyncpg.connect(DSN, timeout=10)
+        conn = await bounded_pool.connect(DSN)
         try:
             return await casita.offer(conn)
         finally:

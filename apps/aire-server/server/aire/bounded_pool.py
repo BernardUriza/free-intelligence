@@ -58,6 +58,14 @@ async def open_pool(dsn: str, **kwargs: Any) -> BoundedPool:
     return pool
 
 
+async def connect(dsn: str) -> Any:
+    """One connection held for a whole run (the pen, a oneshot). Not pooled, so
+    there is no hand-back to wait on: `command_timeout` alone bounds it."""
+    import asyncpg
+
+    return await asyncpg.connect(dsn, timeout=CONNECT_TIMEOUT_S, command_timeout=COMMAND_TIMEOUT_S)
+
+
 async def expire_all() -> None:
     """Every connection this process holds is replaced on its next use. Called
     when the database stopped answering: the idle ones are as dead as the one

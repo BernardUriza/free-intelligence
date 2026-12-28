@@ -20,19 +20,16 @@ import pytest
 from aire import db
 
 AIRE = Path(__file__).resolve().parent.parent / "aire"
-# Not every direct connect is the defect. These open ONE connection for a whole
-# process run or a whole daemon lifetime, which is already the right lifetime:
-#   store.py     — the SDK's upstream example, kept diffable on purpose
-#   listen/pen.py — the pen's long-lived reconnecting connection
-#   mirror.py / restore.py — a oneshot's single connection for its single run
-LONG_LIVED = {"store.py", "listen/pen.py", "mirror.py", "restore.py"}
-DIRECT = re.compile(r"asyncpg\.connect\(")
+# One module opens connections and pools, so one module carries their bounds.
+# store.py names the driver only inside its docstring's upstream example.
+OPENERS = {"bounded_pool.py", "store.py"}
+DIRECT = re.compile(r"asyncpg\.(connect|create_pool)\(")
 
 
 def test_no_call_site_opens_its_own_connection_again():
     offenders = [f"{p.relative_to(AIRE)}:{i}"
                  for p in AIRE.rglob("*.py")
-                 if str(p.relative_to(AIRE)) not in LONG_LIVED
+                 if str(p.relative_to(AIRE)) not in OPENERS
                  for i, line in enumerate(p.read_text().splitlines(), 1)
                  if DIRECT.search(line) and not line.lstrip().startswith("#")]
     assert offenders == [], offenders

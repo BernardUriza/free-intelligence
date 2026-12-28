@@ -54,12 +54,10 @@ async def restore_one(store, project_key: str, session_id: str) -> bool:
 async def _restore_personas() -> int:
     """The casitas' CLAUDE.md (#36's soul — casita.py). Its own try: a persona
     that cannot come back must not stop the door's transcripts from doing so."""
-    import asyncpg
-
-    from . import casita
+    from . import bounded_pool, casita
 
     try:
-        conn = await asyncpg.connect(DSN, timeout=10)
+        conn = await bounded_pool.connect(DSN)
         try:
             return await casita.restore(conn)
         finally:

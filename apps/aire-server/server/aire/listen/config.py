@@ -32,5 +32,4 @@ IDLE_TIMEOUT_S = float(os.environ.get("AIRE_IDLE_TIMEOUT_S", "300"))
 # forever; with this, a socket that never says anything costs him ten seconds.
 HANDSHAKE_TIMEOUT_S = float(os.environ.get("AIRE_HANDSHAKE_TIMEOUT_S", "10"))
 MAX_CONNECTIONS_PER_IP = int(os.environ.get("AIRE_MAX_CONN_PER_IP", "16"))
-DB_TIMEOUT_S = int(os.environ.get("AIRE_DB_TIMEOUT", "10"))
 WHITELIST_ENFORCE = os.environ.get("AIRE_WHITELIST_ENFORCE") == "1"
