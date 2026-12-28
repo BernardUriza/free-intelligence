@@ -93,3 +93,31 @@ def test_the_gateway_mirror_pool_follows_the_loop_too():
     assert first is not second, "the mirror handed out a pool from a dead loop"
     asyncio.run(gateway_store.reset())
     assert gateway_store._pool is None
+
+
+def test_two_first_callers_of_the_mirror_build_one_pool(monkeypatch):
+    """The mirror's pool was built with no lock: two requests arriving on a cold
+    process each opened one, and the loser stayed open with nobody holding it."""
+    from aire import gateway_store
+
+    built = []
+
+    class Pool:
+        async def execute(self, _ddl):
+            await asyncio.sleep(0)
+
+    async def open_pool(_dsn, **_kwargs):
+        await asyncio.sleep(0)
+        built.append(Pool())
+        return built[-1]
+
+    async def race():
+        return await asyncio.gather(gateway_store.pool(), gateway_store.pool())
+
+    monkeypatch.setattr(gateway_store, "open_pool", open_pool)
+    monkeypatch.setattr(gateway_store, "_pool", None)
+    monkeypatch.setattr(gateway_store, "_lock", asyncio.Lock())
+
+    first, second = asyncio.run(race())
+
+    assert len(built) == 1 and first is second, f"{len(built)} pools were built for one process"
