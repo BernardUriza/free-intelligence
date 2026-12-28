@@ -43,7 +43,11 @@ def drop_engine() -> None:
     """The cached pool (store + clients) dies with the database; let the next
     request rebuild it against the database once it's back up."""
     global _engine
-    _engine = None
+    engine, _engine = _engine, None
+    stale = getattr(getattr(engine, "session_store", None), "pool", None)
+    if stale is not None:
+        with contextlib.suppress(Exception):
+            stale.terminate()
 
 
 def _say(line: str) -> None:
