@@ -99,3 +99,51 @@ async def test_expiring_spares_the_next_caller_every_idle_dead_connection(relay)
     took, error = await _seconds(pool.fetch("select 1"))
 
     assert error is None and took < 1, "an idle connection from before the outage was reused"
+
+
+async def _eventually(check, seconds: float) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if await check():
+            return True
+        await asyncio.sleep(0.1)
+    return False
+
+
+@pytest.mark.asyncio
+async def test_the_pen_says_it_is_down_and_delivers_once_the_route_is_back(relay, monkeypatch):
+    """The listener's pen holds one connection for its whole life. On 2026-12-28
+    that socket went silent, the pen waited on it for half an hour without ever
+    writing PEN-DOWN, and two lines the file holds never reached the mirror."""
+    import asyncpg
+
+    from aire.listen import pen as pen_mod
+
+    marks = []
+    monkeypatch.setattr(pen_mod, "append_file", marks.append)
+    before, after = f"pen-before-{time.time_ns()}", f"pen-after-{time.time_ns()}"
+    reader = await asyncpg.connect(db.dsn(), timeout=5)
+    await reader.execute(pen_mod.SCHEMA)
+
+    async def mirrored(line):
+        return await reader.fetchval("SELECT count(*) FROM aire_log WHERE line = $1", line)
+
+    pen = pen_mod.Pen(relay.dsn)
+    running = asyncio.create_task(pen.run())
+    try:
+        pen.write(before)
+        assert await _eventually(lambda: mirrored(before), 5)
+        relay.frozen = True
+        pen.write(after)
+
+        async def down():
+            return not pen.healthy
+
+        assert await _eventually(down, 5), "the pen waited on a silent socket without a word"
+        assert any("PEN-DOWN" in mark for mark in marks)
+        relay.frozen = False
+        assert await _eventually(lambda: mirrored(after), 10), "the held line never reached the mirror"
+    finally:
+        running.cancel()
+        await reader.execute("DELETE FROM aire_log WHERE line = ANY($1::text[])", [before, after])
+        await reader.close()

@@ -11,8 +11,8 @@ ORDER BY seq, so order must match the events. Poison-pill cure in
 
 import asyncio
 
+from .. import bounded_pool
 from .applog import _now, append_file
-from .config import DB_TIMEOUT_S
 
 SCHEMA = ("CREATE TABLE IF NOT EXISTS aire_log (seq bigserial PRIMARY KEY, "
           "at timestamptz NOT NULL DEFAULT now(), line text NOT NULL);")
@@ -45,12 +45,11 @@ class Pen:
         self.healthy = healthy
 
     async def run(self) -> None:
-        import asyncpg
-
         delay, pending = 2, []
         while True:
+            conn = None
             try:
-                conn = await asyncpg.connect(self.dsn, timeout=DB_TIMEOUT_S)
+                conn = await bounded_pool.connect(self.dsn)
                 await conn.execute(SCHEMA)
                 self.mark(healthy=True)
                 delay = 2
@@ -58,6 +57,10 @@ class Pen:
                     pending = await self._next_batch(pending)
                     pending = await self._insert(conn, pending)
             except Exception as exc:
+                # A socket that went silent raises nothing by itself: the bound in
+                # `bounded_pool.connect` is what turns that into this branch.
+                if conn is not None:
+                    conn.terminate()
                 self.mark(healthy=False, detail=repr(exc))
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, 60)
