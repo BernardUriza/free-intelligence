@@ -323,24 +323,17 @@ async def create_postgres_session_store(
     """Build a store from a DSN — the convenience path for a deploy that has no
     pool of its own yet.
 
-    ADAPTED (not upstream). asyncpg is imported HERE, inside the call, never at
-    module import: AIRE must not drag a database driver into every process
-    that merely imports it. The driver lives behind the optional extra, and the
-    error says so instead of surfacing a bare ModuleNotFoundError.
+    ADAPTED (not upstream). The pool comes from `bounded_pool.open_pool`, which
+    imports asyncpg inside the call (AIRE must not drag a database driver into
+    every process that merely imports it) and bounds every query and hand-back.
 
     A deploy that already owns a pool should skip this and construct
     ``PostgresSessionStore(pool=...)`` directly — the port takes the store, and
     AIRE neither owns the DSN nor the credentials.
     """
-    try:
-        import asyncpg
-    except ImportError as exc:  # pragma: no cover - exercised only without the extra
-        raise ImportError(
-            "PostgresSessionStore requires asyncpg. "
-            "Install via: pip install asyncpg"
-        ) from exc
+    from .bounded_pool import open_pool
 
-    pool = await asyncpg.create_pool(dsn, **pool_kwargs)  # type: ignore[arg-type]
+    pool = await open_pool(dsn, **pool_kwargs)
     store = PostgresSessionStore(pool=pool, table=table)
     if create_schema:
         await store.create_schema()

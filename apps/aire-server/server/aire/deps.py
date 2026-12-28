@@ -1,7 +1,8 @@
 """The shared engine singleton, built lazily against Postgres. Its own module so
 every router (messages, artifacts) can reach it WITHOUT importing server.py —
-that would be circular. The pool dies with the database; a dropped engine just
-rebuilds on the next call (the store is the truth, the pool a cache)."""
+that would be circular. The engine outlives a database outage: it owns the live
+clients, the spend ceilings and the credential rotor, and none of those is a
+cache. What an outage kills is connections, and `bounded_pool` replaces those."""
 
 from __future__ import annotations
 
@@ -37,17 +38,6 @@ async def get_engine() -> Engine:
     if _engine is None:
         _engine = Engine(await create_postgres_session_store(dsn()))
     return _engine
-
-
-def drop_engine() -> None:
-    """The cached pool (store + clients) dies with the database; let the next
-    request rebuild it against the database once it's back up."""
-    global _engine
-    engine, _engine = _engine, None
-    stale = getattr(getattr(engine, "session_store", None), "pool", None)
-    if stale is not None:
-        with contextlib.suppress(Exception):
-            stale.terminate()
 
 
 def _say(line: str) -> None:
